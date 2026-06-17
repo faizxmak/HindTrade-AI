@@ -18,30 +18,6 @@ export async function fetchFirmBySlug(slug: string): Promise<FirmWithMetrics | n
   }
 
   try {
-    // First attempt: try a single relational select (works when relationships exist)
-    const { data: firm, error: firmError } = await supabase
-      .from('firms')
-      .select(`*, metrics:firm_metrics(*), verifications(*)`)
-      .eq('slug', slug)
-      .single();
-
-    if (!firmError && firm) {
-      // Normalize older column names if present
-      const normalized: any = { ...firm };
-      if (!normalized.iec_status && normalized.iec_code) normalized.iec_status = normalized.iec_code ? 'VERIFIED' : 'PENDING';
-      if (normalized.sovereign_trust_score === undefined && normalized.trust_score !== undefined) normalized.sovereign_trust_score = normalized.trust_score;
-      if (!normalized.established_year && normalized.established) normalized.established_year = normalized.established;
-
-      return {
-        ...normalized,
-        metrics: normalized.metrics?.[0] || normalized.metrics || undefined,
-        verifications: normalized.verifications || [],
-      } as FirmWithMetrics;
-    }
-
-    // If relational select fails (different schema / no foreign key), fall back to separate queries
-    console.warn('Relational fetch failed, falling back to separate queries:', firmError?.message || 'no relation');
-
     const { data: firmRow, error: singleErr } = await supabase
       .from('firms')
       .select('*')
@@ -274,26 +250,25 @@ export function subscribeToVerifications(
     return () => {};
   }
 
-  const subscription = supabase
-    .channel(`verifications:firm_id:eq.${firmId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'verifications',
-        filter: `firm_id=eq.${firmId}`,
-      },
-      (payload) => {
-        const verification = payload.new as Verification;
-        onUpdate(verification);
-      }
-    )
-    .subscribe();
+  const channel = supabase.channel(`verifications:firm_id:eq.${firmId}`);
+  
+  channel.on(
+    'postgres_changes',
+    {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'verifications',
+      filter: `firm_id=eq.${firmId}`,
+    },
+    (payload) => {
+      const verification = payload.new as Verification;
+      onUpdate(verification);
+    }
+  ).subscribe();
 
   // Return cleanup function
   return () => {
-    supabase.removeChannel(subscription);
+    supabase.removeChannel(channel);
   };
 }
 
@@ -309,128 +284,115 @@ export function subscribeToFirmUpdates(
     return () => {};
   }
 
-  const subscription = supabase
-    .channel(`firms:id:eq.${firmId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'firms',
-        filter: `id=eq.${firmId}`,
-      },
-      (payload) => {
-        const firm = payload.new as Firm;
-        onUpdate(firm);
-      }
-    )
-    .subscribe();
+  const channel = supabase.channel(`firms:id:eq.${firmId}`);
+  
+  channel.on(
+    'postgres_changes',
+    {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'firms',
+      filter: `id=eq.${firmId}`,
+    },
+    (payload) => {
+      const firm = payload.new as Firm;
+      onUpdate(firm);
+    }
+  ).subscribe();
 
   return () => {
-    supabase.removeChannel(subscription);
+    supabase.removeChannel(channel);
   };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────
-// MOCK DATA (Demo mode when Supabase not configured)
+// SERVER-SIDE OWNERSHIP VERIFICATION
+// Called from App Router Server Components to determine write access.
 // ─────────────────────────────────────────────────────────────────────────────────
 
-function getMockFirmData(slug: string): FirmWithMetrics {
-  // Import demoFirmRegistry to get the correct demo data for the requested slug
-  const { demoFirmRegistry } = require('./store/helpers');
-  
-  // First, check if the slug exists in demoFirmRegistry
-  if (demoFirmRegistry && demoFirmRegistry.size > 0) {
-    const demoEntry = demoFirmRegistry.get(slug);
-    if (demoEntry) {
-      // Convert firmDetails to FirmWithMetrics format
-      const { firmDetails } = demoEntry;
-      return {
-        id: `firm-${slug}`,
-        slug: slug,
-        name: firmDetails.name,
-        industry: 'sports goods and sportswear',
-        established_year: firmDetails.established || 1980,
-        moq: 1000,
-        location: firmDetails.location || 'India',
-        net_worth: firmDetails.net_worth || '—',
-        rank: 1,
-        iec_status: firmDetails.iec_status || 'VERIFIED',
-        sovereign_trust_score: firmDetails.trust_score || 85,
-        identity_anchored: firmDetails.identity_anchored ?? true,
-        shipments: firmDetails.shipments || '120+',
-        banner_url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop',
-        created_at: '2024-01-15T10:00:00Z',
-        updated_at: new Date().toISOString(),
-        created_by: 'user-123',
-        metrics: getMockMetrics(`firm-${slug}`),
-        verifications: getMockVerifications(`firm-${slug}`),
-      };
-    }
+export interface OwnershipResult {
+  isOwner: boolean;
+  userId: string | null;
+}
+
+/**
+ * Verifies whether the authenticated user (identified by JWT) owns the firm
+ * associated with the given slug.
+ *
+ * @param accessToken - The raw Supabase JWT from the auth cookie
+ * @param slug        - The firm slug from the URL
+ * @returns { isOwner, userId } — isOwner is true when the token's user_id
+ *          matches firms.user_id for the given slug.
+ *
+ * In demo/mock mode, returns isOwner: true so the dashboard is fully
+ * functional without a database connection.
+ */
+export async function verifyFirmOwnership(
+  accessToken: string,
+  slug: string
+): Promise<OwnershipResult> {
+  // ── DEMO / MOCK MODE ───────────────────────────────────────────────────
+  if (!isConfigured) {
+    return { isOwner: true, userId: 'demo-user-001' };
   }
-  
-  // Fallback: return default mock data for himrock-exports
-  return {
-    id: '550e8400-e29b-41d4-a716-446655440000',
-    slug: 'himrock-exports',
-    name: 'HIMROCK EXPORTS',
-    industry: 'sports goods and sportswear',
-    established_year: 1980,
-    moq: 1000,
-    location: 'Jalandhar, Punjab, India',
-    net_worth: '₹12 Cr',
-    rank: 1,
-    iec_status: 'VERIFIED',
-    sovereign_trust_score: 85,
-    identity_anchored: true,
-    shipments: '120+',
-    banner_url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop',
-    created_at: '2024-01-15T10:00:00Z',
-    updated_at: '2026-05-17T12:00:00Z',
-    created_by: 'user-123',
-    metrics: getMockMetrics('550e8400-e29b-41d4-a716-446655440000'),
-    verifications: getMockVerifications('550e8400-e29b-41d4-a716-446655440000'),
-  };
+
+  try {
+    // 1. Resolve the user from the JWT via Supabase Auth
+    //    We create a temporary client scoped to this token so we don't
+    //    pollute the global singleton's auth state.
+    const { createClient } = await import('@supabase/supabase-js');
+    const serverClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+      { global: { headers: { Authorization: `Bearer ${accessToken}` } } }
+    );
+
+    const { data: { user }, error: authError } = await serverClient.auth.getUser(accessToken);
+
+    if (authError || !user) {
+      console.error('[verifyFirmOwnership] Auth error:', authError?.message || 'no user');
+      return { isOwner: false, userId: null };
+    }
+
+    // 2. Check if this user owns the firm matching the slug
+    const { data: firm, error: firmError } = await serverClient
+      .from('firms')
+      .select('user_id')
+      .eq('slug', slug)
+      .single();
+
+    if (firmError || !firm) {
+      // Firm not found — let the dashboard handle the "not found" error state
+      console.warn('[verifyFirmOwnership] Firm lookup failed:', firmError?.message || 'not found');
+      return { isOwner: false, userId: user.id };
+    }
+
+    const isOwner = firm.user_id === user.id;
+    return { isOwner, userId: user.id };
+  } catch (err: any) {
+    console.error('[verifyFirmOwnership] Unexpected error:', err?.message || err);
+    return { isOwner: false, userId: null };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────────
+// MOCK DATA — delegated to centralized registry (single source of truth)
+// ─────────────────────────────────────────────────────────────────────────────────
+
+import {
+  getMockFirmBySlug,
+  getMockMetricsForFirm,
+  getMockVerificationsForFirm,
+} from '@/lib/mock-data/registry';
+
+function getMockFirmData(slug: string): FirmWithMetrics {
+  return getMockFirmBySlug(slug);
 }
 
 function getMockMetrics(firmId: string): FirmMetrics {
-  return {
-    id: '660e8400-e29b-41d4-a716-446655440000',
-    firm_id: firmId,
-    shipment_success_rate: 98.2,
-    avg_lead_time_days: 14,
-    active_countries_count: 12,
-    total_shipments_done: 1000,
-    ai_response_time: 'Instant',
-    total_revenue_usd: 2400000,
-    year_over_year_growth: 18.5,
-    updated_at: '2026-05-17T12:00:00Z',
-  };
+  return getMockMetricsForFirm(firmId);
 }
 
 function getMockVerifications(firmId: string): Verification[] {
-  return [
-    {
-      id: '770e8400-e29b-41d4-a716-446655440001',
-      firm_id: firmId,
-      document_type: 'IEC',
-      document_url: undefined,
-      status: 'APPROVED',
-      reviewed_by: undefined,
-      comments: 'Valid IEC certificate on file',
-      created_at: '2024-01-15T10:00:00Z',
-      updated_at: '2024-01-15T10:00:00Z',
-    },
-    {
-      id: '770e8400-e29b-41d4-a716-446655440002',
-      firm_id: firmId,
-      document_type: 'GSTIN',
-      document_url: undefined,
-      status: 'APPROVED',
-      reviewed_by: undefined,
-      comments: 'Valid GST registration',
-      created_at: '2024-01-15T10:00:00Z',
-      updated_at: '2024-01-15T10:00:00Z',
-    },
-  ];
+  return getMockVerificationsForFirm(firmId);
 }

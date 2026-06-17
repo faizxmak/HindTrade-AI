@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useProductStore } from "@/lib/store";
-import { supabase, isConfigured } from "@/lib/supabase";
+import { isConfigured } from "@/lib/supabase";
+import { uploadVaultDocument, insertVaultRecord } from "@/lib/services/vault.service";
 import { useVaultUpload } from "@/hooks/useVaultUpload";
 import { VaultCard } from "./VaultCard";
 
@@ -130,30 +131,20 @@ export function VerificationVault({
         return;
       }
 
-      // 1. Dispatch binary file stream to the verification-vault storage bucket channel
-      const fileExt = attachedFile.name.split('.').pop();
-      const filePath = `${firmDetails.id}/custom_${Date.now()}.${fileExt}`;
+      // 1. Upload file via vault service
+      const uploadResult = await uploadVaultDocument(firmDetails.id, attachedFile, 'custom');
+      if (!uploadResult.ok || !uploadResult.data) throw new Error(uploadResult.error || 'Upload failed');
 
-      const { error: uploadErr } = await supabase.storage
-        .from('verification-vault')
-        .upload(filePath, attachedFile);
+      // 2. Insert certification record via vault service
+      const insertResult = await insertVaultRecord(
+        firmDetails.id,
+        assetNomenclature.trim(),
+        uploadResult.data.publicUrl,
+        { status: 'pending' }
+      );
+      if (!insertResult.ok) throw new Error(insertResult.error || 'Record insertion failed');
 
-      if (uploadErr) throw uploadErr;
-
-      // 2. Recover live public URL
-      const { data: urlData } = supabase.storage.from('verification-vault').getPublicUrl(filePath);
-
-      // 3. Post structural database row record entry safely anchored under status: 'pending'
-      const { error: dbErr } = await supabase.from('certifications').insert({
-        firm_id: firmDetails.id,
-        name: assetNomenclature.trim(),
-        status: 'pending', // Bound strictly to audit review constraints
-        file_url: urlData.publicUrl
-      });
-
-      if (dbErr) throw dbErr;
-
-      // 4. Success cleanup loops: Reset local UI state inputs and dismiss modal viewport view
+      // 3. Success cleanup loops: Reset local UI state inputs and dismiss modal viewport view
       setAssetNomenclature("");
       setAttachedFile(null);
       setIsAddOpen(false);
@@ -174,8 +165,6 @@ export function VerificationVault({
     setIsAdding(true);
     try {
       const docType = "CUSTOM_CERT_" + Math.random().toString(36).substring(2, 6).toUpperCase();
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${firmDetails.id}/${docType}_${Date.now()}.${fileExt}`;
       const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
 
       if (!isConfigured) {
@@ -199,26 +188,19 @@ export function VerificationVault({
         return;
       }
 
-      // Live mode upload
-      const { error: uploadErr } = await supabase.storage
-        .from('verification-vault')
-        .upload(filePath, file, { upsert: true });
+      // Live mode: upload via vault service
+      const uploadResult = await uploadVaultDocument(firmDetails.id, file, docType);
+      if (!uploadResult.ok || !uploadResult.data) throw new Error(uploadResult.error || 'Upload failed');
 
-      if (uploadErr) throw uploadErr;
-
-      const { data: urlData } = supabase.storage.from('verification-vault').getPublicUrl(filePath);
-
-      const { error } = await supabase
-        .from("certifications")
-        .insert([{
-          firm_id: firmDetails.id,
-          name: nameWithoutExt,
-          status: 'pending',
-          hash: Math.random().toString(36).substring(2, 8).toUpperCase(),
-          file_url: urlData.publicUrl
-        }]);
-
-      if (error) throw error;
+      // Insert certification record via vault service
+      const hash = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const insertResult = await insertVaultRecord(
+        firmDetails.id,
+        nameWithoutExt,
+        uploadResult.data.publicUrl,
+        { status: 'pending', hash }
+      );
+      if (!insertResult.ok) throw new Error(insertResult.error || 'Record insertion failed');
 
       const { fetchFirmData } = useProductStore.getState();
       if (firmDetails.slug) await fetchFirmData(firmDetails.slug);

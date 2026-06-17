@@ -3,9 +3,9 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useProductStore } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
-import { ProductIngestionWizard } from "@/components/dashboard/ProductIngestionWizard";
-import { Loader2 } from "lucide-react";
+import { fetchProductById } from '@/lib/services/inventory.service';
+import { ProductIngestionWizard } from '@/components/dashboard/ProductIngestionWizard';
+import { Loader2 } from 'lucide-react';
 
 function InventoryManageWorkspaceContent() {
   const router = useRouter();
@@ -18,27 +18,14 @@ function InventoryManageWorkspaceContent() {
   useEffect(() => {
     if (productId) {
       setLoading(true);
-      supabase
-        .from('products')
-        .select('*')
-        .eq('id', productId)
-        .single()
-        .then(({ data, error }) => {
-          if (!error && data) {
-            setEditingProduct({
-              id: data.id,
-              name: data.name,
-              hsn: data.hsn_code,
-              image: data.image_url,
-              materials: data.material || [],
-              journey: data.journey || [],
-              audit_trace: data.audit_trace
-            });
-          } else {
-            console.error("Failed to load product for editing:", error);
-          }
-          setLoading(false);
-        });
+      fetchProductById(productId).then((result) => {
+        if (result.ok && result.data) {
+          setEditingProduct(result.data);
+        } else {
+          console.error('Failed to load product for editing:', result.error);
+        }
+        setLoading(false);
+      });
     } else {
       setEditingProduct(null);
     }

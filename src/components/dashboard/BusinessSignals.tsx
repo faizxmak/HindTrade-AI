@@ -3,23 +3,27 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 
-// ── TICKER DATA ──────────────────────────────────────────────────────────────
-const TICKER_ITEMS = [
-  { label: "Shipment Success",   value: "98.2%",          },
-  { label: "Avg Lead Time",      value: "14 Days",        },
-  { label: "Active Markets",     value: "12+ Countries",  },
-  { label: "AI Response",        value: "Instant",        },
-  { label: "Human Team",         value: "1-2 Hrs",        },
-  { label: "Trust Score",        value: "Verified",       },
-  { label: "Logistics",          value: "Optimized",      },
-  { label: "MOQ",                value: "500 Units",      },
-];
-
-// Double for seamless infinite loop
-const ITEMS = [...TICKER_ITEMS, ...TICKER_ITEMS];
+import { useProductStore } from "@/lib/store";
 
 export function BusinessSignals() {
   const [isPaused, setIsPaused] = useState(false);
+  const { firmDetails } = useProductStore();
+
+  const metrics = (firmDetails as any).performanceMetrics || (firmDetails as any).metrics || {};
+  const currentDomestic = firmDetails?.domestic_presence || {};
+  const activeMarketsCount = firmDetails?.global_presence ? Object.keys(firmDetails.global_presence).length : 0;
+
+  const TICKER_ITEMS = [
+    { label: "Shipment Success",   value: metrics.shipment_success || "98.2%" },
+    { label: "Avg Lead Time",      value: metrics.avg_lead_time || "14 Days" },
+    { label: "Active Markets",     value: activeMarketsCount > 0 ? `${activeMarketsCount} Countries` : "12+ Countries" },
+    { label: "Trust Score",        value: firmDetails.trust_score ? `${firmDetails.trust_score}/100` : "Pending" },
+    { label: "MOQ",                value: currentDomestic.moq || "No Data" },
+    { label: "Shipments",          value: firmDetails.shipments || "0+" },
+    { label: "Rank",               value: firmDetails.global_rank || "TIER 1" },
+  ];
+
+  const ITEMS = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
   return (
     <section

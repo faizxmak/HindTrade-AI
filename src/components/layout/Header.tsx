@@ -25,7 +25,7 @@ export const Header: React.FC = () => {
           <Link href="/audit-vault" className="hover:text-[#D4CAA3] transition-colors font-semibold text-[#D4CAA3]">Audit Vault</Link>
           <a href="#docs" className="hover:text-[#D4CAA3] transition-colors">Docs</a>
           <Link href="/pitch" className="border border-white/10 hover:border-[#D4CAA3] px-3.5 py-1.5 text-xs font-semibold tracking-wider text-slate-300 hover:text-[#D4CAA3] bg-transparent transition-all duration-300 uppercase">
-            Institutional Pitch
+            Founding Cohort
           </Link>
         </nav>
         <div className="flex items-center gap-3">

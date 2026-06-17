@@ -16,7 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useProductStore } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
+import { uploadFirmBanner, updateFirmBannerUrl } from "@/lib/services/firm.service";
 import { VerificationBadges } from "../VerificationBadges";
 import { ReadinessGauge } from "./ReadinessGauge";
 import { ComplianceStrip } from "./ComplianceStrip";
@@ -47,13 +47,13 @@ function calcReadiness(
   return { score: Math.min(score, 100), missing };
 }
 
-export function ShowroomHeader({ 
-  onOpenAI, 
+export function ShowroomHeader({
+  onOpenAI,
   hasWriteAccess,
   isEditMode,
   setIsEditMode
-}: { 
-  onOpenAI?: () => void; 
+}: {
+  onOpenAI?: () => void;
   hasWriteAccess: boolean;
   isEditMode: boolean;
   setIsEditMode: (val: boolean) => void;
@@ -177,18 +177,11 @@ export function ShowroomHeader({
     setBannerUploading(true);
 
     try {
-      const ext = file.name.split(".").pop();
-      const path = `banners/${firmDetails.id}.${ext}`;
+      const uploadResult = await uploadFirmBanner(firmDetails.id, file);
+      if (!uploadResult.ok || !uploadResult.data) throw new Error(uploadResult.error || 'Banner upload failed');
 
-      const { error: uploadError } = await supabase.storage.from("firm_assets").upload(path, file, { upsert: true });
-      if (uploadError) throw uploadError;
-
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("firm_assets").getPublicUrl(path);
-
-      setBannerUrl(publicUrl);
-      await supabase.from("firms").update({ banner_url: publicUrl }).eq("id", firmDetails.id);
+      setBannerUrl(uploadResult.data.publicUrl);
+      await updateFirmBannerUrl(firmDetails.id, uploadResult.data.publicUrl);
     } catch (err) {
       console.error("[Banner upload]", err);
     } finally {
@@ -275,9 +268,8 @@ export function ShowroomHeader({
               <span className="text-[9px] font-mono tracking-[0.2em] text-zinc-400 uppercase">Edit Mode</span>
               <button
                 onClick={() => setIsEditMode && setIsEditMode(!isEditMode)}
-                className={`relative inline-flex h-4 w-8 shrink-0 cursor-pointer rounded-full border border-white/10 transition-colors duration-200 ease-in-out ${
-                  isEditMode ? 'bg-[#D4CAA3]' : 'bg-zinc-800/40'
-                }`}
+                className={`relative inline-flex h-4 w-8 shrink-0 cursor-pointer rounded-full border border-white/10 transition-colors duration-200 ease-in-out ${isEditMode ? 'bg-[#D4CAA3]' : 'bg-zinc-800/40'
+                  }`}
               >
                 <span className={`pointer-events-none inline-block h-[14px] w-[14px] transform rounded-full bg-black transition duration-200 ${isEditMode ? 'translate-x-3.5' : 'translate-x-0'}`} />
               </button>
@@ -453,3 +445,4 @@ export function ShowroomHeader({
     </section>
   );
 }
+

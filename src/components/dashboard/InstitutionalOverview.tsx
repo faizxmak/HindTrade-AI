@@ -60,43 +60,33 @@ function EditableText({
 }
 
 export function InstitutionalOverview() {
-  const { firmDetails, documents, isEditMode, updateProfileStats } = useProductStore();
+  const { firmDetails, multiVerifications, isEditMode, updateProfileStats } = useProductStore();
 
-  // ── Local editable state for philosophy text ──────────────────────────────
+  // ── Dynamic text pulled from real firm state ──────────────────────────────
   const [quote, setQuote] = useState(
-    "Every product that leaves our factory floor carries a century-old craft tradition fused with modern precision engineering."
-  );
-  const [story1, setStory1] = useState(
-    `${firmDetails.name || "Our firm"} is built on the principle that quality cannot be compromised. We source raw materials from certified suppliers across three continents, process them through ISO-compliant workflows, and deliver finished goods that meet the most stringent international procurement standards.`
-  );
-  const [story2, setStory2] = useState(
-    "Our manufacturing journey from raw material to export-ready product is fully traceable, ensuring every shipment meets customs compliance requirements across 12+ active markets. This is the foundation of sovereign trade."
-  );
-  const [tagline, setTagline] = useState(
-    "Trade is trust. Trust is traceability. — HindTrade Sovereign Protocol"
+    `Every product that leaves our factory floor carries a craft tradition fused with modern precision.`
   );
 
-  const currentDomestic = firmDetails?.domestic_presence || {};
-  const factoryMetrics = (currentDomestic as any).factory_metrics || {
-    factory_area: "25,000 SQ. FT.",
-    skilled_workers: "120+",
-    monthly_capacity: "15,000 UNITS",
-    quality_yield: "99.2%",
-    machine_utilization: "87%"
+  const story1 = `${firmDetails.name || "Our firm"} operates within the ${firmDetails.deals_in || "manufacturing"} sector. We are committed to maintaining stringent international procurement standards and full compliance.`;
+  
+  const story2 = `Established in ${firmDetails.established || "our founding year"}, our manufacturing journey from raw material to export-ready product is fully traceable, ensuring every shipment meets customs requirements.`;
+
+  const tagline = "Trade is trust. Trust is traceability. — HindTrade Sovereign Protocol";
+
+  // ── Connect metrics to real database state ───────────────────────────────
+  const factoryMetrics = {
+    factory_area: firmDetails.factory_area || "0 SQ. FT.",
+    skilled_workers: firmDetails.skilled_workers || "0",
+    monthly_capacity: firmDetails.monthly_capacity || "0 UNITS",
+    quality_yield: (firmDetails as any).quality_yield || "0%",
+    machine_utilization: (firmDetails as any).machine_utilization || "0%"
   };
 
   const handleFactoryMetricBlur = async (key: string, value: string) => {
-    const updatedDomestic = {
-      ...currentDomestic,
-      factory_metrics: {
-        ...factoryMetrics,
-        [key]: value.trim()
-      }
-    };
     try {
-      await updateProfileStats({ domestic_presence: updatedDomestic });
+      await updateProfileStats({ [key]: value.trim() });
     } catch (err) {
-      console.error("Failed to commit factory telemetry patch stream:", err);
+      console.error("Failed to commit factory telemetry:", err);
     }
   };
 
@@ -181,39 +171,23 @@ export function InstitutionalOverview() {
             )}
 
             {/* Story paragraph 1 */}
-            <EditableText
-              value={story1}
-              onChange={setStory1}
-              isEditing={isEditMode}
-              multiline
-              className="text-sm font-sans text-zinc-400 font-light leading-relaxed mb-4"
-            />
+            <p className="text-sm font-sans text-zinc-400 font-light leading-relaxed mb-4">
+              {story1}
+            </p>
 
             {/* Story paragraph 2 */}
-            <EditableText
-              value={story2}
-              onChange={setStory2}
-              isEditing={isEditMode}
-              multiline
-              className="text-sm font-sans text-zinc-400 font-light leading-relaxed"
-            />
+            <p className="text-sm font-sans text-zinc-400 font-light leading-relaxed">
+              {story2}
+            </p>
 
             {/* Inline quote accent */}
             <div className="mt-6 pt-5 border-t border-white/5 flex items-center gap-3">
               <div className="w-8 h-8 bg-[#D4CAA3]/10 border border-[#D4CAA3]/20 flex items-center justify-center shrink-0">
                 <span className="text-[#D4CAA3] font-serif text-lg">&ldquo;</span>
               </div>
-              {isEditMode ? (
-                <input
-                  defaultValue={tagline}
-                  onBlur={(e) => setTagline(e.target.value.trim())}
-                  className="text-[11px] font-sans text-zinc-500 italic bg-transparent border-b border-[#D4CAA3]/30 outline-none w-full focus:border-[#D4CAA3] transition-colors"
-                />
-              ) : (
-                <p className="text-[11px] font-sans text-zinc-500 italic">
-                  {tagline}
-                </p>
-              )}
+              <p className="text-[11px] font-sans text-zinc-500 italic">
+                {tagline}
+              </p>
             </div>
           </div>
         </div>
@@ -336,15 +310,13 @@ export function InstitutionalOverview() {
           if (id === "iec") {
             isVerified = String(firmDetails.iec_status).toUpperCase() === "VERIFIED";
           } else if (id === "gst" || id === "msme") {
-            const hasDoc = documents.some(
-              d => d.name.toLowerCase().includes(id) &&
-                   ["VERIFIED", "ACTIVE"].includes(String(d.status).toUpperCase())
+            const hasDoc = (multiVerifications || []).some(
+              v => v.document_type?.toLowerCase().includes(id) && v.status === 'APPROVED'
             );
             isVerified = hasDoc || firmDetails.identity_anchored === true;
           } else if (id === "iso") {
-            isVerified = documents.some(
-              d => d.name.toLowerCase().includes("iso") &&
-                   ["VERIFIED", "ACTIVE"].includes(String(d.status).toUpperCase())
+            isVerified = (multiVerifications || []).some(
+              v => v.document_type?.toLowerCase().includes("iso") && v.status === 'APPROVED'
             );
           }
 

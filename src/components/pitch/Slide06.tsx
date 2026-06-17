@@ -5,153 +5,133 @@ import { motion } from "framer-motion";
 
 export const Slide06 = React.memo(() => {
   return (
-    <section className="h-screen w-full snap-start snap-always flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A]">
-      {/* Top Navigation */}
-      <div className="absolute top-8 left-20 right-20 flex justify-between items-center z-20 text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light uppercase">
-        <div className="text-[#D4CAA3]">HINDTRADE AI</div>
-        <div className="text-[#D4CAA3]">Slide 06 · The Sovereign Pipeline</div>
-      </div>
-
-      {/* Watermark */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[800px] md:h-[800px] opacity-[0.04] z-0 pointer-events-none flex items-center justify-center">
-        <img
-          src="/images/LOGO.png"
-          alt="Konark Chakra"
-          className="w-full h-full object-contain invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5]"
-        />
-      </div>
-
-      {/* Content Container */}
-      <div className="max-w-7xl w-full mx-auto px-20 z-10 flex flex-col justify-between h-[85vh] md:h-[80vh]">
-
-        {/* Headline & Narrative */}
-        <div className="text-center mb-4">
+    <section className="h-screen w-full snap-start snap-always flex flex-col relative overflow-hidden bg-[#0A0A0A]">
+      {/* Main Content Container */}
+      <div className="flex flex-col justify-center items-center h-full max-w-7xl mx-auto px-6 md:px-12 z-10 w-full pt-20">
+        
+        {/* Header Section */}
+        <div className="text-center mb-12">
           <motion.h2
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-serif text-[#F9F6EE] mb-6 leading-[1.2] tracking-tight max-w-3xl mx-auto"
+            className="text-3xl md:text-5xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] mb-4 leading-[1.15] tracking-[0.02em] uppercase"
             style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.2)" }}
           >
-            The Sovereign Workflow: Zero-to-One Execution
+            THE ONBOARDING EXPERIENCE
           </motion.h2>
+
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: false, margin: "-100px" }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-sm md:text-base text-[#E5E5E5] font-sans font-extralight"
+            className="text-sm md:text-base text-[#E5E5E5] font-sans font-extralight max-w-2xl mx-auto leading-relaxed"
           >
-            From fragmented identity to 100% legally-defensible trade infrastructure.
+            White-glove integration. We do the heavy lifting, you keep running your factory.
           </motion.p>
         </div>
 
-        {/* The 4-Step Linear Pipeline */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-4 items-center relative mb-4">
-          {/* Absolute arrows between columns (desktop only) */}
-          <div className="hidden md:block absolute top-1/2 left-[calc(25%-12px)] -translate-y-1/2 text-[#D4CAA3] text-xl z-20 opacity-60 animate-pulse">
-            →
-          </div>
-          <div className="hidden md:block absolute top-1/2 left-[calc(50%-12px)] -translate-y-1/2 text-[#D4CAA3] text-xl z-20 opacity-60 animate-pulse">
-            →
-          </div>
-          <div className="hidden md:block absolute top-1/2 left-[calc(75%-12px)] -translate-y-1/2 text-[#D4CAA3] text-xl z-20 opacity-60 animate-pulse">
-            →
-          </div>
-          
+        {/* 4-Step Process Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-4 items-center relative w-full mb-12">
+          {/* Subtle connecting lines/arrows */}
+          <div className="hidden md:block absolute top-1/2 left-[calc(25%-12px)] -translate-y-1/2 text-[#D4CAA3]/40 text-xl z-20">→</div>
+          <div className="hidden md:block absolute top-1/2 left-[calc(50%-12px)] -translate-y-1/2 text-[#D4CAA3]/40 text-xl z-20">→</div>
+          <div className="hidden md:block absolute top-1/2 left-[calc(75%-12px)] -translate-y-1/2 text-[#D4CAA3]/40 text-xl z-20">→</div>
+
           {/* Step 01 */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
+            viewport={{ once: false, margin: "-50px" }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] backdrop-blur-md p-6 h-[280px] flex flex-col justify-between relative group hover:border-[#D4CAA3]/60 transition-all duration-300"
+            className="border-[0.5px] border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent backdrop-blur-sm p-6 md:p-8 h-full min-h-[220px] flex flex-col justify-start relative group hover:-translate-y-1 hover:border-[#D4CAA3]/40 transition-all duration-500"
           >
-            <div>
-              <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.15em] mb-2 uppercase opacity-60 font-normal">Step 01</div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-3">Verified Digital Identity</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                SME registers via GST/IEC. We generate a LinkedIn-style Trade Card, creating instant institutional trust for global buyers.
-              </p>
+            <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.2em] mb-4 uppercase">
+              01 | EXCLUSIVE SCOUTING
             </div>
-            <div className="text-xs tracking-wider text-[#D4CAA3] font-sans font-normal uppercase mt-4">
-              "Identity Wedge."
-            </div>
+            <p className="text-sm text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
+              We don't accept everyone. Our team manually researches and attends global expos (like ISGE) to handpick and analyze Tier-1, capable manufacturers.
+            </p>
           </motion.div>
 
           {/* Step 02 */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] backdrop-blur-md p-6 h-[280px] flex flex-col justify-between relative group hover:border-[#D4CAA3]/60 transition-all duration-300"
+            viewport={{ once: false, margin: "-50px" }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="border-[0.5px] border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent backdrop-blur-sm p-6 md:p-8 h-full min-h-[220px] flex flex-col justify-start relative group hover:-translate-y-1 hover:border-[#D4CAA3]/40 transition-all duration-500"
           >
-            <div>
-              <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.15em] mb-2 uppercase opacity-60 font-normal">Step 02</div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-3">NIT-Powered Digitization</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                Physical catalogs/PDFs are ingested into a Private Vector DB via our vetted student network. Legacy data becomes AI-ready in 24 hours.
-              </p>
+            <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.2em] mb-4 uppercase">
+              02 | ON-SITE CONCIERGE
             </div>
-            <div className="text-xs tracking-wider text-[#D4CAA3] font-sans font-normal uppercase mt-4">
-              "Zero-Friction Ingestion."
-            </div>
+            <p className="text-sm text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
+              We come to you. We collect your IEC, GST, product catalogs, and shipment history. You do nothing except open the door. Zero operational friction.
+            </p>
           </motion.div>
 
           {/* Step 03 */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.7 }}
-            className="border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] backdrop-blur-md p-6 h-[280px] flex flex-col justify-between relative group hover:border-[#D4CAA3]/60 transition-all duration-300"
+            viewport={{ once: false, margin: "-50px" }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="border-[0.5px] border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent backdrop-blur-sm p-6 md:p-8 h-full min-h-[220px] flex flex-col justify-start relative group hover:-translate-y-1 hover:border-[#D4CAA3]/40 transition-all duration-500"
           >
-            <div>
-              <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.15em] mb-2 uppercase opacity-60 font-normal">Step 03</div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-3">Agent Ekayan Activation</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                Agent runs a live GRI 1-6 audit on the entire inventory. Every product receives a deterministic, court-admissible HSN classification.
-              </p>
+            <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.2em] mb-4 uppercase">
+              03 | VERIFY & GO LIVE
             </div>
-            <div className="text-xs tracking-wider text-[#D4CAA3] font-sans font-normal uppercase mt-4">
-              "GRI 1-6 Hardening."
-            </div>
+            <p className="text-sm text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
+              Agent Ekayan strictly classifies every product. Your Verified Trade Card goes live. Global buyers can now find, trust, and contact you instantly.
+            </p>
           </motion.div>
 
           {/* Step 04 */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.9 }}
-            className="border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] backdrop-blur-md p-6 h-[280px] flex flex-col justify-between relative group hover:border-[#D4CAA3]/60 transition-all duration-300"
+            viewport={{ once: false, margin: "-50px" }}
+            transition={{ duration: 0.6, delay: 0.6 }}
+            className="border-[0.5px] border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent backdrop-blur-sm p-6 md:p-8 h-full min-h-[220px] flex flex-col justify-start relative group hover:-translate-y-1 hover:border-[#D4CAA3]/40 transition-all duration-500"
           >
-            <div>
-              <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.15em] mb-2 uppercase opacity-60 font-normal">Step 04</div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-3">Autonomous Deal Execution</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                Generating audit-ready proforma invoices and defense packets. TAT reduced from 21 days to 3 minutes.
-              </p>
+            <div className="text-[#D4CAA3] text-xs font-sans tracking-[0.2em] mb-4 uppercase">
+              04 | DEAL EXECUTION
             </div>
-            <div className="text-xs tracking-wider text-[#D4CAA3] font-sans font-normal uppercase mt-4">
-              "100% Legally Defensible."
-            </div>
+            <p className="text-sm text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
+              High-value leads arrive. Export documentation auto-generates in clicks. You focus entirely on closing deals and manufacturing, not paperwork.
+            </p>
           </motion.div>
         </div>
 
-        {/* Strategic Footer */}
+        {/* The HindTrade Promise Banner */}
         <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="text-center border-t border-[#D4CAA3]/10 pt-4 mb-2"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, margin: "-50px" }}
+          transition={{ duration: 0.8, delay: 0.8 }}
+          className="w-full border-[0.5px] border-[#D4CAA3]/20 bg-gradient-to-r from-[#D4CAA3]/10 to-transparent p-8 md:p-10 relative overflow-hidden group hover:border-[#D4CAA3]/40 transition-all duration-500"
         >
-          <p className="text-xs font-sans font-extralight text-[#D4CAA3] tracking-wide">
-            Strategic Wedge: We acquire on classification urgency → Own the Identity → Expand to full Export OS.
+          {/* Subtle light flair */}
+          <div className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-white/[0.02] to-transparent skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
+          
+          <h3 className="text-lg md:text-xl font-[family-name:var(--font-cormorant)] text-[#D4CAA3] uppercase tracking-[0.1em] mb-4">
+            ✦ THE HINDTRADE PROMISE
+          </h3>
+          
+          <p className="text-sm md:text-base text-[#E5E5E5]/90 font-sans font-light leading-relaxed max-w-4xl mb-6">
+            We do not chase blind internet traffic. We build an exclusive network of verified exporters and treat them as partners. Your factory's operational problems dictate our tech roadmap—your issues become our next features.
           </p>
+
+          <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 border-t-[0.5px] border-white/10 pt-6">
+            <span className="text-xs font-sans tracking-[0.15em] text-[#D4CAA3] uppercase whitespace-nowrap">
+              Complimentary for Members:
+            </span>
+            <span className="text-xs md:text-sm text-[#E5E5E5]/60 font-sans font-extralight italic">
+              We schedule dedicated webinars and on-site meetups for your staff, training your workforce on how to leverage AI in global trade and scale efficiently.
+            </span>
+          </div>
         </motion.div>
 
       </div>

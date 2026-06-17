@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, ArrowRight, Loader2, CheckCircle, Building2, User, Mail, Lock, Briefcase } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { signUpUser, createInitialFirmProfile } from "@/lib/services/auth.service";
 
 type Step = "credentials" | "firm" | "success";
 
@@ -44,26 +44,18 @@ export default function SignUpPage() {
     setIsLoading(true);
 
     try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          data: { full_name: fullName.trim() },
-        },
-      });
-
-      if (signUpError) throw signUpError;
-      if (!data.user) throw new Error("Account creation failed. Please try again.");
+      const result = await signUpUser(email, password, { full_name: fullName.trim() });
+      if (!result.ok || !result.data) throw new Error(result.error || 'Sign up failed.');
 
       // Set the Edge session cookie on the client side if the account is immediately active
-      if (data.session) {
-        document.cookie = "hindtrade_auth_token=" + data.session.access_token + "; path=/; max-age=86400; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+      if (result.data.accessToken) {
+        document.cookie = "hindtrade_auth_token=" + result.data.accessToken + "; path=/; max-age=86400; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
       }
 
       // Store the user ID immediately from the signUp response.
       // We cannot call getUser() in step 2 if email confirmation is required
       // because the session won't be active until the email is confirmed.
-      setPendingUserId(data.user.id);
+      setPendingUserId(result.data.userId);
       setStep("firm");
     } catch (err: any) {
       setError(err.message || "Sign up failed. Please try again.");
@@ -82,33 +74,14 @@ export default function SignUpPage() {
     try {
       const slug = generatedSlug;
 
-      // Use the userId stored from step 1 response.
-      // Do NOT call supabase.auth.getUser() here — the session is not active
-      // until the user confirms their email, which causes "Session expired" error.
-      const { data: firm, error: firmError } = await supabase
-        .from("firms")
-        .insert([{
-          slug,
-          name: firmName.trim(),
-          location: location.trim() || null,
-          deals_in: exportCategory.trim() || null,
-          trust_score: 0,
-          established: new Date().getFullYear(),
-          // Attach user_id from the signUp response (step 1)
-          // This may be null if the insert is done before email confirmation —
-          // that's fine; the user can still access their dashboard via the slug.
-          user_id: pendingUserId ?? null,
-        }])
-        .select()
-        .single();
+      const result = await createInitialFirmProfile(pendingUserId, {
+        slug,
+        name: firmName.trim(),
+        location: location.trim() || null,
+        deals_in: exportCategory.trim() || null,
+      });
 
-      if (firmError) {
-        if (firmError.code === "23505") {
-          throw new Error("This firm name already exists. Please choose a different name.");
-        }
-        // Surface the actual Supabase error for easier debugging
-        throw new Error(firmError.message || "Database error — please try again.");
-      }
+      if (!result.ok) throw new Error(result.error || 'Failed to create firm.');
 
       setCreatedSlug(slug);
       setStep("success");

@@ -3,156 +3,177 @@
 import React from "react";
 import { motion } from "framer-motion";
 
+const directors = [
+  {
+    name: "Harshit Choudhary",
+    title: "Founder & CEO",
+    subtext: "B.Tech CSE, NIT Jalandhar",
+    description: "Architect of the HindTrade AI Sovereign Protocol.",
+    image: "/team/harshit.jpeg",
+  },
+  {
+    name: "Arpit Kaushal",
+    title: "Co-Founder & CMO",
+    subtext: "B.Tech Mechanical, NIT Jalandhar",
+    description: "Driving market acquisition, onboarding, and strategic growth.",
+    image: "/team/arpit.jpeg",
+  },
+  {
+    name: "Faizan Makrani",
+    title: "Strategic Operations",
+    subtext: "B.Tech CSE, NITJ | Currently @Jay Mills, Sri Lanka",
+    description: "Bridging cross-border supply chain gaps and global trade execution.",
+    image: "/team/faizan.jpeg",
+  },
+  {
+    name: "Achyut Gupta",
+    title: "Engineering Core",
+    subtext: "B.Tech CSE, NITJ | Currently @ Google",
+    description: "Scaling enterprise-grade architecture and robust data security.",
+    image: "/team/achyut.png",
+  },
+];
+
+const advisors = [
+  {
+    name: "Prof. Shray Pathak",
+    title: "Director, IIT Ropar TBIF",
+    subtext: "Strategic Advisor",
+    description: "Deep expertise in Indian manufacturing. Championing HindTrade's incubation and industrial adoption.",
+    image: "/team/shray.jpeg",
+  },
+  {
+    name: "Prof. Samayveer Singh",
+    title: "Faculty, NIT Jalandhar",
+    subtext: "Research Advisor",
+    description: "Recognized in the Top 2% of Scientists globally. Guiding technical research and algorithmic integrity.",
+    image: "/team/samayveer.jpg",
+  },
+  {
+    name: "Prof. Pranjal",
+    title: "Faculty, NIT Jalandhar",
+    subtext: "AI & Neural Models",
+    description: "Core advisor for Neural AI Models. The mathematical backbone behind Agent Ekayan's intelligence.",
+    image: "/team/pranjal.jpeg",
+  },
+  {
+    name: "Vikram Goyel",
+    title: "ISGE Organizer",
+    subtext: "Special Thanks",
+    description: "For the visionary support and providing the strategic launchpad at the ISGE 2026 Sports Expo.",
+    image: "/team/vikram.jpg",
+  },
+];
+
 export const Slide07 = React.memo(() => {
   return (
-    <section className="h-screen w-full snap-start snap-always flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A]">
-      {/* Top Navigation */}
-      <div className="absolute top-8 left-20 right-20 flex justify-between items-center z-20 text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light uppercase">
-        <div className="text-[#D4CAA3]">HINDTRADE AI</div>
-        <div className="text-[#D4CAA3]">Slide 07 · The Wedge Strategy</div>
-      </div>
+    <section className="w-full flex flex-col relative bg-[#0A0A0A] py-24">
 
-      {/* Soft gold radial gradient */}
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-[#D4CAA3]/5 blur-[120px] rounded-full pointer-events-none z-0" />
-
-      {/* Content Container */}
-      <div className="max-w-7xl w-full mx-auto px-20 z-10 flex flex-col justify-between h-[85vh] md:h-[80vh]">
-
-        {/* Headline & Thesis */}
-        <div className="text-center mb-4">
-          <motion.h2
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-serif text-[#F9F6EE] mb-6 leading-[1.2] tracking-tight max-w-3xl mx-auto"
-            style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.2)" }}
-          >
-            The Wedge Strategy
-          </motion.h2>
-          <motion.h3
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-base md:text-lg font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.15em] uppercase mb-4"
-          >
-            Classification as the Low-CAC Entry Point.
-          </motion.h3>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-xs md:text-sm text-[#E5E5E5] font-sans font-extralight italic max-w-2xl mx-auto leading-relaxed"
-          >
-            "Every exporter classifies products. It's a universal, recurring, high-stakes pain point. We enter there — and expand to own the entire trade stack."
-          </motion.p>
-        </div>
-
-        {/* Two-Column Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mb-4">
-
-          {/* The Gateway Play */}
+      <div className="flex flex-col items-center h-full max-w-7xl mx-auto px-6 md:px-12 z-10 w-full mt-2">
+        
+        {/* Section 1: Board of Directors */}
+        <div className="w-full mb-8">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="p-6 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] backdrop-blur-sm"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, margin: "-50px" }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-6"
           >
-            <h4 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-3">The "Gateway" Play</h4>
-            <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed mb-4">
-              HSN classification is compliance-mandatory and legally consequential. We acquire customers on classification urgency (Low-CAC), then expand into the full OS.
-            </p>
-            <div className="text-[10px] text-zinc-500 font-sans italic border-t border-[#D4CAA3]/10 pt-3">
-              Strategic Precedent: Mirroring the growth playbooks of Shopify and Stripe.
-            </div>
+            <h2
+              className="text-2xl md:text-3xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] leading-[1.15] tracking-[0.05em] uppercase"
+              style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.15)" }}
+            >
+              BOARD OF DIRECTORS
+            </h2>
+            <div className="w-10 h-[1px] bg-[#D4CAA3]/40 mx-auto mt-3" />
           </motion.div>
 
-          {/* The Expansion Arc (Revenue Funnel) */}
-          <div className="flex flex-col space-y-3">
-            {/* Tier 1 */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              className="p-4 border-[0.5px] border-[#D4CAA3]/30 bg-[#D4CAA3]/5 flex justify-between items-center group hover:border-[#D4CAA3]/60 transition-all duration-300"
-            >
-              <div className="flex items-center space-x-3">
-                <span className="text-[#D4CAA3] text-sm font-[family-name:var(--font-cormorant)] font-light">01</span>
-                <span className="text-[#D4CAA3] font-[family-name:var(--font-cormorant)] font-light text-sm tracking-[0.05em] uppercase">Classification-as-a-Service</span>
-              </div>
-              <span className="text-xs text-[#D4CAA3] font-sans font-normal">Recurring Usage</span>
-            </motion.div>
-
-            {/* Tier 2 */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="p-4 border-[0.5px] border-[#D4CAA3]/20 bg-[#D4CAA3]/3 flex justify-between items-center group hover:border-[#D4CAA3]/40 transition-all duration-300"
-            >
-              <div className="flex items-center space-x-3">
-                <span className="text-[#D4CAA3] opacity-60 text-sm font-[family-name:var(--font-cormorant)] font-light">02</span>
-                <span className="text-[#D4CAA3] opacity-80 font-[family-name:var(--font-cormorant)] font-light text-sm tracking-[0.05em] uppercase">Trade Card + Platform Presence</span>
-              </div>
-              <span className="text-xs text-zinc-400 font-sans font-extralight">Annual SaaS</span>
-            </motion.div>
-
-            {/* Tier 3 */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 0.9 }}
-              className="p-4 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] flex justify-between items-center"
-            >
-              <div className="flex items-center space-x-3">
-                <span className="text-zinc-500 text-sm font-[family-name:var(--font-cormorant)] font-light">03</span>
-                <span className="text-zinc-300 opacity-60 font-[family-name:var(--font-cormorant)] font-light text-sm tracking-[0.05em] uppercase">Document Automation + Logistics</span>
-              </div>
-              <span className="text-xs text-zinc-500 font-sans font-extralight">Rev-Share</span>
-            </motion.div>
-
-            {/* Tier 4 */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: false, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 1.1 }}
-              className="p-4 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.005] flex justify-between items-center"
-            >
-              <div className="flex items-center space-x-3">
-                <span className="text-zinc-600 text-sm font-[family-name:var(--font-cormorant)] font-light">04</span>
-                <span className="text-zinc-400 opacity-40 font-[family-name:var(--font-cormorant)] font-light text-sm tracking-[0.05em] uppercase">Global Demand Signals</span>
-              </div>
-              <span className="text-xs text-zinc-600 font-sans font-extralight">Take-Rate</span>
-            </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            {directors.map((person, idx) => (
+              <motion.div
+                key={person.name}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: 0.1 * idx }}
+                className="bg-white/[0.02] border border-white/10 hover:border-[#D4CAA3]/40 hover:bg-white/[0.04] transition-all duration-500 rounded-xl p-5 flex flex-col items-center text-center group"
+              >
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-white/5 border-[1.5px] border-[#D4CAA3]/20 object-cover mb-4 overflow-hidden flex items-center justify-center group-hover:border-[#D4CAA3]/60 transition-colors duration-500 relative">
+                  {person.image ? (
+                    <img src={person.image} alt={person.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-[#D4CAA3]/20 text-2xl font-serif font-light">{person.name.charAt(0)}</span>
+                  )}
+                </div>
+                <h3 className="font-[family-name:var(--font-cormorant)] text-[#F9F6EE] text-lg md:text-xl mb-1 tracking-wide">
+                  {person.name}
+                </h3>
+                <p className="text-[#D4CAA3] text-[10px] tracking-[0.15em] uppercase mb-1 font-medium">
+                  {person.title}
+                </p>
+                <p className="text-[9px] tracking-wider text-[#E5E5E5]/50 uppercase mb-3">
+                  {person.subtext}
+                </p>
+                <p className="text-[11px] text-[#E5E5E5]/70 font-sans font-extralight leading-relaxed max-w-[220px]">
+                  {person.description}
+                </p>
+              </motion.div>
+            ))}
           </div>
-
         </div>
 
-        {/* Bottom Tags */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.8, delay: 1.3 }}
-          className="flex justify-center items-center gap-4 border-t border-[#D4CAA3]/10 pt-4 mb-4"
-        >
-          <span className="border border-[#D4CAA3]/30 px-3 py-1 text-[10px] tracking-wider text-[#D4CAA3] bg-[#D4CAA3]/5 font-sans font-medium">
-            LOW-CAC WEDGE
-          </span>
-          <span className="border border-[#D4CAA3]/30 px-3 py-1 text-[10px] tracking-wider text-[#D4CAA3] bg-[#D4CAA3]/5 font-sans font-medium">
-            PLATFORM EXPANSION
-          </span>
-          <span className="border border-[#D4CAA3]/30 px-3 py-1 text-[10px] tracking-wider text-[#D4CAA3] bg-[#D4CAA3]/5 font-sans font-medium">
-            TAKE-RATE MODEL
-          </span>
-        </motion.div>
+        {/* Section 2: Advisory Board & Mentors */}
+        <div className="w-full mb-4">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, margin: "-50px" }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-6"
+          >
+            <h2
+              className="text-2xl md:text-3xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] leading-[1.15] tracking-[0.05em] uppercase"
+              style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.15)" }}
+            >
+              ADVISORY BOARD & MENTORS
+            </h2>
+            <div className="w-10 h-[1px] bg-[#D4CAA3]/40 mx-auto mt-3" />
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            {advisors.map((person, idx) => (
+              <motion.div
+                key={person.name}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: 0.1 * idx }}
+                className="bg-white/[0.02] border border-white/10 hover:border-[#D4CAA3]/40 hover:bg-white/[0.04] transition-all duration-500 rounded-xl p-5 flex flex-col items-center text-center group"
+              >
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-white/5 border-[1.5px] border-[#D4CAA3]/20 object-cover mb-4 overflow-hidden flex items-center justify-center group-hover:border-[#D4CAA3]/60 transition-colors duration-500 relative">
+                  {person.image ? (
+                    <img src={person.image} alt={person.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-[#D4CAA3]/20 text-2xl font-serif font-light">{person.name.replace("Prof. ", "").charAt(0)}</span>
+                  )}
+                </div>
+                <h3 className="font-[family-name:var(--font-cormorant)] text-[#F9F6EE] text-lg md:text-xl mb-1 tracking-wide">
+                  {person.name}
+                </h3>
+                <p className="text-[#D4CAA3] text-[10px] tracking-[0.15em] uppercase mb-1 font-medium">
+                  {person.title}
+                </p>
+                <p className="text-[9px] tracking-wider text-[#E5E5E5]/50 uppercase mb-3">
+                  {person.subtext}
+                </p>
+                <p className="text-[11px] text-[#E5E5E5]/70 font-sans font-extralight leading-relaxed max-w-[220px]">
+                  {person.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
 
       </div>
     </section>

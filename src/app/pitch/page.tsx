@@ -16,8 +16,9 @@ const Slide07 = dynamic(() => import("@/components/pitch/Slide07"), { ssr: false
 const Slide08 = dynamic(() => import("@/components/pitch/Slide08"), { ssr: false });
 const Slide09 = dynamic(() => import("@/components/pitch/Slide09"), { ssr: false });
 const Slide10 = dynamic(() => import("@/components/pitch/Slide10"), { ssr: false });
-const Slide10B = dynamic(() => import("@/components/pitch/Slide10B"), { ssr: false });
 const Slide11 = dynamic(() => import("@/components/pitch/Slide11"), { ssr: false });
+const Slide12 = dynamic(() => import("@/components/pitch/Slide12"), { ssr: false });
+
 
 const slides = [
   {
@@ -133,7 +134,7 @@ export default function PitchPage() {
   };
 
   return (
-    <main 
+    <main
       ref={containerRef}
       className="h-screen overflow-y-auto snap-y snap-mandatory bg-[#0A0A0A] text-[#F9F6EE] font-sans selection:bg-[#D4CAA3] selection:text-[#0A0A0A] scroll-smooth"
     >
@@ -155,12 +156,11 @@ export default function PitchPage() {
             className="group relative flex items-center justify-center w-5 h-5 focus:outline-none"
             aria-label={`Go to slide ${i + 1}`}
           >
-            <span 
-              className={`w-1 h-1 rounded-full transition-all duration-300 ${
-                activeSlide === i 
-                  ? "bg-[#D4CAA3] scale-150 shadow-[0_0_10px_rgba(212,202,163,0.8)]" 
+            <span
+              className={`w-1 h-1 rounded-full transition-all duration-300 ${activeSlide === i
+                  ? "bg-[#D4CAA3] scale-150 shadow-[0_0_10px_rgba(212,202,163,0.8)]"
                   : "bg-[#D4CAA3]/20 group-hover:bg-[#D4CAA3]/50"
-              }`}
+                }`}
             />
             <span className="absolute left-6 px-2 py-1 text-[9px] tracking-wider text-[#D4CAA3] bg-[#0A0A0A]/90 border border-[#D4CAA3]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none font-sans whitespace-nowrap">
               Slide {String(i + 1).padStart(2, "0")}
@@ -190,18 +190,18 @@ export default function PitchPage() {
       </div>
 
       {/* Static Slides */}
-      <section data-slide-index={0} className="h-screen w-full snap-start snap-always"><Slide01 /></section>
-      <section data-slide-index={1} className="h-screen w-full snap-start snap-always"><Slide02 /></section>
-      <section data-slide-index={2} className="h-screen w-full snap-start snap-always"><Slide03 /></section>
-      <section data-slide-index={3} className="h-screen w-full snap-start snap-always"><Slide04 /></section>
-      <section data-slide-index={4} className="h-screen w-full snap-start snap-always"><Slide05 /></section>
-      <section data-slide-index={5} className="h-screen w-full snap-start snap-always"><Slide06 /></section>
-      <section data-slide-index={6} className="h-screen w-full snap-start snap-always"><Slide07 /></section>
-      <section data-slide-index={7} className="h-screen w-full snap-start snap-always"><Slide08 /></section>
-      <section data-slide-index={8} className="h-screen w-full snap-start snap-always"><Slide09 /></section>
-      <section data-slide-index={9} className="h-screen w-full snap-start snap-always"><Slide10 /></section>
-      <section data-slide-index={10} className="h-screen w-full snap-start snap-always"><Slide10B /></section>
-      <section data-slide-index={11} className="h-screen w-full snap-start snap-always"><Slide11 /></section>
+      <section data-slide-index={0} className="min-h-[100svh] w-full snap-start snap-always"><Slide01 /></section>
+      <section data-slide-index={1} className="min-h-[100svh] w-full snap-start snap-always"><Slide02 /></section>
+      <section data-slide-index={2} className="min-h-[100svh] w-full snap-start snap-always"><Slide03 /></section>
+      <section data-slide-index={3} className="min-h-[100svh] w-full snap-start snap-always"><Slide04 /></section>
+      <section data-slide-index={4} className="min-h-[100svh] w-full snap-start snap-always"><Slide05 /></section>
+      <section data-slide-index={5} className="min-h-[100svh] w-full snap-start snap-always"><Slide06 /></section>
+      <section data-slide-index={6} className="min-h-[100svh] w-full snap-start snap-always"><Slide07 /></section>
+      <section data-slide-index={7} className="min-h-[100svh] w-full snap-start snap-always"><Slide08 /></section>
+      <section data-slide-index={8} className="min-h-[100svh] w-full snap-start snap-always"><Slide09 /></section>
+      <section data-slide-index={9} className="min-h-[100svh] w-full snap-start snap-always"><Slide10 /></section>
+      <section data-slide-index={10} className="min-h-[100svh] w-full snap-start snap-always"><Slide11 /></section>
+      <section data-slide-index={11} className="min-h-[100svh] w-full snap-start snap-always"><Slide12 /></section>
 
     </main>
   );

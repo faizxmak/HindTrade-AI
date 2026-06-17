@@ -14,10 +14,10 @@ export const HeroFooter: React.FC = () => {
       {/* Premium Execution Terminal CTA Triggers */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
         <button 
-          onClick={() => router.push('/auth/signup')}
+          onClick={() => router.push('/pitch')}
           className="px-8 py-3.5 bg-white text-black font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:bg-[#D4CAA3] transition-all duration-300 rounded-none"
         >
-          EXPLORE DIGITAL SHOWROOM
+          FOUNDING COHORT
         </button>
         <button 
           onClick={() => router.push('/audit-vault')}

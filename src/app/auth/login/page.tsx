@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, ArrowRight, Loader2, Mail, Lock } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { loginUser, getFirmSlugByUserId } from '@/lib/services/auth.service';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,56 +29,46 @@ export default function LoginPage() {
     setError(null);
     setIsLoading(true);
 
-    try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+    // ── Service layer: sign in ────────────────────────────────────────────
+    const loginResult = await loginUser(email, password);
 
-      if (signInError) throw signInError;
-      if (!data.user) throw new Error("Authentication failed.");
-
-      // Set the Edge session cookie on the client side to unlock private route gateways on App Router
-      if (data.session) {
-        document.cookie = "hindtrade_auth_token=" + data.session.access_token + "; path=/; max-age=86400; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
-      }
-
-      // Check if proxy gave us a redirect target
-      const redirectTo = getRedirect();
-      if (redirectTo && redirectTo.startsWith("/dashboard/")) {
-        router.push(redirectTo);
-        return;
-      }
-
-      // Find this user's firm by user_id
-      const { data: firms, error: firmError } = await supabase
-        .from("firms")
-        .select("slug")
-        .eq("user_id", data.user.id)
-        .order("created_at", { ascending: true })
-        .limit(1);
-
-      if (firmError) throw firmError;
-
-      if (firms && firms.length > 0) {
-        router.push(`/dashboard/${firms[0].slug}`);
-      } else {
-        // No firm yet — go to signup firm step
-        router.push("/auth/signup");
-      }
-    } catch (err: any) {
-      const msg = err.message || "";
-      if (msg.includes("Invalid login credentials")) {
-        setError("Invalid email or password. Please try again.");
-      } else if (msg.includes("Email not confirmed")) {
+    if (!loginResult.ok || !loginResult.data) {
+      const msg = loginResult.error || '';
+      if (msg.includes('Invalid login credentials')) {
+        setError('Invalid email or password. Please try again.');
+      } else if (msg.includes('Email not confirmed')) {
         setError(
-          "Email not confirmed. Check your inbox and click the confirmation link, then try again. Or disable email confirmation in Supabase Dashboard → Auth → Email."
+          'Email not confirmed. Check your inbox and click the confirmation link, then try again. Or disable email confirmation in Supabase Dashboard → Auth → Email.'
         );
       } else {
-        setError(msg || "Sign in failed. Please try again.");
+        setError(msg || 'Sign in failed. Please try again.');
       }
-    } finally {
       setIsLoading(false);
+      return;
+    }
+
+    // Set the Edge session cookie on the client side to unlock private route gateways on App Router
+    document.cookie =
+      'hindtrade_auth_token=' +
+      loginResult.data.accessToken +
+      '; path=/; max-age=86400; SameSite=Lax' +
+      (window.location.protocol === 'https:' ? '; Secure' : '');
+
+    // Check if proxy gave us a redirect target
+    const redirectTo = getRedirect();
+    if (redirectTo && redirectTo.startsWith('/dashboard/')) {
+      router.push(redirectTo);
+      return;
+    }
+
+    // ── Service layer: resolve firm slug ──────────────────────────────────
+    const firmResult = await getFirmSlugByUserId(loginResult.data.userId);
+
+    if (firmResult.ok && firmResult.data?.slug) {
+      router.push(`/dashboard/${firmResult.data.slug}`);
+    } else {
+      // No firm yet — go to signup firm step
+      router.push('/auth/signup');
     }
   };
 

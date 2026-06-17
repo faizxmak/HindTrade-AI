@@ -1,99 +1,178 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const images = [
+  "/trade-card.png",
+  "/Screenshot 2026-06-17 033240.png",
+  "/Screenshot 2026-06-17 041541.png",
+  "/images/OVERVIEW.png",
+  "/images/PHILOSOPHY.png",
+  "/images/GLOBAL_REACH.png",
+];
 
 export const Slide05 = React.memo(() => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % images.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
+  const valueProps = [
+    {
+      title: "The A to Z Showcase",
+      body: "One click, and global buyers see your verified identity, statutory compliance, and full manufacturing capability.",
+    },
+    {
+      title: "Instant Shareability",
+      body: "Scale your outreach. Share your secure Sovereign Link across platforms instead of forwarding dead WhatsApp PDFs.",
+    },
+    {
+      title: "Save Sales Bandwidth",
+      body: "Buyers land directly on your profile, explore your pre-classified inventory, and get exactly what they need. Zero manual data entry for your team.",
+    },
+    {
+      title: "24/7 AI Assistance",
+      body: "While you sleep, your integrated AI agent handles buyer queries, matches technical specs, and locks qualified meetings directly to your calendar.",
+    },
+  ];
+
   return (
     <section className="h-screen w-full snap-start snap-always flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A]">
       {/* Top Navigation */}
       <div className="absolute top-8 left-20 right-20 flex justify-between items-center z-20 text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light uppercase">
         <div className="text-[#D4CAA3]">HINDTRADE AI</div>
-        <div className="text-[#D4CAA3]">Slide 05 · Sovereign Stack</div>
+        <div className="text-[#D4CAA3]">Slide 05 · The Product</div>
       </div>
 
-      {/* Soft gold radial gradient */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[500px] h-[500px] bg-[#D4CAA3]/5 blur-[120px] rounded-full pointer-events-none z-0" />
+      {/* Watermark */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[800px] md:h-[800px] opacity-[0.04] z-0 pointer-events-none flex items-center justify-center">
+        <img
+          src="/images/LOGO.png"
+          alt="Konark Chakra"
+          className="w-full h-full object-contain invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5]"
+        />
+      </div>
 
-      {/* Content Container */}
-      <div className="max-w-7xl w-full mx-auto px-20 z-10 flex flex-col justify-between h-[80vh]">
+      {/* Faint radial gold/champagne glow behind image on the right */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 0.15 }}
+        viewport={{ once: false, margin: "-100px" }}
+        transition={{ duration: 1.5 }}
+        className="absolute top-1/2 right-0 -translate-y-1/2 w-[600px] h-[600px] bg-[#D4CAA3] blur-[150px] rounded-full pointer-events-none z-0"
+      />
 
-        {/* Headline */}
-        <div className="text-center mb-6">
-          <motion.h2
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-serif text-[#F9F6EE] mb-6 leading-[1.2] tracking-tight max-w-3xl mx-auto"
-            style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.2)" }}
-          >
-            The Three-Layer Sovereign Infrastructure
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-sm md:text-base text-[#E5E5E5] font-sans font-extralight"
-          >
-            Identity → Compliance → Documentation. Each layer compounds the moat of the next.
-          </motion.p>
-        </div>
+      {/* Main Content Grid */}
+      <div className="flex flex-col md:flex-row items-center justify-between h-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 z-10 w-full gap-12 lg:gap-20 pt-12">
 
-        {/* The Stack */}
-        <div className="flex flex-col space-y-4 max-w-3xl mx-auto w-full mb-6">
-          {/* Layer 1 */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex items-center space-x-6 p-6 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] hover:border-[#D4CAA3]/40 transition-colors duration-300"
+        {/* Left Column: Sales Copy & Value Props */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: false, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="w-full md:w-5/12 flex flex-col"
+        >
+          {/* Top Kicker */}
+          <span className="text-xs md:text-sm font-sans tracking-[0.2em] font-medium text-[#D4CAA3] uppercase mb-4" style={{ textShadow: "0 0 15px rgba(212, 202, 163, 0.4)" }}>
+            01 | THE IDENTITY LAYER
+          </span>
+
+          {/* Main Heading */}
+          <h2
+            className="text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-white leading-[1.1] tracking-tight mb-10"
+            style={{ textShadow: "0 0 30px rgba(255, 255, 255, 0.15)" }}
           >
-            <div className="text-3xl font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] opacity-60">01</div>
-            <div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-1">Layer 1: Identity (Autonomous Trade Card)</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                <span className="text-[#D4CAA3]">The "Network Entry Wedge."</span> A verifiable business passport (IEC + GST + History). Instant trust with global buyers.
-              </p>
+            Your Entire Factory.<br />In One Link.
+          </h2>
+
+          {/* Value Props */}
+          <div className="flex flex-col space-y-6">
+            {valueProps.map((prop, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: false, margin: "-100px" }}
+                transition={{ duration: 0.6, delay: 0.3 + index * 0.15, ease: "easeOut" }}
+                className="flex items-start gap-4"
+              >
+                {/* Custom dash/icon */}
+                <div className="mt-2 w-3 h-[1px] bg-[#D4CAA3]/60 shrink-0 shadow-[0_0_8px_rgba(212,202,163,0.5)]" />
+
+                <div>
+                  <h4 className="text-base md:text-lg font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase tracking-wide mb-1">
+                    {prop.title}
+                  </h4>
+                  <p className="text-sm text-[#E5E5E5]/70 font-sans font-extralight leading-relaxed max-w-sm">
+                    {prop.body}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Right Column: Trade Card Image Carousel */}
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: false, margin: "-100px" }}
+          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+          className="w-full md:w-7/12 flex flex-col items-center lg:items-end justify-center"
+        >
+          <div className="relative group perspective-[2000px] w-full max-w-[600px]">
+            {/* Sleek glassmorphism wrapper with 3D tilt effect */}
+            <motion.div
+              whileHover={{ rotateY: -5, rotateX: 2, scale: 1.02 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="relative rounded-xl border border-white/10 bg-white/[0.02] backdrop-blur-sm p-2 shadow-2xl shadow-black/50 transform-gpu overflow-hidden"
+              style={{ transformStyle: "preserve-3d", aspectRatio: "16/10" }}
+            >
+              {/* Outer Glow */}
+              <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4CAA3]/20 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition duration-700 blur-sm pointer-events-none" />
+
+              {/* Animated Image Carousel */}
+              <div className="relative w-full h-full rounded-lg bg-[#0A0A0A]/50 overflow-hidden shadow-inner shadow-black/40 border-[0.5px] border-white/5">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={currentImageIndex}
+                    src={images[currentImageIndex]}
+                    alt={`HindTrade Showcase ${currentImageIndex + 1}`}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.8, ease: "easeInOut" }}
+                    className="absolute inset-0 w-full h-full object-contain"
+                  />
+                </AnimatePresence>
+              </div>
+
+              {/* Corner Accents */}
+              <div className="absolute -top-1 -left-1 w-4 h-4 border-t border-l border-[#D4CAA3]/50 rounded-tl-xl z-20 transition-all duration-500 group-hover:w-6 group-hover:h-6" />
+              <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b border-r border-[#D4CAA3]/50 rounded-br-xl z-20 transition-all duration-500 group-hover:w-6 group-hover:h-6" />
+            </motion.div>
+
+            {/* Carousel Indicators */}
+            <div className="mt-6 flex justify-center gap-3">
+              {images.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${idx === currentImageIndex
+                      ? "w-8 bg-[#D4CAA3] shadow-[0_0_8px_rgba(212,202,163,0.6)]"
+                      : "w-2 bg-white/20 hover:bg-white/40"
+                    }`}
+                />
+              ))}
             </div>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          {/* Layer 2 */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="flex items-center space-x-6 p-6 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] hover:border-[#D4CAA3]/40 transition-colors duration-300"
-          >
-            <div className="text-3xl font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] opacity-60">02</div>
-            <div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-1">Layer 2: Intelligence (Agent Ekayan)</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                <span className="text-[#D4CAA3]">The "Compliance Engine."</span> RAG-powered inventory understanding. Live GRI audits on every product.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Layer 3 */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className="flex items-center space-x-6 p-6 border-[0.5px] border-[#D4CAA3]/20 bg-white/[0.01] hover:border-[#D4CAA3]/40 transition-colors duration-300"
-          >
-            <div className="text-3xl font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] opacity-60">03</div>
-            <div>
-              <h3 className="text-base font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] tracking-[0.1em] uppercase mb-1">Layer 3: Execution (Zero-Touch Documentation)</h3>
-              <p className="text-xs text-[#E5E5E5] font-sans font-extralight leading-relaxed">
-                <span className="text-[#D4CAA3]">The "Efficiency Layer."</span> Auto-generation of customs-proof proforma invoices and packing lists.
-              </p>
-            </div>
-          </motion.div>
-        </div>
       </div>
     </section>
   );
