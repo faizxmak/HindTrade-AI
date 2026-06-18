@@ -69,27 +69,27 @@ const metrics = [
 
 export const Slide09 = React.memo(() => {
   return (
-    <section className="h-screen w-full snap-start snap-always flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] pt-16 pb-8">
+    <section className="min-h-[100svh] w-full snap-start snap-always flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] px-4 sm:px-6 md:px-8 py-8 sm:py-10 md:py-6 pt-12 sm:pt-14 md:pt-16">
       
-      {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#D4CAA3]/5 blur-[150px] rounded-full pointer-events-none z-0" />
+      {/* Background Glow — viewport-clamped, blur reduced on mobile */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(800px,100vw)] h-[min(800px,100vh)] bg-[#D4CAA3]/5 blur-[60px] md:blur-[150px] rounded-full pointer-events-none z-0" aria-hidden="true" />
 
       {/* Main Content Container */}
-      <div className="flex flex-col h-full max-w-7xl mx-auto px-4 md:px-8 z-10 w-full mt-2 relative">
+      <div className="flex flex-col flex-1 max-w-7xl mx-auto z-10 w-full relative">
         
         {/* Header Section */}
-        <div className="text-center mb-8 w-full z-10 shrink-0">
+        <div className="text-center mb-4 sm:mb-6 md:mb-8 w-full z-10 shrink-0">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-50px" }}
+            viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-xs tracking-[0.2em] font-sans font-medium text-[#D4CAA3] mb-3 uppercase block">
+            <span className="text-[0.6rem] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] font-sans font-medium text-[#D4CAA3] mb-2 sm:mb-3 uppercase block">
               ✦ ARCHITECTURAL SUPREMACY
             </span>
             <h2
-              className="text-3xl md:text-5xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] leading-[1.15] tracking-[0.02em] uppercase mb-4"
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] leading-[1.15] tracking-[0.01em] sm:tracking-[0.02em] uppercase mb-3 sm:mb-4 [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.15)" }}
             >
               The 12-Point Spec Analysis.
@@ -98,19 +98,19 @@ export const Slide09 = React.memo(() => {
         </div>
 
         {/* Spec Table Container */}
-        <div className="flex-1 w-full max-w-6xl mx-auto relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.01] backdrop-blur-md flex flex-col">
+        <div className="flex-1 w-full max-w-6xl mx-auto relative overflow-hidden rounded-xl border border-white/10 bg-black/80 md:bg-white/[0.01] md:backdrop-blur-md flex flex-col">
           
           {/* Table Header (Sticky) */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-0 border-b border-white/10 bg-[#0A0A0A]/90 backdrop-blur-xl z-20 shrink-0">
-            <div className="hidden md:flex col-span-4 p-4 md:p-6 items-center border-r border-white/5">
-              <span className="text-[10px] tracking-[0.15em] font-sans font-medium text-[#E5E5E5]/60 uppercase">Operational Metric</span>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-0 border-b border-white/10 bg-[#0A0A0A]/90 md:backdrop-blur-xl z-20 shrink-0">
+            <div className="hidden md:flex col-span-4 p-3 sm:p-4 md:p-6 items-center border-r border-white/5">
+              <span className="text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.15em] font-sans font-medium text-[#E5E5E5]/60 uppercase">Operational Metric</span>
             </div>
-            <div className="col-span-1 md:col-span-4 p-4 md:p-6 flex flex-col items-center justify-center md:border-r border-white/5 bg-red-900/5">
-              <span className="text-[10px] tracking-[0.15em] font-sans font-medium text-red-400/80 uppercase text-center">Generic B2B (The Bleed)</span>
+            <div className="col-span-1 md:col-span-4 p-3 sm:p-4 md:p-6 flex flex-col items-center justify-center md:border-r border-white/5 bg-red-900/5">
+              <span className="text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.15em] font-sans font-medium text-red-400/80 uppercase text-center">Generic B2B (The Bleed)</span>
             </div>
-            <div className="col-span-1 md:col-span-4 p-4 md:p-6 flex flex-col items-center justify-center bg-[#D4CAA3]/5 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-b from-[#D4CAA3]/10 to-transparent pointer-events-none" />
-              <span className="text-[10px] tracking-[0.15em] font-sans font-bold text-[#D4CAA3] uppercase shadow-sm text-center">HindTrade AI (The OS)</span>
+            <div className="col-span-1 md:col-span-4 p-3 sm:p-4 md:p-6 flex flex-col items-center justify-center bg-[#D4CAA3]/5 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-b from-[#D4CAA3]/10 to-transparent pointer-events-none" aria-hidden="true" />
+              <span className="text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.15em] font-sans font-bold text-[#D4CAA3] uppercase shadow-sm text-center">HindTrade AI (The OS)</span>
             </div>
           </div>
 
@@ -122,29 +122,29 @@ export const Slide09 = React.memo(() => {
                   key={idx}
                   initial={{ opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: false, margin: "100px" }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
+                  viewport={{ once: true, margin: "100px" }}
+                  transition={{ duration: 0.4, delay: idx * 0.03 }}
                   className="grid grid-cols-1 md:grid-cols-12 gap-0 border-b border-white/5 hover:bg-white/[0.02] transition-colors duration-300 group"
                 >
                   {/* Col 1: Metric */}
-                  <div className="col-span-1 md:col-span-4 p-4 md:p-6 flex items-center border-r border-white/5 border-b md:border-b-0">
-                    <h4 className="text-sm md:text-base font-[family-name:var(--font-cormorant)] text-[#F9F6EE] tracking-wide group-hover:text-[#D4CAA3] transition-colors duration-300">
+                  <div className="col-span-1 md:col-span-4 p-3 sm:p-4 md:p-6 flex items-center border-r border-white/5 border-b md:border-b-0">
+                    <h4 className="text-xs sm:text-sm md:text-base font-[family-name:var(--font-cormorant)] text-[#F9F6EE] tracking-wide group-hover:text-[#D4CAA3] transition-colors duration-300">
                       {metric.title}
                     </h4>
                   </div>
 
                   {/* Col 2: Generic B2B */}
-                  <div className="col-span-1 md:col-span-4 p-4 md:p-6 flex flex-col items-center justify-center text-center border-r border-white/5 bg-red-900/[0.02] border-b md:border-b-0">
-                    <X className="w-4 h-4 text-red-500/50 mb-2" />
-                    <p className="text-xs text-red-200/50 font-sans font-light leading-relaxed">
+                  <div className="col-span-1 md:col-span-4 p-3 sm:p-4 md:p-6 flex flex-col items-center justify-center text-center border-r border-white/5 bg-red-900/[0.02] border-b md:border-b-0">
+                    <X className="w-3 sm:w-4 h-3 sm:h-4 text-red-500/50 mb-1.5 sm:mb-2" />
+                    <p className="text-[10px] sm:text-xs text-red-200/50 font-sans font-light leading-relaxed">
                       {metric.generic}
                     </p>
                   </div>
 
                   {/* Col 3: HindTrade AI */}
-                  <div className="col-span-1 md:col-span-4 p-4 md:p-6 flex flex-col items-center justify-center text-center bg-[#D4CAA3]/[0.05] relative group-hover:bg-[#D4CAA3]/10 transition-colors duration-300">
-                    <Check className="w-5 h-5 text-[#D4CAA3] mb-2" strokeWidth={2.5} />
-                    <p className="text-xs text-[#F9F6EE] font-sans font-medium leading-relaxed">
+                  <div className="col-span-1 md:col-span-4 p-3 sm:p-4 md:p-6 flex flex-col items-center justify-center text-center bg-[#D4CAA3]/[0.05] relative group-hover:bg-[#D4CAA3]/10 transition-colors duration-300">
+                    <Check className="w-4 sm:w-5 h-4 sm:h-5 text-[#D4CAA3] mb-1.5 sm:mb-2" strokeWidth={2.5} />
+                    <p className="text-[10px] sm:text-xs text-[#F9F6EE] font-sans font-medium leading-relaxed">
                       {metric.hindtrade}
                     </p>
                   </div>
@@ -154,7 +154,7 @@ export const Slide09 = React.memo(() => {
           </div>
 
           {/* Bottom Fade Overlay for scroll indication */}
-          <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-[#0A0A0A] to-transparent pointer-events-none z-10 rounded-b-xl" />
+          <div className="absolute bottom-0 left-0 w-full h-16 sm:h-20 md:h-24 bg-gradient-to-t from-[#0A0A0A] to-transparent pointer-events-none z-10 rounded-b-xl" aria-hidden="true" />
 
         </div>
 
