@@ -7,11 +7,11 @@ export function LandingHero() {
   const router = useRouter();
 
   return (
-    <div className="relative w-full min-h-screen flex flex-col justify-between bg-[#0A0A0A] overflow-hidden select-none px-4 pt-14 md:pt-16 pb-16">
+    <div className="relative w-full min-h-[100svh] flex flex-col justify-between bg-[#0A0A0A] overflow-hidden select-none px-4 pt-14 md:pt-16 pb-16">
 
       {/* 1. THE GENUINE UN-DIMMED BACKGROUND LAYER (Locked Coordinates) */}
       <div
-        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0 opacity-100 transition-all duration-500 filter brightness-100 contrast-100 scale-110 origin-center"
+        className="absolute inset-0 w-full h-full pointer-events-none select-none z-0 opacity-100 transition-all duration-500 filter brightness-100 contrast-100 md:scale-110 origin-center"
         style={{
           backgroundImage: `url('/images/pexels-fatih-turan-63325184-12810604.jpg')`,
           backgroundSize: 'cover',
@@ -29,11 +29,10 @@ export function LandingHero() {
         {/* Open Luxury Top Banner Element with Kinetic Apple Slide Reveal */}
         <div className="relative block overflow-hidden py-1">
           <span
-            className="inline-block uppercase text-[9px] sm:text-[10px] font-semibold text-[#D4CAA3] opacity-0 antialiased tracking-widest drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+            className="inline-block uppercase text-[9px] sm:text-[10px] font-semibold text-[#D4CAA3] opacity-0 antialiased tracking-[0.3em] md:tracking-[0.65em] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
             style={{
               animation: 'appleLuxuryBannerReveal 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards',
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif',
-              letterSpacing: '0.65em',
             }}
           >
             ABSOLUTE SHIPMENT ACCOUNTABILITY.
@@ -41,7 +40,7 @@ export function LandingHero() {
         </div>
 
         {/* Single Line Luxury Title Heading - Optimized Spacing */}
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-white leading-tight whitespace-nowrap drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] [text-wrap:balance]">
           Trade Trust Operating System.
         </h1>
 
@@ -54,21 +53,21 @@ export function LandingHero() {
       <div className="relative z-20 flex flex-col items-center text-center max-w-5xl mx-auto space-y-6 w-full mt-auto">
 
         {/* Institutional Procurement Descriptive Summary Block - Overlaying Sea */}
-        <p className="font-sans text-xs md:text-sm tracking-[0.2em] text-zinc-200 max-w-4xl mx-auto leading-[2.2] uppercase font-light drop-shadow-[0_2px_14px_rgba(0,0,0,1)]">
+        <p className="font-sans text-xs md:text-sm tracking-[0.1em] md:tracking-[0.2em] text-zinc-200 max-w-4xl mx-auto leading-[2.2] uppercase font-light drop-shadow-[0_2px_14px_rgba(0,0,0,1)] [text-wrap:balance]">
           The institutional verified layer connecting <span className="text-white font-medium">Indian manufacturing</span> with global trade through verification, compliance, and traceable commerce—creating absolute execution ease for domestic and global buyers alike.
         </p>
 
         {/* Luxury Action Button Stack - Clean Base Foundation */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
           <button
             onClick={() => router.push('/pitch')}
-            className="px-8 py-3.5 bg-white text-black font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:bg-[#D4CAA3] transition-all duration-300 rounded-none"
+            className="w-full sm:w-auto px-8 py-3.5 bg-white text-black font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:bg-[#D4CAA3] transition-all duration-300 rounded-none min-h-[44px] flex items-center justify-center"
           >
             FOUNDING COHORT
           </button>
           <button
             onClick={() => router.push('/audit-vault')}
-            className="px-8 py-3.5 bg-zinc-950/90 text-zinc-400 border border-white/10 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:text-white hover:border-white transition-all duration-300 rounded-none backdrop-blur-md"
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#0A0A0A]/90 md:bg-zinc-950/90 text-zinc-400 border border-white/10 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:text-white hover:border-white transition-all duration-300 rounded-none md:backdrop-blur-md min-h-[44px] flex items-center justify-center"
           >
             LAUNCH GRI AUDIT ENGINE
           </button>

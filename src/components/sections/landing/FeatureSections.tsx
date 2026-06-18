@@ -45,18 +45,18 @@ export function FeatureSections() {
   return (
     <>
       {/* Feature 1: The Identity Layer (Migrated from Slide05) */}
-      <section className="py-24 md:py-32 max-w-[1400px] w-full mx-auto px-8 md:px-16 border-b border-white/5 relative overflow-hidden">
+      <section className="py-16 md:py-32 max-w-[1400px] w-full mx-auto px-4 sm:px-8 md:px-16 border-b border-white/5 relative overflow-hidden min-h-[100svh] flex items-center">
         {/* Faint radial gold/champagne glow behind image on the right */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 0.15 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 1.5 }}
-          className="absolute top-1/2 right-0 -translate-y-1/2 w-[600px] h-[600px] bg-[#D4CAA3] blur-[150px] rounded-full pointer-events-none z-0"
+          className="absolute top-1/2 right-0 -translate-y-1/2 w-[min(600px,100vw)] h-[min(600px,80vh)] bg-[#D4CAA3] blur-[60px] md:blur-[150px] rounded-full pointer-events-none z-0"
         />
 
         {/* Main Content Grid */}
-        <div className="flex flex-col lg:flex-row items-center justify-between h-full z-10 w-full gap-12 lg:gap-20">
+        <div className="flex flex-col lg:flex-row items-center justify-between h-full z-10 w-full gap-10 lg:gap-20">
           
           {/* Left Column: Sales Copy & Value Props */}
           <motion.div
@@ -67,20 +67,20 @@ export function FeatureSections() {
             className="w-full lg:w-[45%] flex flex-col relative z-10"
           >
             {/* Top Kicker */}
-            <span className="text-xs md:text-sm font-sans tracking-[0.2em] font-medium text-[#D4CAA3] uppercase mb-4" style={{ textShadow: "0 0 15px rgba(212, 202, 163, 0.4)" }}>
+            <span className="text-[10px] md:text-sm font-sans tracking-[0.2em] font-medium text-[#D4CAA3] uppercase mb-3 md:mb-4" style={{ textShadow: "0 0 15px rgba(212, 202, 163, 0.4)" }}>
               01 | THE IDENTITY LAYER
             </span>
 
             {/* Main Heading */}
             <h2
-              className="text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-white leading-[1.1] tracking-tight mb-10"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-white leading-[1.1] tracking-tight mb-8 md:mb-10 [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(255, 255, 255, 0.15)" }}
             >
               Your Entire Factory.<br />In One Link.
             </h2>
 
             {/* Value Props */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex flex-col space-y-4 md:space-y-6">
               {valueProps.map((prop, index) => (
                 <motion.div
                   key={index}
@@ -88,16 +88,16 @@ export function FeatureSections() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ duration: 0.6, delay: 0.1 + index * 0.1, ease: "easeOut" }}
-                  className="flex items-start gap-4"
+                  className="flex items-start gap-3 md:gap-4"
                 >
                   {/* Custom dash/icon */}
                   <div className="mt-2 w-3 h-[1px] bg-[#D4CAA3]/60 shrink-0 shadow-[0_0_8px_rgba(212,202,163,0.5)]" />
 
                   <div>
-                    <h4 className="text-base md:text-lg font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase tracking-wide mb-1">
+                    <h4 className="text-sm sm:text-base md:text-lg font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase tracking-wide mb-1">
                       {prop.title}
                     </h4>
-                    <p className="text-sm text-[#E5E5E5]/70 font-sans font-light leading-relaxed max-w-md">
+                    <p className="text-xs sm:text-sm text-[#E5E5E5]/70 font-sans font-light leading-relaxed max-w-md">
                       {prop.body}
                     </p>
                   </div>
@@ -114,16 +114,16 @@ export function FeatureSections() {
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
             className="w-full lg:w-[55%] flex flex-col items-center lg:items-end justify-center relative z-10"
           >
-            <div className="relative group perspective-[2000px] w-full">
+            <div className="relative group perspective-[2000px] w-full max-w-[600px] mx-auto lg:mr-0">
               {/* Sleek glassmorphism wrapper with 3D tilt effect */}
               <motion.div
                 whileHover={{ rotateY: -3, rotateX: 2, scale: 1.02 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="relative rounded-xl border border-white/10 bg-white/[0.02] backdrop-blur-sm p-2 shadow-2xl shadow-black/50 transform-gpu overflow-hidden w-full"
+                className="relative rounded-xl border border-white/10 bg-[#0A0A0A]/90 md:bg-white/[0.02] md:backdrop-blur-sm p-1.5 md:p-2 shadow-2xl shadow-black/50 transform-gpu overflow-hidden w-full"
                 style={{ transformStyle: "preserve-3d", aspectRatio: "16/10" }}
               >
                 {/* Outer Glow */}
-                <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4CAA3]/20 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition duration-700 blur-sm pointer-events-none" />
+                <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4CAA3]/20 to-transparent rounded-xl opacity-0 md:group-hover:opacity-100 transition duration-700 blur-sm pointer-events-none" />
 
                 {/* Animated Image Carousel */}
                 <div className="relative w-full h-full rounded-lg bg-[#0A0A0A]/50 overflow-hidden shadow-inner shadow-black/40 border-[0.5px] border-white/5">
@@ -137,24 +137,27 @@ export function FeatureSections() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.8, ease: "easeInOut" }}
                       className="absolute inset-0 w-full h-full object-contain"
+                      loading="lazy"
                     />
                   </AnimatePresence>
                 </div>
               </motion.div>
 
-              {/* Carousel Indicators */}
-              <div className="flex justify-center gap-3 mt-6">
+              {/* Carousel Indicators - Wrapped in touch targets */}
+              <div className="flex justify-center gap-1 sm:gap-2 mt-4 md:mt-6">
                 {images.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentImageIndex(index)}
-                    className={`h-[2px] transition-all duration-300 ${
-                      index === currentImageIndex 
-                        ? "w-8 bg-[#D4CAA3] shadow-[0_0_8px_rgba(212,202,163,0.8)]" 
-                        : "w-4 bg-white/20 hover:bg-white/40"
-                    }`}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center focus:outline-none"
                     aria-label={`Go to slide ${index + 1}`}
-                  />
+                  >
+                    <div className={`h-[2px] transition-all duration-300 ${
+                      index === currentImageIndex 
+                        ? "w-6 sm:w-8 bg-[#D4CAA3] shadow-[0_0_8px_rgba(212,202,163,0.8)]" 
+                        : "w-3 sm:w-4 bg-white/20 hover:bg-white/40"
+                    }`} />
+                  </button>
                 ))}
               </div>
             </div>
@@ -168,18 +171,18 @@ export function FeatureSections() {
       </div>
 
       {/* Feature 2: The Onboarding Experience (Migrated from Slide06) */}
-      <section className="w-full py-24 md:py-32 bg-[#0A0A0A] border-b border-white/5 relative overflow-hidden">
+      <section className="w-full py-16 md:py-32 bg-[#0A0A0A] border-b border-white/5 relative overflow-hidden min-h-[100svh]">
         {/* Main Content Container */}
-        <div className="flex flex-col justify-center items-center h-full max-w-[1400px] mx-auto px-6 md:px-12 z-10 w-full">
+        <div className="flex flex-col justify-center items-center h-full max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 z-10 w-full">
           
           {/* Header Section */}
-          <div className="text-center mb-16">
+          <div className="text-center mb-10 md:mb-16">
             <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8 }}
-              className="text-3xl md:text-5xl font-serif font-light text-[#F9F6EE] mb-4 leading-[1.15] tracking-[0.02em] uppercase"
+              className="text-2xl sm:text-3xl md:text-5xl font-serif font-light text-[#F9F6EE] mb-3 md:mb-4 leading-[1.15] tracking-[0.02em] uppercase [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(212, 202, 163, 0.2)" }}
             >
               THE ONBOARDING EXPERIENCE
@@ -190,18 +193,18 @@ export function FeatureSections() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-sm md:text-base text-[#E5E5E5] font-sans font-extralight max-w-2xl mx-auto leading-relaxed"
+              className="text-xs sm:text-sm md:text-base text-[#E5E5E5] font-sans font-extralight max-w-2xl mx-auto leading-relaxed [text-wrap:balance]"
             >
               White-glove integration. We do the heavy lifting, you keep running your factory.
             </motion.p>
           </div>
 
           {/* Sovereign Pipeline Graph */}
-          <div className="relative w-full mb-24 mt-12">
+          <div className="relative w-full mb-16 md:mb-24 mt-8 md:mt-12">
             {/* The Pipeline Track */}
             <div className="absolute left-[15px] md:left-[5%] top-6 md:top-[15px] w-[1px] md:w-[90%] h-[calc(100%-60px)] md:h-[1px] bg-gradient-to-b md:bg-gradient-to-r from-transparent via-white/10 to-transparent z-0" />
 
-            <div className="flex flex-col md:flex-row gap-10 md:gap-6 relative z-10 w-full">
+            <div className="flex flex-col md:flex-row gap-6 md:gap-6 relative z-10 w-full">
               {[
                 { id: "01", title: "EXCLUSIVE SCOUTING", desc: "Handpicked Tier-1 manufacturers. Manual research via global expos (e.g., ISGE) to ensure only the most capable units join our network." },
                 { id: "02", title: "ON-SITE CONCIERGE", desc: "Our team sits with your staff. We conduct on-site webinars, map your workflows, and collect IEC/GST/Catalogs. We do the heavy lifting—you just open the door." },
@@ -217,7 +220,7 @@ export function FeatureSections() {
                       whileInView={{ scale: 1, opacity: 1 }}
                       viewport={{ once: true, margin: "-50px" }}
                       transition={{ duration: 0.5, delay: 0.1 + idx * 0.15 }}
-                      className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#0A0A0A] border-[1.5px] border-white/30 group-hover:border-[#D4CAA3] group-hover:bg-[#D4CAA3] transition-all duration-500 shadow-[0_0_0_rgba(212,202,163,0)] group-hover:shadow-[0_0_20px_rgba(212,202,163,0.8)]" 
+                      className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#0A0A0A] border-[1.5px] border-white/30 md:group-hover:border-[#D4CAA3] md:group-hover:bg-[#D4CAA3] transition-all duration-500 shadow-[0_0_0_rgba(212,202,163,0)] md:group-hover:shadow-[0_0_20px_rgba(212,202,163,0.8)]" 
                     />
                   </div>
                   
@@ -227,12 +230,12 @@ export function FeatureSections() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-50px" }}
                     transition={{ duration: 0.6, delay: 0.2 + idx * 0.15 }}
-                    className="border-[0.5px] border-white/[0.08] bg-[#111111]/50 backdrop-blur-sm p-6 md:p-8 flex flex-col justify-start relative group-hover:-translate-y-2 group-hover:border-[#D4CAA3]/50 transition-all duration-500 rounded-sm ml-6 md:ml-0 flex-1 w-full"
+                    className="border-[0.5px] border-white/[0.08] bg-[#0A0A0A]/90 md:bg-[#111111]/50 md:backdrop-blur-sm p-5 md:p-8 flex flex-col justify-start relative md:group-hover:-translate-y-2 md:group-hover:border-[#D4CAA3]/50 transition-all duration-500 rounded-sm ml-4 md:ml-0 flex-1 w-full"
                   >
-                    <div className="text-[#D4CAA3] text-[10px] md:text-xs font-sans tracking-[0.2em] mb-4 uppercase">
+                    <div className="text-[#D4CAA3] text-[9px] md:text-xs font-sans tracking-[0.2em] mb-2 md:mb-4 uppercase">
                       {step.id} | {step.title}
                     </div>
-                    <p className="text-sm md:text-base text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
+                    <p className="text-xs md:text-base text-[#E5E5E5]/80 font-sans font-extralight leading-relaxed">
                       {step.desc}
                     </p>
                   </motion.div>
@@ -248,26 +251,26 @@ export function FeatureSections() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="w-full border border-white/10 bg-zinc-950/90 backdrop-blur-md p-12 text-center relative overflow-hidden group hover:border-white/20 transition-all duration-700 max-w-5xl mx-auto"
+            className="w-full border border-white/10 bg-[#0A0A0A]/90 md:bg-zinc-950/90 md:backdrop-blur-md p-6 sm:p-8 md:p-12 text-center relative overflow-hidden group md:hover:border-white/20 transition-all duration-700 max-w-5xl mx-auto"
           >
             {/* Subtle light flair */}
-            <div className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-white/[0.04] to-transparent skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1500 ease-in-out" />
+            <div className="hidden md:block absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-white/[0.04] to-transparent skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1500 ease-in-out" />
             
-            <h3 className="text-xl md:text-2xl font-[family-name:var(--font-cormorant)] text-white uppercase tracking-[0.2em] mb-8 flex justify-center items-center gap-4">
-              <span className="text-white/80 font-light text-xl">✦</span>
+            <h3 className="text-lg md:text-2xl font-[family-name:var(--font-cormorant)] text-white uppercase tracking-[0.1em] md:tracking-[0.2em] mb-4 md:mb-8 flex justify-center items-center gap-2 md:gap-4 [text-wrap:balance]">
+              <span className="text-white/80 font-light text-base md:text-xl">✦</span>
               THE HINDTRADE PROMISE
-              <span className="text-white/80 font-light text-xl">✦</span>
+              <span className="text-white/80 font-light text-base md:text-xl">✦</span>
             </h3>
             
-            <p className="font-[family-name:var(--font-cormorant)] text-xl italic text-slate-200 leading-relaxed max-w-4xl mx-auto mb-10">
+            <p className="font-[family-name:var(--font-cormorant)] text-base sm:text-lg md:text-xl italic text-slate-200 leading-relaxed max-w-4xl mx-auto mb-6 md:mb-10 [text-wrap:balance]">
               "We do not chase blind internet traffic. We build an exclusive network of verified exporters and treat them as partners. Your factory's operational problems dictate our tech roadmap—your issues become our next features."
             </p>
 
-            <div className="flex flex-col items-center justify-center gap-3 border-t border-white/20 pt-8 max-w-2xl mx-auto">
-              <span className="text-[10px] tracking-[0.2em] text-white uppercase font-bold">
+            <div className="flex flex-col items-center justify-center gap-2 md:gap-3 border-t border-white/20 pt-6 md:pt-8 max-w-2xl mx-auto">
+              <span className="text-[9px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] text-white uppercase font-bold">
                 Complimentary for Members
               </span>
-              <span className="font-sans text-xs text-slate-300/80 tracking-wider">
+              <span className="font-sans text-[10px] md:text-xs text-slate-300/80 tracking-wide md:tracking-wider leading-relaxed">
                 We schedule dedicated webinars and on-site meetups for your staff, training your workforce on how to leverage AI in global trade and scale efficiently.
               </span>
             </div>

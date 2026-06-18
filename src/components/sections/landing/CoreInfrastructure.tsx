@@ -45,10 +45,10 @@ const solutions = [
 export function CoreInfrastructure() {
 
   return (
-    <section id="solution" className="min-h-screen w-full flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] py-32">
+    <section id="solution" className="min-h-[100svh] w-full flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] py-16 md:py-32">
       
       {/* Watermark */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[800px] md:h-[800px] opacity-[0.04] z-0 pointer-events-none flex items-center justify-center">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,80vw)] h-[min(500px,80vh)] md:w-[800px] md:h-[800px] opacity-[0.04] z-0 pointer-events-none flex items-center justify-center">
         <img
           src="/images/LOGO.png"
           alt="Konark Chakra"
@@ -57,7 +57,7 @@ export function CoreInfrastructure() {
       </div>
 
       {/* Center Content */}
-      <div className="flex flex-col items-center justify-center h-full max-w-6xl mx-auto px-6 z-10 w-full">
+      <div className="flex flex-col items-center justify-center h-full max-w-6xl mx-auto px-4 sm:px-6 z-10 w-full">
 
         {/* Header */}
         <motion.div
@@ -65,13 +65,13 @@ export function CoreInfrastructure() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-center mb-16"
+          className="text-center mb-10 md:mb-16"
         >
-          <span className="text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase mb-4 block">
+          <span className="text-[10px] md:text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase mb-3 md:mb-4 block">
             The Solution Ecosystem
           </span>
           <h2
-            className="text-4xl md:text-6xl font-serif font-light text-[#F9F6EE] leading-[1.15] tracking-tight uppercase"
+            className="text-3xl sm:text-4xl md:text-6xl font-serif font-light text-[#F9F6EE] leading-[1.15] tracking-tight uppercase [text-wrap:balance]"
             style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.2)" }}
           >
             CORE INFRASTRUCTURE
@@ -79,7 +79,7 @@ export function CoreInfrastructure() {
         </motion.div>
 
         {/* Bento Box Grid */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mb-16 px-4">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 md:gap-12 mb-8 md:mb-16">
           {solutions.map((item, index) => {
             return (
               <motion.div
@@ -92,29 +92,33 @@ export function CoreInfrastructure() {
                   delay: 0.1 * index,
                   ease: "easeOut",
                 }}
-                className="relative border border-white/[0.08] bg-white/[0.04] backdrop-blur-sm p-8 md:p-12 overflow-hidden group transition-all duration-700 min-h-[250px] flex flex-col justify-start"
+                className="relative border border-white/[0.08] bg-[#0A0A0A]/90 md:bg-white/[0.04] md:backdrop-blur-sm p-6 md:p-12 overflow-hidden group transition-all duration-700 md:min-h-[250px] flex flex-col justify-start"
               >
                 {/* Massive faded background number */}
-                <span className="text-9xl font-black text-white/[0.03] absolute -bottom-6 -right-4 pointer-events-none group-hover:text-white/[0.05] transition-colors duration-700">
+                <span className="text-7xl md:text-9xl font-black text-white/[0.03] absolute -bottom-4 md:-bottom-6 -right-2 md:-right-4 pointer-events-none md:group-hover:text-white/[0.05] transition-colors duration-700">
                   {item.id}
                 </span>
 
-                {/* Hover Reveal Overlay */}
-                <div className="absolute inset-0 p-8 flex items-center justify-center bg-[#0a0a0a]/95 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-500 z-20">
+                {/* Hover Reveal Overlay (Desktop Only) */}
+                <div className="hidden md:flex absolute inset-0 p-8 items-center justify-center bg-[#0a0a0a]/95 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-500 z-20">
                   <p className="text-xl md:text-2xl font-[family-name:var(--font-cormorant)] italic text-center leading-relaxed text-[#D4CAA3]/90 px-4">
                     {item.body}
                   </p>
                 </div>
 
-                <div className="relative z-10 flex flex-col space-y-4 w-full h-full justify-center">
+                <div className="relative z-10 flex flex-col space-y-2 md:space-y-4 w-full h-full justify-center">
                   <div>
-                    <h3 className="text-xl md:text-2xl font-[family-name:var(--font-cormorant)] text-[#D4CAA3] uppercase tracking-[0.1em] mb-2">
+                    <h3 className="text-lg md:text-2xl font-[family-name:var(--font-cormorant)] text-[#D4CAA3] uppercase tracking-[0.1em] mb-1 md:mb-2">
                       {item.title}
                     </h3>
-                    <h4 className="text-lg font-sans font-medium text-white/90">
+                    <h4 className="text-sm md:text-lg font-sans font-medium text-white/90">
                       {item.subtitle}
                     </h4>
                   </div>
+                  {/* Inline text on mobile, hidden on desktop where hover works */}
+                  <p className="md:hidden text-xs sm:text-sm font-[family-name:var(--font-cormorant)] italic text-[#D4CAA3]/70 leading-relaxed pt-2">
+                    {item.body}
+                  </p>
                 </div>
               </motion.div>
             );

@@ -103,26 +103,26 @@ export function FAQSection() {
   };
 
   return (
-    <section className="w-full bg-[#0A0A0A] py-24 md:py-32 font-sans border-b border-white/5 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 relative items-start">
+    <section className="w-full bg-[#0A0A0A] py-16 md:py-32 font-sans border-b border-white/5 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 relative items-start">
         
         {/* Left Column (Sticky Title & CTA) */}
-        <div className="col-span-1 lg:col-span-4 lg:sticky lg:top-32 space-y-12 z-10">
+        <div className="col-span-1 lg:col-span-4 lg:sticky lg:top-32 space-y-8 md:space-y-12 z-10">
           <div>
-            <div className="font-sans text-[10px] tracking-[0.25em] text-[#D4CAA3] uppercase mb-4 font-semibold">
+            <div className="font-sans text-[10px] tracking-[0.25em] text-[#D4CAA3] uppercase mb-3 md:mb-4 font-semibold">
               FAQ
             </div>
-            <h2 className="font-[family-name:var(--font-cormorant)] text-4xl md:text-5xl lg:text-6xl text-[#F9F6EE] font-light leading-[1.1] tracking-tight">
+            <h2 className="font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#F9F6EE] font-light leading-[1.1] tracking-tight [text-wrap:balance]">
               Everything you need to know.
             </h2>
           </div>
 
-          <div className="p-8 border border-white/5 bg-white/[0.02] rounded-2xl flex flex-col gap-6 backdrop-blur-sm">
+          <div className="p-6 md:p-8 border border-white/5 bg-[#0A0A0A]/90 md:bg-white/[0.02] rounded-2xl flex flex-col gap-6 md:backdrop-blur-sm">
             <div>
-              <div className="font-[family-name:var(--font-cormorant)] text-2xl md:text-3xl font-light text-[#F9F6EE] mb-2">
+              <div className="font-[family-name:var(--font-cormorant)] text-xl sm:text-2xl md:text-3xl font-light text-[#F9F6EE] mb-2">
                 Still have questions?
               </div>
-              <div className="text-sm text-zinc-400 font-light leading-relaxed">
+              <div className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
                 Talk to Harshit directly. No sales team. No waiting.
               </div>
             </div>
@@ -132,13 +132,13 @@ export function FAQSection() {
                 href="https://wa.me/91XXXXXXXXXX"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex justify-center items-center font-sans text-xs tracking-[0.1em] text-[#D4CAA3] border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/10 px-6 py-3.5 transition-all duration-300 uppercase rounded-full w-full"
+                className="inline-flex justify-center items-center font-sans text-[10px] md:text-xs tracking-[0.1em] text-[#D4CAA3] border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/10 px-6 min-h-[44px] transition-all duration-300 uppercase rounded-full w-full"
               >
                 WhatsApp Us
               </a>
               <a
                 href="mailto:harshit@hindtradeai.in"
-                className="inline-flex justify-center items-center font-sans text-xs tracking-[0.1em] text-[#D4CAA3] border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/10 px-6 py-3.5 transition-all duration-300 uppercase rounded-full w-full"
+                className="inline-flex justify-center items-center font-sans text-[10px] md:text-xs tracking-[0.1em] text-[#D4CAA3] border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/10 px-6 min-h-[44px] transition-all duration-300 uppercase rounded-full w-full"
               >
                 Email Us
               </a>
@@ -149,9 +149,9 @@ export function FAQSection() {
         {/* Right Column (FAQ Accordions) */}
         <div className="col-span-1 lg:col-span-8 z-10">
           {faqs.map((cat, catIdx) => (
-            <div key={catIdx} className="mb-12 last:mb-0">
+            <div key={catIdx} className="mb-8 md:mb-12 last:mb-0">
               {/* Category Header */}
-              <h3 className="text-xs tracking-[0.2em] text-[#D4CAA3] mb-6 mt-12 first:mt-0 uppercase font-semibold">
+              <h3 className="text-[10px] md:text-xs tracking-[0.2em] text-[#D4CAA3] mb-4 md:mb-6 mt-8 md:mt-12 first:mt-0 uppercase font-semibold">
                 {cat.category}
               </h3>
 
@@ -164,17 +164,17 @@ export function FAQSection() {
                   return (
                     <div
                       key={itemIdx}
-                      className="bg-white/[0.03] border border-white/[0.05] rounded-xl p-6 mb-4 hover:border-white/15 transition-all duration-300 group"
+                      className="bg-white/[0.03] border border-white/[0.05] rounded-xl p-4 sm:p-5 md:p-6 mb-3 md:mb-4 hover:border-white/15 transition-all duration-300 group"
                     >
                       <button
                         onClick={() => toggle(key)}
-                        className="w-full flex justify-between items-center text-left gap-6 cursor-pointer focus:outline-none"
+                        className="w-full flex justify-between items-center text-left gap-4 md:gap-6 cursor-pointer focus:outline-none min-h-[44px]"
                       >
-                        <span className="font-[family-name:var(--font-cormorant)] text-xl md:text-2xl text-[#F9F6EE] group-hover:text-[#D4CAA3] transition-colors duration-300 pr-4">
+                        <span className="font-[family-name:var(--font-cormorant)] text-lg sm:text-xl md:text-2xl text-[#F9F6EE] group-hover:text-[#D4CAA3] transition-colors duration-300 pr-2 md:pr-4">
                           {item.q}
                         </span>
                         <div
-                          className={`flex-shrink-0 text-[#D4CAA3] text-3xl font-light transform transition-transform duration-300 leading-none ${
+                          className={`flex-shrink-0 text-[#D4CAA3] text-2xl md:text-3xl font-light transform transition-transform duration-300 leading-none ${
                             isOpen ? "rotate-45" : "rotate-0"
                           }`}
                         >
@@ -191,7 +191,7 @@ export function FAQSection() {
                             transition={{ duration: 0.3, ease: "easeInOut" }}
                             className="overflow-hidden"
                           >
-                            <p className="font-sans text-base text-zinc-400 leading-relaxed mt-4 pt-2 border-t border-white/5">
+                            <p className="font-sans text-sm md:text-base text-zinc-400 leading-relaxed mt-3 md:mt-4 pt-3 md:pt-4 border-t border-white/5">
                               {item.a}
                             </p>
                           </motion.div>
