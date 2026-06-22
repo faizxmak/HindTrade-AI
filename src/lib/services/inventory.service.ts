@@ -238,6 +238,19 @@ export async function insertProductRecord(payload: InventoryProductRecordInput):
   }
 
   try {
+    // RATE LIMIT CHECK: Max 50 products per firm per 24 hours
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await supabase
+      .from('products')
+      .select('*', { count: 'exact', head: true })
+      .eq('firm_id', payload.firmId)
+      .gte('created_at', twentyFourHoursAgo);
+
+    if (countError) throw countError;
+    if (count !== null && count >= 50) {
+      return { ok: false, data: null, error: 'Rate limit exceeded: Maximum 50 product assets allowed per 24 hours.' };
+    }
+
     const { data, error } = await supabase
       .from('products')
       .insert([
@@ -334,6 +347,79 @@ export async function uploadVerificationAsset(payload: {
     return { ok: true, data: { publicUrl: data.publicUrl }, error: null };
   } catch (error: any) {
     return { ok: false, data: null, error: error?.message || 'Verification upload failed.' };
+  }
+}
+
+export async function uploadProductImage(payload: {
+  firmId: string;
+  file: File;
+}): Promise<InventoryServiceResult<{ publicUrl: string }>> {
+  if (!payload.file || !payload.firmId) {
+    return { ok: false, data: null, error: 'Missing file or firm context.' };
+  }
+
+  // Server-side validation
+  const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+  if (payload.file.size > MAX_SIZE) {
+    return { ok: false, data: null, error: 'File size exceeds 5MB limit.' };
+  }
+
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(payload.file.type)) {
+    return { ok: false, data: null, error: 'Invalid file type. Only JPEG, PNG, and WebP are allowed.' };
+  }
+
+  if (!isConfigured) {
+    return {
+      ok: true,
+      data: { publicUrl: 'https://placeholder.supabase.co/mock-product.webp' },
+      error: null,
+    };
+  }
+
+  try {
+    const fileExt = payload.file.name.split('.').pop();
+    const filePath = `${payload.firmId}/products_${Date.now()}.${fileExt}`;
+    const { error: uploadError } = await supabase.storage
+      .from('product-assets')
+      .upload(filePath, payload.file, { upsert: true });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage.from('product-assets').getPublicUrl(filePath);
+    return { ok: true, data: { publicUrl: data.publicUrl }, error: null };
+  } catch (error: unknown) {
+    return { ok: false, data: null, error: error instanceof Error ? error.message : 'Product image upload failed.' };
+  }
+}
+
+export async function deleteProductImage(publicUrl: string): Promise<InventoryServiceResult<null>> {
+  if (!isConfigured || !publicUrl) {
+    return { ok: true, data: null, error: null };
+  }
+
+  try {
+    // Extract the path after 'product-assets/'
+    const bucketAndPath = publicUrl.split('/product-assets/');
+    if (bucketAndPath.length < 2) {
+      return { ok: false, data: null, error: 'Invalid storage URL format.' };
+    }
+    
+    const filePath = bucketAndPath[1];
+    
+    const { error } = await supabase.storage
+      .from('product-assets')
+      .remove([filePath]);
+
+    if (error) throw error;
+    
+    return { ok: true, data: null, error: null };
+  } catch (error: unknown) {
+    return { 
+      ok: false, 
+      data: null, 
+      error: error instanceof Error ? error.message : 'Failed to delete product image.' 
+    };
   }
 }
 

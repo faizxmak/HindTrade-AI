@@ -1,16 +1,26 @@
 'use client';
 
 import React from 'react';
-import { ShowroomHeader } from '@/components/dashboard/header/ShowroomHeader';
+import { HeroClient } from '@/components/dashboard/features/global-view/hero/HeroClient';
 import { BusinessSignals } from '@/components/dashboard/BusinessSignals';
-import { InstitutionalBio } from '@/components/dashboard/InstitutionalBio';
-import { InstitutionalOverview } from '@/components/dashboard/InstitutionalOverview';
+
+
 import { TradeMapDashboard } from '@/components/dashboard/TradeMapDashboard';
 import { AIRiskWidget } from '@/components/dashboard/AIRiskWidget';
 import { PartnerReviews } from '@/components/dashboard/PartnerReviews';
 import { ExporterCard } from '@/components/dashboard/ExporterCard';
-import { ProductGrid } from '@/components/dashboard/ProductGrid';
-import { VerificationVault } from '@/components/dashboard/VerificationVault';
+import dynamic from 'next/dynamic';
+import { InventorySkeleton } from '@/components/dashboard/shared/skeletons/InventorySkeleton';
+
+const ProductGrid = dynamic(() => import('@/components/dashboard/ProductGrid').then(mod => mod.ProductGrid), { ssr: false, loading: () => <InventorySkeleton /> });
+
+
+import { HeroSection } from '@/components/dashboard/features/global-view/hero/HeroSection';
+import { CorporateProfileSection } from '@/components/dashboard/features/global-view/corporate-profile/CorporateProfileSection';
+import { ManufacturingSection } from '@/components/dashboard/features/global-view/manufacturing/ManufacturingSection';
+import { GlobalReachSection } from '@/components/dashboard/features/global-view/global-reach/GlobalReachSection';
+import { VaultSection } from '@/components/dashboard/features/global-view/verification-vault/VaultSection';
+import { InventorySection } from '@/components/dashboard/features/global-view/digital-inventory/InventorySection';
 
 interface CommandOverviewViewProps {
   firmDetails: any;
@@ -30,14 +40,14 @@ export function CommandOverviewView({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Header with institutional branding */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl p-6 md:p-8">
-        <ShowroomHeader
+      <HeroSection>
+        <HeroClient
           onOpenAI={onOpenAI}
           hasWriteAccess={clientHasWriteAccess}
           isEditMode={isEditMode}
           setIsEditMode={setIsEditMode}
         />
-      </div>
+      </HeroSection>
 
       {/* Key business signals */}
       <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
@@ -45,19 +55,15 @@ export function CommandOverviewView({
       </div>
 
       {/* Institutional biography */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
-        <InstitutionalBio />
-      </div>
+      <CorporateProfileSection />
 
       {/* Comprehensive institutional metrics */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
-        <InstitutionalOverview />
-      </div>
+      <ManufacturingSection />
 
       {/* Global reach & trade network visualization */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
+      <GlobalReachSection>
         <TradeMapDashboard />
-      </div>
+      </GlobalReachSection>
 
       {/* Compliance transparency widget */}
       <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
@@ -65,14 +71,12 @@ export function CommandOverviewView({
       </div>
 
       {/* Document verification vault */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
-        <VerificationVault hasWriteAccess={clientHasWriteAccess} isEditMode={isEditMode} />
-      </div>
+      <VaultSection hasWriteAccess={clientHasWriteAccess} isEditMode={isEditMode} />
 
       {/* Product inventory showcase */}
-      <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">
+      <InventorySection>
         <ProductGrid />
-      </div>
+      </InventorySection>
 
       {/* Exporter credentials */}
       <div className="bg-[#0A0A0C] border border-white/5 rounded-xl overflow-hidden">

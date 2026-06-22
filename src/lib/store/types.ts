@@ -64,6 +64,8 @@ export interface FirmDetails {
   factory_area?: string;
   skilled_workers?: string;
   monthly_capacity?: string;
+  quality_yield?: string;
+  machine_utilization?: string;
 }
 
 // ─── DOCUMENT TYPE ──────────────────────────────────────────────────────────────
@@ -117,7 +119,7 @@ export interface ProductSlice {
   setActiveProduct: (id: string | null) => void;
   updateProduct: (id: string, updates: any) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
-  addProductToInventory: (productPayload: any) => Promise<void>;
+  addProductToInventory: (productPayload: any) => Promise<string | void>;
   fetchProducts: (firmId: string) => Promise<void>;
 }
 

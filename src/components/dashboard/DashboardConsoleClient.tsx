@@ -6,8 +6,11 @@ import { SidebarOperationalOS } from './SidebarOperationalOS';
 import { CommandOverviewView } from './views/CommandOverviewView';
 import { AiOperationsView } from './views/AiOperationsView';
 import { HsnClassificationView } from './views/HsnClassificationView';
-import { ProductGrid } from './ProductGrid';
-import { VerificationVault } from './VerificationVault';
+import dynamic from 'next/dynamic';
+import { InventorySkeleton } from '@/components/dashboard/shared/skeletons/InventorySkeleton';
+
+const ProductGrid = dynamic(() => import('./ProductGrid').then(mod => mod.ProductGrid), { ssr: false, loading: () => <InventorySkeleton /> });
+import { VaultSection } from '@/components/dashboard/features/global-view/verification-vault/VaultSection';
 import { AISidebar } from './AISidebar';
 import { ProductStoryModal } from './ProductStoryModal';
 import { HsnAuditVaultModal } from './HsnAuditVaultModal';
@@ -133,7 +136,7 @@ export function DashboardConsoleClient({ slug, activeView, serverHasWriteAccess 
               <h1 className="font-serif text-2xl text-white font-normal tracking-wide">Verification Vault</h1>
               <p className="text-zinc-500 font-light text-sm">Document verification and compliance records</p>
             </div>
-            <VerificationVault hasWriteAccess={serverHasWriteAccess} isEditMode={isEditMode} />
+            <VaultSection hasWriteAccess={serverHasWriteAccess} isEditMode={isEditMode} />
           </div>
         );
 

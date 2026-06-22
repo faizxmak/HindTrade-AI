@@ -2,13 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ShowroomHeader } from "@/components/dashboard/header/ShowroomHeader";
+import { HeroSection } from "@/components/dashboard/features/global-view/hero/HeroSection";
+import { HeroClient } from "@/components/dashboard/features/global-view/hero/HeroClient";
 import { BusinessSignals } from "@/components/dashboard/BusinessSignals";
 import { AIRiskWidget } from "@/components/dashboard/AIRiskWidget";
-import { InstitutionalOverview } from "@/components/dashboard/InstitutionalOverview";
-import { InstitutionalBio } from "@/components/dashboard/InstitutionalBio";
-import { VerificationVault } from "@/components/dashboard/VerificationVault";
-import { ProductGrid } from "@/components/dashboard/ProductGrid";
+import { ManufacturingSection } from "@/components/dashboard/features/global-view/manufacturing/ManufacturingSection";
+import { CorporateProfileSection } from "@/components/dashboard/features/global-view/corporate-profile/CorporateProfileSection";
+import { VaultSection } from "@/components/dashboard/features/global-view/verification-vault/VaultSection";
+import dynamic from 'next/dynamic';
+import { InventorySkeleton } from '@/components/dashboard/shared/skeletons/InventorySkeleton';
+
+const ProductGrid = dynamic(() => import('@/components/dashboard/ProductGrid').then(mod => mod.ProductGrid), { ssr: false, loading: () => <InventorySkeleton /> });
 import { ProductStoryModal } from "@/components/dashboard/ProductStoryModal";
 import { AISidebar } from "@/components/dashboard/AISidebar";
 import { ExporterCard } from "@/components/dashboard/ExporterCard";
@@ -161,28 +165,30 @@ export default function AdminProfileConsole() {
       </div>
 
       {/* Showroom Header (Edit Controls Active) */}
-      <ShowroomHeader 
-        onOpenAI={() => setIsAIOpen(true)} 
-        hasWriteAccess={true} 
-        isEditMode={isEditModeActive}
-        setIsEditMode={setIsEditModeActive}
-      />
+      <HeroSection>
+        <HeroClient 
+          onOpenAI={() => setIsAIOpen(true)} 
+          hasWriteAccess={true} 
+          isEditMode={isEditModeActive}
+          setIsEditMode={setIsEditModeActive}
+        />
+      </HeroSection>
 
       {/* Business Signals */}
       <BusinessSignals />
 
       {/* Institutional Bio */}
-      <InstitutionalBio />
+      <CorporateProfileSection />
 
       {/* Institutional Overview */}
-      <InstitutionalOverview />
+      <ManufacturingSection />
 
       {/* Trade Map Dashboard */}
       <TradeMapDashboard />
 
       {/* Verification Vault (Interactive upload modes active) */}
       <div data-section="vault">
-        <VerificationVault hasWriteAccess={true} isEditMode={isEditModeActive} />
+        <VaultSection hasWriteAccess={true} isEditMode={isEditModeActive} />
       </div>
 
       {/* Stepper or Product Grid */}

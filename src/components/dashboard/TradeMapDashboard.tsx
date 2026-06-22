@@ -4,8 +4,11 @@ import React, { useEffect, useState } from "react";
 import { Settings2 } from "lucide-react";
 import { useProductStore } from "@/lib/store";
 import TradeNetworkModal from "./TradeNetworkModal";
-import { GlobalTradeMap } from "./map/GlobalTradeMap";
-import { DomesticTradeMap } from "./map/DomesticTradeMap";
+import dynamic from 'next/dynamic';
+import { MapSkeleton } from '@/components/dashboard/shared/skeletons/MapSkeleton';
+
+const GlobalTradeMap = dynamic(() => import('./map/GlobalTradeMap').then(mod => mod.GlobalTradeMap), { ssr: false, loading: () => <MapSkeleton className="lg:col-span-2 bg-[#0A0A0A] border border-white/[0.06] p-8 relative overflow-hidden" aspectRatio="900/450" /> });
+const DomesticTradeMap = dynamic(() => import('./map/DomesticTradeMap').then(mod => mod.DomesticTradeMap), { ssr: false, loading: () => <MapSkeleton className="bg-[#0A0A0A] border border-white/[0.06] p-8 relative overflow-hidden" aspectRatio="400/450" /> });
 
 const STATE_COORDINATES: Record<string, {x: number, y: number}> = {
   "Punjab": { x: 152, y: 81 },

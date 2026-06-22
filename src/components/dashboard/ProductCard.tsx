@@ -2,10 +2,12 @@
 
 import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import Image from "next/image";
 import { CinematicFrame } from "@/components/ui/CinematicFrame";
 import { MonoLabel } from "@/components/ui/MonoLabel";
 import { Package, ChevronRight, Fingerprint, Trash2 } from "lucide-react";
 import { useProductStore } from "@/lib/store";
+import { HsnClassificationBadge } from "./features/global-view/digital-inventory/HsnClassificationBadge";
 
 export interface ProductType {
   id: string;
@@ -15,6 +17,8 @@ export interface ProductType {
   materials: any[];
   audit_trace?: string;
   trade_terms?: any;
+  hsn_status?: 'pending' | 'confirmed' | 'flagged_for_review';
+  hsn_confidence?: number;
 }
 
 interface ProductCardProps {
@@ -112,20 +116,23 @@ export function ProductCard({ product, onClickAudit, onSeeHsnAudit, onEditInit }
               </span>
             </div>
           ) : (
-            <motion.img
+            <Image
               src={product.image}
               alt={product.name}
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
+              fill
+              loading="lazy"
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
 
           {!isEditMode && (
-            <div className="absolute top-4 left-4">
-              <MonoLabel variant="gold" className="bg-black/90 backdrop-blur-md px-3 py-1 border border-[#D4CAA3]/20 text-[10px]">
-                HSN {product.hsn}
-              </MonoLabel>
+            <div className="absolute top-4 left-4 z-10">
+              <HsnClassificationBadge 
+                status={product.hsn_status} 
+                hsnCode={product.hsn} 
+              />
             </div>
           )}
           

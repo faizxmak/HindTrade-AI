@@ -51,7 +51,9 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
           image: dbRow.image_url || 'https://images.unsplash.com/photo-1486401899868-87e8d3931e5e?w=800&q=80',
           materials: dbRow.material || [],
           audit_trace: dbRow.audit_trace,
-          trade_terms: dbRow.trade_terms
+          trade_terms: dbRow.trade_terms,
+          hsn_status: dbRow.hsn_status,
+          hsn_confidence: dbRow.hsn_confidence
         }));
         set({ 
           inventory: mappedProducts,
@@ -109,7 +111,9 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
         image: updatedFields.image_url || updatedFields.image || current?.image,
         materials: updatedFields.material || updatedFields.materials || current?.materials || [],
         audit_trace: updatedFields.audit_trace || current?.audit_trace,
-        trade_terms: updatedFields.trade_terms || current?.trade_terms
+        trade_terms: updatedFields.trade_terms || current?.trade_terms,
+        hsn_status: updatedFields.hsn_status || current?.hsn_status,
+        hsn_confidence: updatedFields.hsn_confidence !== undefined ? updatedFields.hsn_confidence : current?.hsn_confidence
       };
       
       return {
@@ -133,6 +137,8 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
       if (updatedFields.image !== undefined && updatedFields.image_url === undefined) payload.image_url = updatedFields.image;
       if (updatedFields.audit_trace !== undefined) payload.audit_trace = updatedFields.audit_trace;
       if (updatedFields.trade_terms !== undefined) payload.trade_terms = updatedFields.trade_terms;
+      if (updatedFields.hsn_status !== undefined) payload.hsn_status = updatedFields.hsn_status;
+      if (updatedFields.hsn_confidence !== undefined) payload.hsn_confidence = updatedFields.hsn_confidence;
 
       const { data, error } = await supabase
         .from('products')
@@ -221,6 +227,7 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
         image: productPayload.image_url || 'https://images.unsplash.com/photo-1486401899868-87e8d3931e5e?w=800&q=80',
         materials: Array.isArray(productPayload.material) ? productPayload.material : [productPayload.material || 'Unspecified'],
         trade_terms: productPayload.trade_terms,
+        hsn_status: productPayload.hsn_status || 'pending',
       };
       set((state) => ({
         inventory: [...state.inventory, newProduct],
@@ -229,17 +236,10 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
           products: [...(state.firmDetails.products || []), newProduct],
         },
       }));
-      return;
+      return newProduct.id;
     }
 
     try {
-      const safeTrim = (val: any): string => {
-        if (typeof val === 'string') return val.trim();
-        if (val && typeof val === 'object' && 'name' in val) return typeof val.name === 'string' ? val.name.trim() : '';
-        if (val && typeof val === 'object' && 'title' in val) return typeof val.title === 'string' ? val.title.trim() : '';
-        return '';
-      };
-
       const payloadMaterial = Array.isArray(productPayload.material) 
         ? productPayload.material.map((m: any) => {
             if (typeof m === 'string') return { index: 0, name: m.trim(), category: 'raw_material' };
@@ -283,7 +283,8 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
         journey: payloadJourney,
         image_url: typeof productPayload.image_url === 'string' ? productPayload.image_url.trim() : null,
         audit_trace: productPayload.audit_trace || 'Product ingested via compliance modal',
-        trade_terms: productPayload.trade_terms
+        trade_terms: productPayload.trade_terms,
+        hsn_status: productPayload.hsn_status || 'pending'
       };
 
       const { data: insertedRow, error: insertError } = await supabase
@@ -304,7 +305,8 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
           hsn: dbRow.hsn_code,
           image: dbRow.image_url || 'https://images.unsplash.com/photo-1486401899868-87e8d3931e5e?w=800&q=80',
           materials: dbRow.material || [],
-          trade_terms: dbRow.trade_terms
+          trade_terms: dbRow.trade_terms,
+          hsn_status: dbRow.hsn_status
         };
         set((state) => ({
           inventory: [...state.inventory, optimisticProduct],
@@ -313,6 +315,7 @@ export const createProductSlice: StateCreator<StoreState, [], [], ProductSlice> 
             products: [...(state.firmDetails.products || []), optimisticProduct],
           },
         }));
+        return dbRow.id;
       }
     } catch (err: any) {
       const errMsg = err?.message || err?.toString() || 'Failed to add product to inventory';

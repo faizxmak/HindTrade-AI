@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ProductCard } from "./ProductCard";
 import { useProductStore } from "@/lib/store";
 import { HsnAuditVaultModal } from "./HsnAuditVaultModal";
+import { AddProductModal } from "./features/global-view/digital-inventory/AddProductModal";
 
 export function ProductGrid({ onManage, onEditInit }: { onManage?: () => void; onEditInit?: (product: any) => void }) {
   const { firmDetails, setActiveProduct, isEditMode, inventory, fetchProducts } = useProductStore();
@@ -12,6 +13,7 @@ export function ProductGrid({ onManage, onEditInit }: { onManage?: () => void; o
   // Local state to manage HSN Audit visual ledger modal
   const [selectedAuditProduct, setSelectedAuditProduct] = useState<any | null>(null);
   const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   React.useEffect(() => {
     if (firmDetails?.id) {
@@ -40,12 +42,20 @@ export function ProductGrid({ onManage, onEditInit }: { onManage?: () => void; o
             SOVEREIGN SKU MGMT
           </div>
           {isEditMode && (
-            <button
-              onClick={onManage}
-              className="flex items-center gap-2 bg-[#D4CAA3]/10 border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/20 text-[#D4CAA3] text-[10px] font-mono tracking-widest uppercase px-5 py-2.5 transition-all group"
-            >
-              Manage Inventory
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setIsAddModalOpen(true)}
+                className="flex items-center gap-2 bg-[#D4CAA3]/20 border border-[#D4CAA3]/50 hover:bg-[#D4CAA3]/30 text-[#D4CAA3] text-[10px] font-mono tracking-widest uppercase px-5 py-2.5 transition-all group font-bold"
+              >
+                Ingest Asset +
+              </button>
+              <button
+                onClick={onManage}
+                className="flex items-center gap-2 bg-[#D4CAA3]/10 border border-[#D4CAA3]/30 hover:bg-[#D4CAA3]/20 text-[#D4CAA3] text-[10px] font-mono tracking-widest uppercase px-5 py-2.5 transition-all group"
+              >
+                Manage Inventory
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -102,6 +112,12 @@ export function ProductGrid({ onManage, onEditInit }: { onManage?: () => void; o
           setSelectedAuditProduct(null);
         }}
         product={selectedAuditProduct}
+      />
+
+      {/* ── INGEST ASSET MODAL ─────────────────────────────────────────── */}
+      <AddProductModal 
+        isOpen={isAddModalOpen} 
+        onClose={() => setIsAddModalOpen(false)} 
       />
     </section>
   );
