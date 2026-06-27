@@ -29,6 +29,7 @@ export function LandingHeader() {
         <nav className="hidden md:flex items-center space-x-10 text-sm font-medium text-slate-400">
           <Link href="/#problem" className="hover:text-white transition-colors min-h-[44px] flex items-center">Problem</Link>
           <Link href="/#solution" className="hover:text-white transition-colors min-h-[44px] flex items-center">Solution</Link>
+          <Link href="/showroom" className="hover:text-white transition-colors min-h-[44px] flex items-center">Industry</Link>
           <Link href="/showroom" className="hover:text-white transition-colors font-semibold text-white min-h-[44px] flex items-center">Inventory</Link>
           <Link href="/#journey" className="hover:text-white transition-colors min-h-[44px] flex items-center">Our Journey</Link>
         </nav>
@@ -65,6 +66,7 @@ export function LandingHeader() {
             <nav className="flex flex-col items-center justify-center flex-1 space-y-10">
               <Link href="/#problem" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Problem</Link>
               <Link href="/#solution" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Solution</Link>
+              <Link href="/showroom" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Industry</Link>
               <Link href="/showroom" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Inventory</Link>
               <Link href="/#journey" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Our Journey</Link>
             </nav>

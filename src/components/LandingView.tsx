@@ -15,6 +15,7 @@ import {
 } from "@/components/sections/landing";
 
 import { Slide07 } from "@/components/pitch/Slide07";
+import { RotatingFeaturedAsset } from "@/components/showroom/landing/RotatingFeaturedAsset";
 
 export default function LandingView({ onViewDashboard }: { onViewDashboard: () => void }) {
   return (
@@ -22,6 +23,7 @@ export default function LandingView({ onViewDashboard }: { onViewDashboard: () =
       <LandingHeader />
       <AnnouncementMarquee />
       <LandingHero />
+      <RotatingFeaturedAsset />
       <ProblemSection />
       <CoreInfrastructure />
       <ValueProposition />
