@@ -5,91 +5,66 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const faqs = [
   {
-    category: "GETTING STARTED",
+    category: "PLATFORM OVERVIEW",
     items: [
       {
         q: "What exactly is HindTrade AI?",
-        a: "HindTrade AI is a trade intelligence platform built for Indian exporters and manufacturers. We give you three things: a verified digital identity (Trade Card) so global buyers can find and trust you, an AI-powered HSN classification engine (Agent Ekayan) so every product is correctly coded with a full audit trail, and a pre-classified visual inventory so buyers can browse your catalogue instantly. Think of it as the operating system your export business never had.",
+        a: "HindTrade AI is a sovereign trade infrastructure platform built for global buyers and institutional procurement teams. We give you a verified, direct-to-source pipeline to Tier-1 Indian manufacturing nodes. Every factory is pre-vetted, their inventory is pre-classified by our AI (Agent Ekayan), and their production capacities are digitized for end-to-end visibility.",
       },
       {
-        q: "Who is this built for?",
-        a: "Indian SME exporters and manufacturers — specifically those who are losing deals not because of product quality, but because global buyers cannot find, verify, or trust them online. If you have an IEC code and export or plan to export, HindTrade AI is built for you.",
+        q: "Who can buy or source from HindTrade AI?",
+        a: "Anyone looking for verified, direct-to-factory sourcing. This includes global and domestic buyers, importers, distributors, D2C brands, sports clubs, and institutional procurement teams. If you want direct access to verified Indian manufacturing with zero middleman friction, HindTrade AI is built for you.",
       },
       {
-        q: "How is this different from IndiaMart or TradeIndia?",
-        a: "IndiaMart is a directory. HindTrade AI is a verified identity layer. IndiaMart has unverified listings, blurry photos, and no HSN classification. We verify your IEC, GST, and shipment history — and attach a pre-classified, audit-ready product catalogue to your profile. A global buyer landing on your Trade Card sees a trusted counterparty, not an anonymous listing.",
+        q: "How is this different from traditional B2B directories?",
+        a: "Traditional platforms are directories of unverified listings and middlemen. HindTrade AI is a verified identity layer and procurement OS. We statutorily verify every factory's IEC and GST. You deal directly with the source through a secure Sovereign Ledger, eliminating scams, spec-drift, and dead-cycle friction.",
       },
     ],
   },
   {
-    category: "ONBOARDING",
+    category: "VERIFICATION & TRUST",
     items: [
       {
-        q: "How does onboarding work?",
-        a: "Our team comes to you. We collect your IEC number, GST registration, product list, and shipment history. Agent Ekayan classifies your entire catalogue. Your Trade Card goes live — verified, visual, and globally searchable. The whole process takes 2–3 days. You do not need to install anything or change how you work.",
+        q: "How do you verify the factories on your platform?",
+        a: "We cross-verify every factory's IEC (Import Export Code) with the DGFT database, their GST registration with the official portal, and their physical capabilities on-site. Every data point is immutable and visible on their Verified Factory Identity.",
       },
-      {
-        q: "What documents do I need to provide?",
-        a: "IEC certificate, GST registration certificate, product list (even a rough one works — we refine it), and any existing shipment records you have. If you have photos of your products, even better. If not, we guide you on what to capture. That is it.",
-      },
-      {
-        q: "How long does it take to go live?",
-        a: "For founding members, 48–72 hours from the time we collect your documents. Your Trade Card, classified inventory, and verified profile are live and globally searchable within that window.",
-      },
-    ],
-  },
-  {
-    category: "HSN CLASSIFICATION",
-    items: [
       {
         q: "What is Agent Ekayan and how does it work?",
-        a: "Agent Ekayan is our neuro-symbolic HSN classification engine. It combines GRI Rules 1–6 deterministic logic — the same rules used by customs authorities worldwide — with large language model reasoning. Every product is classified based on material composition, end-use, and trade name hierarchy. The result: an HSN code with a full reasoning trail you can export as a customs-ready PDF. Not a guess. Not a keyword match. A reasoned classification.",
+        a: "Agent Ekayan is our neuro-symbolic HSN classification engine. It uses deterministic GRI Rules 1–6 logic to classify every product in our registry. This ensures 0% customs friction and auto-maps your exact technical specs to the right factory capabilities.",
       },
       {
-        q: "What happens if my HSN code is wrong today?",
-        a: "A wrong HSN code on an export invoice means: shipment held at customs, penalty up to ₹50,000 under GST Section 125, your buyer's Input Tax Credit blocked, RBI compliance mismatch on eBRC records, and potential reversal of your RoDTEP export benefits. One wrong code can cost more than an entire year of HindTrade AI. Agent Ekayan eliminates this risk entirely.",
-      },
-      {
-        q: "Can I use Agent Ekayan for new products I add later?",
-        a: "Yes. Once you are onboarded, you can classify new products anytime through your dashboard. Every classification is logged in your Audit Vault with timestamp, GRI reasoning, and supporting citations — permanently accessible.",
+        q: "Why is AI-verified classification important for me?",
+        a: "A wrong HSN code means your shipment gets held at customs, incurring massive penalties and disrupting your supply chain. Our AI-driven classification guarantees 100% compliance, so your shipments clear customs seamlessly.",
       },
     ],
   },
   {
-    category: "PRICING & FOUNDING COHORT",
+    category: "SOURCING & EXECUTION",
     items: [
       {
-        q: "What is the Founding Member program?",
-        a: "We are onboarding the first 20 elite exporters from Jalandhar and surrounding regions before public launch. Founding members get lifetime price protection — your rate never increases regardless of what the platform charges publicly. The first 5 spots are completely free for life. The next 15 spots are at ₹4,999/month — locked permanently. Public launch price is ₹9,999/month starting Q4 2026.",
+        q: "How do I start sourcing from these nodes?",
+        a: "Simply browse our Pre-Classified Asset Register. You can filter by technical specs, compliance standards, and production capacity. Once you find a match, our integrated 24/7 AI agent handles technical qualifications and locks direct meetings with the factory floor.",
       },
       {
-        q: "Why is it free for the first 5?",
-        a: "Because we want 5 anchor exporters who will be our case studies, our references, and our proof of concept. In exchange for free lifetime access, we ask for honest feedback and permission to feature your results. If you are serious about exports and want to be part of building something that changes Indian trade — this is for you.",
+        q: "Do you support custom manufacturing (OEM/ODM)?",
+        a: "Absolutely. Our network includes factories capable of OEM, ODM, and Private Label manufacturing. With Capacity-Based Routing, you can direct high-value custom orders directly to units that match your exact technical requirements.",
       },
       {
-        q: "What does ₹4,999/month actually get me?",
-        a: "Full Trade Card setup and maintenance, Agent Ekayan HSN classification for your entire catalogue, pre-classified visual inventory, Audit Vault with GRI reasoning PDFs, priority support, and direct buyer introductions from our GITEX Dubai and WikiEXPO Hong Kong networks. At ₹166 per day — less than the cost of one wrong HSN penalty in a single shipment.",
-      },
-      {
-        q: "Is there a contract or lock-in?",
-        a: "No lock-in. Month to month. But founding member pricing is only guaranteed if you stay active. If you cancel and rejoin later, you come back at the public rate.",
+        q: "How are logistics and compliance handled?",
+        a: "Our infrastructure includes full Compliance & Logistics Automation. We help orchestrate escrow-backed payments and compliant logistics, ensuring your goods move from the factory floor to your global destination securely.",
       },
     ],
   },
   {
-    category: "TRUST & SECURITY",
+    category: "PRICING & ACCESS",
     items: [
       {
-        q: "Who verifies my Trade Card?",
-        a: "We cross-verify your IEC with the DGFT database, your GST with the official GST portal, and your shipment history with available export records. Every verified data point gets a badge on your Trade Card. Global buyers see exactly what is verified and what is self-declared — full transparency.",
+        q: "Is there a cost to use the platform as a buyer?",
+        a: "Accessing the Verified Factory Identity registry and browsing the Pre-Classified Asset Register is completely free for global buyers. We only take a transparent orchestration fee when you execute a trade through our secure logistics pipeline.",
       },
       {
-        q: "Is my business data safe?",
-        a: "Yes. Your data is stored on encrypted Supabase/PostgreSQL infrastructure with row-level security. We do not sell your data to any third party. You own your Trade Card — you can export or delete your data at any time.",
-      },
-      {
-        q: "Who is behind HindTrade AI?",
-        a: "HindTrade AI is founded by Harshit Choudhary, a former exporter (Himrock Exports) who built this platform to solve the exact problems he faced firsthand. The company is incorporated as a Pvt. Ltd., incubated at IIT Ropar TBIF — one of India's premier deep-tech incubators — and presenting at GITEX Global Dubai and WikiEXPO Hong Kong 2026.",
+        q: "Is my procurement data safe?",
+        a: "Yes. Your sourcing data and RFQs are stored on encrypted Supabase/PostgreSQL infrastructure with row-level security. We do not sell your data to any third party. Your procurement intent remains completely confidential until you initiate contact.",
       },
     ],
   },

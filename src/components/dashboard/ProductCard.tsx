@@ -8,6 +8,7 @@ import { MonoLabel } from "@/components/ui/MonoLabel";
 import { Package, ChevronRight, Fingerprint, Trash2 } from "lucide-react";
 import { useProductStore } from "@/lib/store";
 import { HsnClassificationBadge } from "./features/global-view/digital-inventory/HsnClassificationBadge";
+import { AssetViewer } from "@/components/showroom/AssetViewer";
 
 export interface ProductType {
   id: string;
@@ -115,17 +116,44 @@ export function ProductCard({ product, onClickAudit, onSeeHsnAudit, onEditInit }
                 {product.name.split(" ").slice(0, 3).join(" ")}
               </span>
             </div>
-          ) : (
-            <Image
-              src={product.image}
-              alt={product.name}
-              onError={() => setImgError(true)}
-              className="object-cover transition-transform duration-700 group-hover:scale-110"
-              fill
-              loading="lazy"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          ) : (() => {
+            // Map the name to the correct clean 8K image
+            let cleanImage = "/matte_black_football.png";
+            const upName = product.name.toUpperCase();
+            if (upName.includes("BATTING GLOVE")) cleanImage = "/matte_black_batting_glove.png";
+            else if (upName.includes("BOXING GLOVE")) cleanImage = "/matte_black_boxing_glove.png";
+            else if (upName.includes("GOLF BAG")) cleanImage = "/matte_black_golf_bag.png";
+
+            const isDemoProduct = upName.includes("AURORA");
+
+            return (
+              <div className="absolute inset-0">
+                {/* Visual */}
+                <div className={`w-full h-full ${!isDemoProduct ? "opacity-30 grayscale blur-[2px]" : ""}`}>
+                  <AssetViewer 
+                    productImages={[
+                      cleanImage,
+                      cleanImage,
+                      cleanImage
+                    ]} 
+                  />
+                </div>
+
+                {/* Coming Soon Lock */}
+                {!isDemoProduct && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 z-20 pointer-events-none">
+                    <span className="font-sans text-[11px] tracking-[0.2em] text-zinc-400 uppercase font-bold text-center mb-1">
+                      Coming Soon
+                    </span>
+                    <span className="font-sans text-[9px] text-zinc-600 uppercase">
+                      Locked
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
 
           {!isEditMode && (
             <div className="absolute top-4 left-4 z-10">
@@ -184,18 +212,26 @@ export function ProductCard({ product, onClickAudit, onSeeHsnAudit, onEditInit }
             </div>
 
             {/* HSN Audit Action */}
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                onSeeHsnAudit(product);
-              }}
-              className="mt-4 flex items-center justify-between text-left border border-[#D4CAA3]/20 bg-zinc-950/80 px-4 py-2 hover:border-[#D4CAA3] transition-all group/auditBtn cursor-pointer select-none"
-            >
-              <span className="font-mono text-[8px] tracking-[0.2em] text-[#D4CAA3] uppercase font-bold">
-                SEE HSN AUDIT FOR THIS PRODUCT
-              </span>
-              <ChevronRight className="w-3 h-3 text-[#D4CAA3] group-hover/auditBtn:translate-x-1 transition-transform" />
-            </div>
+            {product.name.toUpperCase().includes("AURORA") ? (
+              <div 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSeeHsnAudit(product);
+                }}
+                className="mt-4 flex items-center justify-between text-left border border-[#D4CAA3]/20 bg-zinc-950/80 px-4 py-2 hover:border-[#D4CAA3] transition-all group/auditBtn cursor-pointer select-none z-30 relative"
+              >
+                <span className="font-mono text-[8px] tracking-[0.2em] text-[#D4CAA3] uppercase font-bold">
+                  SEE HSN AUDIT FOR THIS PRODUCT
+                </span>
+                <ChevronRight className="w-3 h-3 text-[#D4CAA3] group-hover/auditBtn:translate-x-1 transition-transform" />
+              </div>
+            ) : (
+              <div className="mt-4 flex items-center justify-between text-left border border-white/5 bg-black/50 px-4 py-2 cursor-not-allowed select-none z-30 relative">
+                <span className="font-mono text-[8px] tracking-[0.2em] text-zinc-600 uppercase font-bold">
+                  LOCKED
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </CinematicFrame>

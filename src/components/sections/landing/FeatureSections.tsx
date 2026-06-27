@@ -5,12 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import Slide08 from "@/components/pitch/Slide08";
 
 const images = [
-  "/trade-card.png",
-  "/Screenshot 2026-06-17 033240.png",
-  "/Screenshot 2026-06-17 041541.png",
-  "/images/OVERVIEW.png",
-  "/images/PHILOSOPHY.png",
-  "/images/GLOBAL_REACH.png",
+  "/images/trade-dossier-4.png",
+  "/images/trade-dossier-3.png",
+  "/images/trade-dossier-2.png",
+  "/images/trade-dossier-1.png",
 ];
 
 export function FeatureSections() {
@@ -25,20 +23,20 @@ export function FeatureSections() {
 
   const valueProps = [
     {
-      title: "The A to Z Showcase",
-      body: "One click, and global buyers see your verified identity, statutory compliance, and full manufacturing capability.",
+      title: "THE MARKETPLACE BOTTLENECK",
+      body: "Bypass fragmented supplier lists and unverified traders. With one click, gain access to verified factory identities, statutory compliance, and transparent manufacturing capabilities.",
     },
     {
-      title: "Instant Shareability",
-      body: "Scale your outreach. Share your secure Sovereign Link across platforms instead of forwarding dead WhatsApp PDFs.",
+      title: "ELIMINATE MANUAL FRICTION",
+      body: "Stop chasing dead-cycle email chains and unverified WhatsApp PDFs. Access our secure, live Sovereign Ledger for every factory node.",
     },
     {
-      title: "Save Sales Bandwidth",
-      body: "Buyers land directly on your profile, explore your pre-classified inventory, and get exactly what they need. Zero manual data entry for your team.",
+      title: "PRECISION SOURCING AT SCALE",
+      body: "Buyers land directly on pre-classified, HSN-mapped inventory. Get exactly what you need—technical specs, lead times, and capacity—without manual data entry or communication delays.",
     },
     {
-      title: "24/7 AI Assistance",
-      body: "While you sleep, your integrated AI agent handles buyer queries, matches technical specs, and locks qualified meetings directly to your calendar.",
+      title: "24/7 TECHNICAL SALES ENGINE",
+      body: "While your team is offline, our integrated AI agent handles technical qualification, matches specs against production logs, and locks qualified meetings directly to your procurement calendar.",
     },
   ];
 
@@ -76,7 +74,7 @@ export function FeatureSections() {
               className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-white leading-[1.1] tracking-tight mb-8 md:mb-10 [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(255, 255, 255, 0.15)" }}
             >
-              Your Entire Factory.<br />In One Link.
+              Your Entire Procurement.<br />In One OS.
             </h2>
 
             {/* Value Props */}
@@ -129,9 +127,9 @@ export function FeatureSections() {
                 <div className="relative w-full h-full rounded-lg bg-[#0A0A0A]/50 overflow-hidden shadow-inner shadow-black/40 border-[0.5px] border-white/5">
                   <AnimatePresence mode="wait">
                     <motion.img
-                      key={currentImageIndex}
-                      src={images[currentImageIndex]}
-                      alt={`HindTrade Showcase ${currentImageIndex + 1}`}
+                      key={currentImageIndex % images.length}
+                      src={images[currentImageIndex % images.length]}
+                      alt={`HindTrade Showcase ${(currentImageIndex % images.length) + 1}`}
                       initial={{ opacity: 0, scale: 1.05 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
@@ -206,10 +204,10 @@ export function FeatureSections() {
 
             <div className="flex flex-col md:flex-row gap-6 md:gap-6 relative z-10 w-full">
               {[
-                { id: "01", title: "EXCLUSIVE SCOUTING", desc: "Handpicked Tier-1 manufacturers. Manual research via global expos (e.g., ISGE) to ensure only the most capable units join our network." },
-                { id: "02", title: "ON-SITE CONCIERGE", desc: "Our team sits with your staff. We conduct on-site webinars, map your workflows, and collect IEC/GST/Catalogs. We do the heavy lifting—you just open the door." },
-                { id: "03", title: "VERIFY & GO LIVE", desc: "Agent Ekayan classifies your inventory. Your Verified Trade Card goes live. Global buyers find, trust, and contact you instantly." },
-                { id: "04", title: "DEAL EXECUTION", desc: "High-value leads arrive. Export docs auto-generate in clicks. We scale your outreach; you focus 100% on manufacturing and closing." },
+                { id: "01", title: "GLOBAL NODE DISCOVERY", desc: "Browse our network of physically verified, Tier-1 Indian manufacturing nodes. Filter by compliance, capacity, and production history." },
+                { id: "02", title: "TECHNICAL INTEGRATION", desc: "We map factory specs to your procurement standards. Every factory node is digitized to ensure zero spec-drift during production." },
+                { id: "03", title: "AI-ASSISTED PROCUREMENT", desc: "Agent Ekayan standardizes the inventory taxonomy. You get real-time visibility into production schedules and compliance status." },
+                { id: "04", title: "DIRECT-TO-FACTORY FULFILLMENT", desc: "Lock contracts, generate compliant export docs, and orchestrate logistics. Secure, transparent, and direct-to-factory." },
               ].map((step, idx) => (
                 <div key={idx} className="flex flex-row md:flex-col items-start w-full relative group flex-1">
                   

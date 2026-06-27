@@ -25,9 +25,9 @@ export function ProblemSection() {
           {/* Card 1 */}
           <div className="bg-[#111111] border border-white/5 p-5 sm:p-6 md:p-8 rounded-xl hover:border-white/10 transition-colors group relative overflow-hidden">
             <div className="text-sm md:text-xl tracking-[0.2em] font-sans text-zinc-500 mb-3 md:mb-4 uppercase">The Trust Gap</div>
-            <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The Marketplace Trap</h3>
+            <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The Trust Gap</h3>
             <p className="text-sm md:text-lg text-gray-400 font-sans font-light leading-relaxed">
-              Mixed with thousands of unverified traders. Zero buyer trust. Platform commissions eroding your margins.
+              Avoid unverified traders. Access factory-direct verified nodes with immutable data trails.
             </p>
           </div>
 
@@ -35,9 +35,9 @@ export function ProblemSection() {
           <div className="bg-[#111111] border border-white/5 p-5 sm:p-6 md:p-8 rounded-xl hover:border-white/10 transition-colors group relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#D4CAA3]/30 to-transparent"></div>
             <div className="text-sm md:text-xl tracking-[0.2em] font-sans text-zinc-500 mb-3 md:mb-4 uppercase">The Financial Risk</div>
-            <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The HSN Liability</h3>
+            <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The Financial Risk</h3>
             <p className="text-sm md:text-lg text-gray-400 font-sans font-light leading-relaxed">
-              1 Wrong HSN Code = ₹50,000+ Penalty. Shipments held indefinitely. Buyer's Input Tax Credit (ITC) blocked.
+              Eliminate misclassification penalties. Our AI-driven HSN classification guarantees 100% compliance.
             </p>
           </div>
 
@@ -46,7 +46,7 @@ export function ProblemSection() {
             <div className="text-sm md:text-xl tracking-[0.2em] font-sans text-zinc-500 mb-3 md:mb-4 uppercase">The Growth Wall</div>
             <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The Discovery Gap</h3>
             <p className="text-sm md:text-lg text-gray-400 font-sans font-light leading-relaxed">
-              Buyers search by exact HSN and technical specs. Standard platforms return zero matches. Your real factory remains completely hidden.
+              Don't search for factories. Access digitized production capacities and inventory mapped to your exact technical specs.
             </p>
           </div>
 
@@ -55,7 +55,7 @@ export function ProblemSection() {
             <div className="text-sm md:text-xl tracking-[0.2em] font-sans text-zinc-500 mb-3 md:mb-4 uppercase">The Time Sink</div>
             <h3 className="text-xl md:text-2xl font-serif text-white/90 mb-2 md:mb-3">The Dead-Cycle Friction</h3>
             <p className="text-sm md:text-lg text-gray-400 font-sans font-light leading-relaxed">
-              Sales teams rely on dead PDFs and WhatsApp. Manual data entry for Proformas, LCs, and Packing Lists. One human error ruins months of work.
+              Trade at machine speed. From RFQ to export execution, we remove human error and manual overhead.
             </p>
           </div>
 

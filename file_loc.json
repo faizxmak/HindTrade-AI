@@ -1,0 +1,770 @@
+﻿[
+    {
+        "Path":  "src\\app\\(authenticated)\\dashboard\\profile\\[slug]\\page.tsx",
+        "LOC":  324
+    },
+    {
+        "Path":  "src\\app\\(public)\\company\\[slug]\\page.tsx",
+        "LOC":  178
+    },
+    {
+        "Path":  "src\\app\\admin\\operations\\page.tsx",
+        "LOC":  48
+    },
+    {
+        "Path":  "src\\app\\api\\chat\\route.ts",
+        "LOC":  91
+    },
+    {
+        "Path":  "src\\app\\audit-vault\\page.tsx",
+        "LOC":  678
+    },
+    {
+        "Path":  "src\\app\\auth\\login\\page.tsx",
+        "LOC":  192
+    },
+    {
+        "Path":  "src\\app\\auth\\signup\\page.tsx",
+        "LOC":  396
+    },
+    {
+        "Path":  "src\\app\\dashboard\\inventory\\manage\\page.tsx",
+        "LOC":  97
+    },
+    {
+        "Path":  "src\\app\\dashboard\\[slug]\\[view]\\page.tsx",
+        "LOC":  29
+    },
+    {
+        "Path":  "src\\app\\dashboard\\[slug]\\page.tsx",
+        "LOC":  22
+    },
+    {
+        "Path":  "src\\app\\manifesto\\page.tsx",
+        "LOC":  11
+    },
+    {
+        "Path":  "src\\app\\pitch\\page.tsx",
+        "LOC":  208
+    },
+    {
+        "Path":  "src\\app\\globals.css",
+        "LOC":  261
+    },
+    {
+        "Path":  "src\\app\\layout.tsx",
+        "LOC":  64
+    },
+    {
+        "Path":  "src\\app\\page.tsx",
+        "LOC":  16
+    },
+    {
+        "Path":  "src\\components\\admin\\AdminConsole.tsx",
+        "LOC":  192
+    },
+    {
+        "Path":  "src\\components\\admin\\AdminSidebar.tsx",
+        "LOC":  72
+    },
+    {
+        "Path":  "src\\components\\admin\\LiveProfilesDirectory.tsx",
+        "LOC":  123
+    },
+    {
+        "Path":  "src\\components\\admin\\ProfileDeepDiveDrawer.tsx",
+        "LOC":  217
+    },
+    {
+        "Path":  "src\\components\\admin\\VerificationQueueView.tsx",
+        "LOC":  131
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\corporate-profile\\ActionButtons.tsx",
+        "LOC":  22
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\corporate-profile\\CorporateProfileSection.tsx",
+        "LOC":  47
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\corporate-profile\\InstitutionalNarrative.tsx",
+        "LOC":  33
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\corporate-profile\\MetricsLedger.tsx",
+        "LOC":  58
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\corporate-profile\\StatusCards.tsx",
+        "LOC":  81
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\digital-inventory\\AddProductModal.tsx",
+        "LOC":  255
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\digital-inventory\\HsnClassificationBadge.tsx",
+        "LOC":  36
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\digital-inventory\\InventorySection.tsx",
+        "LOC":  13
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\global-reach\\GlobalReachSection.tsx",
+        "LOC":  13
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\ComplianceChecklistModal.tsx",
+        "LOC":  139
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroActionDeck.tsx",
+        "LOC":  22
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroBadges.tsx",
+        "LOC":  37
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroBanner.tsx",
+        "LOC":  69
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroClient.tsx",
+        "LOC":  137
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroComplianceStrip.tsx",
+        "LOC":  35
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroIdentity.tsx",
+        "LOC":  148
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroReadinessGauge.tsx",
+        "LOC":  44
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\HeroSection.tsx",
+        "LOC":  13
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\hero\\StatsTicker.tsx",
+        "LOC":  48
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\manufacturing\\EditableQuote.tsx",
+        "LOC":  23
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\manufacturing\\FactoryTerminal.tsx",
+        "LOC":  172
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\manufacturing\\ManufacturingSection.tsx",
+        "LOC":  59
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\manufacturing\\PhilosophyNarrative.tsx",
+        "LOC":  38
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\manufacturing\\TrustBadgesRow.tsx",
+        "LOC":  63
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\CustomCertGrid.tsx",
+        "LOC":  203
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\DragDropMesh.tsx",
+        "LOC":  45
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\StatutoryPillars.tsx",
+        "LOC":  101
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\VaultCard.tsx",
+        "LOC":  247
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\VaultIngestModal.tsx",
+        "LOC":  205
+    },
+    {
+        "Path":  "src\\components\\dashboard\\features\\global-view\\verification-vault\\VaultSection.tsx",
+        "LOC":  62
+    },
+    {
+        "Path":  "src\\components\\dashboard\\header\\ActionDeck.tsx",
+        "LOC":  36
+    },
+    {
+        "Path":  "src\\components\\dashboard\\header\\ComplianceCredentials.tsx",
+        "LOC":  60
+    },
+    {
+        "Path":  "src\\components\\dashboard\\header\\IdentitySection.tsx",
+        "LOC":  206
+    },
+    {
+        "Path":  "src\\components\\dashboard\\header\\TelemetryGrid.tsx",
+        "LOC":  42
+    },
+    {
+        "Path":  "src\\components\\dashboard\\inventory-wizard\\index.ts",
+        "LOC":  4
+    },
+    {
+        "Path":  "src\\components\\dashboard\\inventory-wizard\\WizardStepFourHsn.tsx",
+        "LOC":  173
+    },
+    {
+        "Path":  "src\\components\\dashboard\\inventory-wizard\\WizardStepOneBasic.tsx",
+        "LOC":  75
+    },
+    {
+        "Path":  "src\\components\\dashboard\\inventory-wizard\\WizardStepThreeJourney.tsx",
+        "LOC":  78
+    },
+    {
+        "Path":  "src\\components\\dashboard\\inventory-wizard\\WizardStepTwoMaterial.tsx",
+        "LOC":  152
+    },
+    {
+        "Path":  "src\\components\\dashboard\\map\\DomesticTradeMap.tsx",
+        "LOC":  129
+    },
+    {
+        "Path":  "src\\components\\dashboard\\map\\GlobalTradeMap.tsx",
+        "LOC":  130
+    },
+    {
+        "Path":  "src\\components\\dashboard\\map\\MapTooltip.tsx",
+        "LOC":  46
+    },
+    {
+        "Path":  "src\\components\\dashboard\\shared\\skeletons\\InventorySkeleton.tsx",
+        "LOC":  27
+    },
+    {
+        "Path":  "src\\components\\dashboard\\shared\\skeletons\\MapSkeleton.tsx",
+        "LOC":  20
+    },
+    {
+        "Path":  "src\\components\\dashboard\\shared\\skeletons\\VaultSkeleton.tsx",
+        "LOC":  30
+    },
+    {
+        "Path":  "src\\components\\dashboard\\shared\\EditableText.tsx",
+        "LOC":  38
+    },
+    {
+        "Path":  "src\\components\\dashboard\\shared\\SectionHeader.tsx",
+        "LOC":  26
+    },
+    {
+        "Path":  "src\\components\\dashboard\\views\\AiOperationsView.tsx",
+        "LOC":  173
+    },
+    {
+        "Path":  "src\\components\\dashboard\\views\\CommandOverviewView.tsx",
+        "LOC":  92
+    },
+    {
+        "Path":  "src\\components\\dashboard\\views\\HsnClassificationView.tsx",
+        "LOC":  102
+    },
+    {
+        "Path":  "src\\components\\dashboard\\AIRiskWidget.tsx",
+        "LOC":  145
+    },
+    {
+        "Path":  "src\\components\\dashboard\\AISidebar.tsx",
+        "LOC":  300
+    },
+    {
+        "Path":  "src\\components\\dashboard\\AuditSidebar.tsx",
+        "LOC":  146
+    },
+    {
+        "Path":  "src\\components\\dashboard\\BusinessSignals.tsx",
+        "LOC":  73
+    },
+    {
+        "Path":  "src\\components\\dashboard\\DashboardConsoleClient.tsx",
+        "LOC":  216
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ExporterCard.tsx",
+        "LOC":  115
+    },
+    {
+        "Path":  "src\\components\\dashboard\\HsnAuditVaultModal.tsx",
+        "LOC":  283
+    },
+    {
+        "Path":  "src\\components\\dashboard\\PartnerReviews.tsx",
+        "LOC":  168
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ProductCard.tsx",
+        "LOC":  204
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ProductGrid.tsx",
+        "LOC":  124
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ProductIngestionModal.tsx",
+        "LOC":  22
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ProductIngestionWizard.tsx",
+        "LOC":  158
+    },
+    {
+        "Path":  "src\\components\\dashboard\\ProductStoryModal.tsx",
+        "LOC":  246
+    },
+    {
+        "Path":  "src\\components\\dashboard\\SidebarOperationalOS.tsx",
+        "LOC":  121
+    },
+    {
+        "Path":  "src\\components\\dashboard\\TradeMapDashboard.tsx",
+        "LOC":  152
+    },
+    {
+        "Path":  "src\\components\\dashboard\\TradeNetworkModal.tsx",
+        "LOC":  340
+    },
+    {
+        "Path":  "src\\components\\dashboard\\VerificationBadges.tsx",
+        "LOC":  146
+    },
+    {
+        "Path":  "src\\components\\layout\\Header.tsx",
+        "LOC":  48
+    },
+    {
+        "Path":  "src\\components\\onboarding\\FirmRegistrationModal.tsx",
+        "LOC":  201
+    },
+    {
+        "Path":  "src\\components\\pitch\\ArticleManifesto.tsx",
+        "LOC":  380
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide01.tsx",
+        "LOC":  146
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide02.tsx",
+        "LOC":  136
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide03.tsx",
+        "LOC":  155
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide04.tsx",
+        "LOC":  215
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide05.tsx",
+        "LOC":  192
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide06.tsx",
+        "LOC":  144
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide07.tsx",
+        "LOC":  185
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide08.tsx",
+        "LOC":  189
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide09.tsx",
+        "LOC":  168
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide10.tsx",
+        "LOC":  229
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide11.tsx",
+        "LOC":  49
+    },
+    {
+        "Path":  "src\\components\\pitch\\Slide12.tsx",
+        "LOC":  143
+    },
+    {
+        "Path":  "src\\components\\sections\\hero\\hero-background.tsx",
+        "LOC":  20
+    },
+    {
+        "Path":  "src\\components\\sections\\hero\\hero-footer.tsx",
+        "LOC":  31
+    },
+    {
+        "Path":  "src\\components\\sections\\hero\\hero-header.tsx",
+        "LOC":  37
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\AnnouncementMarquee.tsx",
+        "LOC":  48
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\CoreInfrastructure.tsx",
+        "LOC":  130
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\FAQSection.tsx",
+        "LOC":  211
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\FeatureSections.tsx",
+        "LOC":  284
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\Footer.tsx",
+        "LOC":  103
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\FooterCTA.tsx",
+        "LOC":  35
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\index.ts",
+        "LOC":  11
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\LandingHeader.tsx",
+        "LOC":  98
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\LandingHero.tsx",
+        "LOC":  96
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\ProblemSection.tsx",
+        "LOC":  66
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\ShowcaseCard.tsx",
+        "LOC":  81
+    },
+    {
+        "Path":  "src\\components\\sections\\landing\\ValueProposition.tsx",
+        "LOC":  25
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\hooks\\useInventoryFilter.ts",
+        "LOC":  153
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\CustomsIndexSidebar.tsx",
+        "LOC":  57
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\EnterpriseFilterBar.tsx",
+        "LOC":  34
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\index.tsx",
+        "LOC":  88
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\InventoryCardGrid.tsx",
+        "LOC":  165
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\SearchControlCenter.tsx",
+        "LOC":  69
+    },
+    {
+        "Path":  "src\\components\\sections\\search\\TaxonomyScrollStrip.tsx",
+        "LOC":  31
+    },
+    {
+        "Path":  "src\\components\\sections\\showcase\\constants.ts",
+        "LOC":  182
+    },
+    {
+        "Path":  "src\\components\\sections\\showcase\\ExporterCardGrid.tsx",
+        "LOC":  107
+    },
+    {
+        "Path":  "src\\components\\sections\\showcase\\index.tsx",
+        "LOC":  44
+    },
+    {
+        "Path":  "src\\components\\sections\\showcase\\types.ts",
+        "LOC":  38
+    },
+    {
+        "Path":  "src\\components\\sections\\core-infrastructure.tsx",
+        "LOC":  82
+    },
+    {
+        "Path":  "src\\components\\sections\\doc-processing-feature.tsx",
+        "LOC":  56
+    },
+    {
+        "Path":  "src\\components\\sections\\ekayan-feature.tsx",
+        "LOC":  44
+    },
+    {
+        "Path":  "src\\components\\sections\\expert-hub-feature.tsx",
+        "LOC":  58
+    },
+    {
+        "Path":  "src\\components\\sections\\exporter-showcase.tsx",
+        "LOC":  3
+    },
+    {
+        "Path":  "src\\components\\sections\\landing-footer.tsx",
+        "LOC":  180
+    },
+    {
+        "Path":  "src\\components\\sections\\pdf-defense-feature.tsx",
+        "LOC":  69
+    },
+    {
+        "Path":  "src\\components\\sections\\problem-moat.tsx",
+        "LOC":  67
+    },
+    {
+        "Path":  "src\\components\\sections\\roi-banner.tsx",
+        "LOC":  23
+    },
+    {
+        "Path":  "src\\components\\sections\\trade-card-feature.tsx",
+        "LOC":  65
+    },
+    {
+        "Path":  "src\\components\\ui\\badge.tsx",
+        "LOC":  52
+    },
+    {
+        "Path":  "src\\components\\ui\\button.tsx",
+        "LOC":  58
+    },
+    {
+        "Path":  "src\\components\\ui\\card.tsx",
+        "LOC":  103
+    },
+    {
+        "Path":  "src\\components\\ui\\CinematicFrame.tsx",
+        "LOC":  37
+    },
+    {
+        "Path":  "src\\components\\ui\\input.tsx",
+        "LOC":  20
+    },
+    {
+        "Path":  "src\\components\\ui\\MonoLabel.tsx",
+        "LOC":  43
+    },
+    {
+        "Path":  "src\\components\\ui\\separator.tsx",
+        "LOC":  25
+    },
+    {
+        "Path":  "src\\components\\ui\\switch.tsx",
+        "LOC":  32
+    },
+    {
+        "Path":  "src\\components\\ui\\tabs.tsx",
+        "LOC":  82
+    },
+    {
+        "Path":  "src\\components\\ui\\textarea.tsx",
+        "LOC":  18
+    },
+    {
+        "Path":  "src\\components\\ui\\tooltip.tsx",
+        "LOC":  66
+    },
+    {
+        "Path":  "src\\components\\LandingView.tsx",
+        "LOC":  42
+    },
+    {
+        "Path":  "src\\components\\StatsBackground.tsx",
+        "LOC":  27
+    },
+    {
+        "Path":  "src\\hooks\\useFieldSync.ts",
+        "LOC":  94
+    },
+    {
+        "Path":  "src\\hooks\\useFirmData.ts",
+        "LOC":  38
+    },
+    {
+        "Path":  "src\\hooks\\useInventoryIngestion.ts",
+        "LOC":  416
+    },
+    {
+        "Path":  "src\\hooks\\useProductIngestion.ts",
+        "LOC":  145
+    },
+    {
+        "Path":  "src\\hooks\\useVaultUpload.ts",
+        "LOC":  97
+    },
+    {
+        "Path":  "src\\lib\\constants\\compliance-pillars.ts",
+        "LOC":  36
+    },
+    {
+        "Path":  "src\\lib\\constants\\trade-coordinates.ts",
+        "LOC":  25
+    },
+    {
+        "Path":  "src\\lib\\mock-data\\registry.ts",
+        "LOC":  142
+    },
+    {
+        "Path":  "src\\lib\\services\\admin.service.ts",
+        "LOC":  186
+    },
+    {
+        "Path":  "src\\lib\\services\\auth.service.ts",
+        "LOC":  237
+    },
+    {
+        "Path":  "src\\lib\\services\\firm.service.ts",
+        "LOC":  137
+    },
+    {
+        "Path":  "src\\lib\\services\\inventory.service.ts",
+        "LOC":  425
+    },
+    {
+        "Path":  "src\\lib\\services\\vault.service.ts",
+        "LOC":  189
+    },
+    {
+        "Path":  "src\\lib\\store\\createFirmSlice.ts",
+        "LOC":  414
+    },
+    {
+        "Path":  "src\\lib\\store\\createProductSlice.ts",
+        "LOC":  326
+    },
+    {
+        "Path":  "src\\lib\\store\\createUiSlice.ts",
+        "LOC":  15
+    },
+    {
+        "Path":  "src\\lib\\store\\createVaultSlice.ts",
+        "LOC":  21
+    },
+    {
+        "Path":  "src\\lib\\store\\helpers.ts",
+        "LOC":  257
+    },
+    {
+        "Path":  "src\\lib\\store\\index.ts",
+        "LOC":  41
+    },
+    {
+        "Path":  "src\\lib\\store\\selectors.ts",
+        "LOC":  67
+    },
+    {
+        "Path":  "src\\lib\\store\\types.ts",
+        "LOC":  135
+    },
+    {
+        "Path":  "src\\lib\\antigravity-utils.ts",
+        "LOC":  55
+    },
+    {
+        "Path":  "src\\lib\\dashboard-service.ts",
+        "LOC":  398
+    },
+    {
+        "Path":  "src\\lib\\store.ts",
+        "LOC":  26
+    },
+    {
+        "Path":  "src\\lib\\supabase.ts",
+        "LOC":  35
+    },
+    {
+        "Path":  "src\\lib\\test_headers.js",
+        "LOC":  22
+    },
+    {
+        "Path":  "src\\lib\\test_laptop.js",
+        "LOC":  19
+    },
+    {
+        "Path":  "src\\lib\\utils.ts",
+        "LOC":  6
+    },
+    {
+        "Path":  "src\\types\\supabase.ts",
+        "LOC":  94
+    },
+    {
+        "Path":  "src\\proxy.ts",
+        "LOC":  18
+    },
+    {
+        "Path":  "supabase\\fix_firms_insert_policy.sql",
+        "LOC":  27
+    },
+    {
+        "Path":  "supabase\\fix_products_deletion.sql",
+        "LOC":  22
+    },
+    {
+        "Path":  "supabase\\migration_add_trade_network.sql",
+        "LOC":  21
+    },
+    {
+        "Path":  "supabase\\migration_add_user_id.sql",
+        "LOC":  70
+    },
+    {
+        "Path":  "supabase\\migration_multi_tenant_dashboard.sql",
+        "LOC":  270
+    },
+    {
+        "Path":  "supabase\\migration_update_products_schema.sql",
+        "LOC":  26
+    },
+    {
+        "Path":  "supabase\\patch_security_v3.sql",
+        "LOC":  167
+    },
+    {
+        "Path":  "supabase\\schema.sql",
+        "LOC":  208
+    },
+    {
+        "Path":  "supabase\\schema_reference.sql",
+        "LOC":  87
+    },
+    {
+        "Path":  "public\\sw.js",
+        "LOC":  11
+    },
+    {
+        "Path":  "next.config.ts",
+        "LOC":  26
+    }
+]

@@ -7,11 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-urbanist);
-  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+  --font-mono: var(--font-space-mono);
 
   --font-heading: var(--font-playfair);
   --font-urbanist: var(--font-urbanist);
+  --font-cormorant: var(--font-cormorant);
   
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -258,4 +260,31 @@
     border: 1px solid rgba(255,255,255,0.1) !important;
     background: #0D0D0D !important;
   }
+}
+
+/* ── MARQUEE TICKER ANIMATIONS ────────────────────────────────────── */
+@keyframes ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-wrap {
+  overflow: hidden;
+  width: 100%;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 35s linear infinite;
+}
+
+.ticker-item {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
 }

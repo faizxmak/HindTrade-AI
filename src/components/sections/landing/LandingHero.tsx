@@ -41,7 +41,7 @@ export function LandingHero() {
 
         {/* Single Line Luxury Title Heading - Optimized Spacing */}
         <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] [text-wrap:balance]">
-          Trade Trust Operating System.
+          Sovereign Trade Infrastructure.
         </h1>
 
         {/* Premium Thin Axis Vector Accent Split Line */}
@@ -52,24 +52,23 @@ export function LandingHero() {
       {/* 3. FOREGROUND CONTENT: LOWER LAYER ANCHOR (Shifted Down Onto Sea Layer) */}
       <div className="relative z-20 flex flex-col items-center text-center max-w-5xl mx-auto space-y-6 w-full mt-auto">
 
-        {/* Institutional Procurement Descriptive Summary Block - Overlaying Sea */}
         <p className="font-sans text-xs md:text-sm tracking-[0.1em] md:tracking-[0.2em] text-zinc-200 max-w-4xl mx-auto leading-[2.2] uppercase font-light drop-shadow-[0_2px_14px_rgba(0,0,0,1)] [text-wrap:balance]">
-          The institutional verified layer connecting <span className="text-white font-medium">Indian manufacturing</span> with global trade through verification, compliance, and traceable commerce—creating absolute execution ease for domestic and global buyers alike.
+          Bridge the gap between global demand and Indian manufacturing. Real-time factory visibility, AI-verified compliance, and direct-to-source procurement.
         </p>
 
         {/* Luxury Action Button Stack - Clean Base Foundation */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
           <button
-            onClick={() => router.push('/pitch')}
+            onClick={() => router.push('/showroom')}
             className="w-full sm:w-auto px-8 py-3.5 bg-white text-black font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:bg-[#D4CAA3] transition-all duration-300 rounded-none min-h-[44px] flex items-center justify-center"
           >
-            FOUNDING COHORT
+            EXPLORE LIQUID BLANKS
           </button>
           <button
-            onClick={() => router.push('/audit-vault')}
+            onClick={() => router.push('/showroom')}
             className="w-full sm:w-auto px-8 py-3.5 bg-[#0A0A0A]/90 md:bg-zinc-950/90 text-zinc-400 border border-white/10 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:text-white hover:border-white transition-all duration-300 rounded-none md:backdrop-blur-md min-h-[44px] flex items-center justify-center"
           >
-            LAUNCH GRI AUDIT ENGINE
+            START CUSTOM DESIGN
           </button>
         </div>
 
