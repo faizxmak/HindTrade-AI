@@ -134,6 +134,7 @@ export interface TradeAsset {
 
   // ── Visual / Media ────────────────────────────────────────────────────────────
   images: string[];
+  gallery?: string[];
   heroImage: string;
   blueprintSvg?: string;        // engineering blueprint overlay concept
 

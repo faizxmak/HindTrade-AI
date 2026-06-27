@@ -174,7 +174,7 @@ function GlassCard({
                 transition={{ type: "spring", stiffness: 200, damping: 20 }}
               >
                 <ProductVisual
-                  category={product.category}
+                  category={(product.productFamily?.toUpperCase() as any) || "FOOTBALL"}
                   size={180}
                   className="drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)] drop-shadow-[0_0_30px_rgba(255,255,255,0.04)]"
                 />

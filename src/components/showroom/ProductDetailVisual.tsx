@@ -57,7 +57,7 @@ export const ProductDetailVisual: React.FC<ProductDetailVisualProps> = ({
         className="relative z-10 flex items-center justify-center"
       >
         <ProductVisual
-          category={product.category}
+          category={(product.productFamily?.toUpperCase() as any) || "FOOTBALL"}
           size={320}
           className="drop-shadow-[0_60px_100px_rgba(0,0,0,0.95)] drop-shadow-[0_0_80px_rgba(255,255,255,0.03)]"
         />

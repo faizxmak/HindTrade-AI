@@ -151,7 +151,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
   // Sync MOQ slider value when product changes
   useEffect(() => {
     if (product) {
-      setMoqValue(product.moqMin);
+      setMoqValue(product.commercial?.moq || 100);
       setUploadedFile(null);
       setDragOver(false);
     }
@@ -327,7 +327,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     style={{ width: "280px", height: "280px" }}
                   >
                     <ProductVisual
-                      category={product.category}
+                      category={(product.productFamily?.toUpperCase() as any) || "FOOTBALL"}
                       size={240}
                       className="drop-shadow-[0_40px_80px_rgba(0,0,0,0.95)]"
                     />
@@ -396,24 +396,24 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                   {/* SECTION 01 — COMPLIANCE */}
                   <div className="p-4" style={{ background: "rgba(255,255,255,0.01)", border: "1px solid rgba(255,255,255,0.02)" }}>
                     <SectionLabel>01 // COMPLIANCE & CLASSIFICATION</SectionLabel>
-                    <DataRow label="HSN CODE" value={product.hsnCode} highlight />
-                    <DataRow label="CHAPTER" value={product.chapter} />
+                    <DataRow label="HSN CODE" value={product.tradeIntelligence?.hsnCode || "N/A"} highlight />
+                    <DataRow label="CHAPTER" value={product.tradeIntelligence?.chapter || "N/A"} />
                     <DataRow
                       label="GLOBAL IMPORT DUTY"
-                      value={product.importDuty}
+                      value={product.tradeIntelligence?.countryRestrictions?.[0]?.type === "duty" ? "DUTY APPLIES" : "0% (DEFAULT)"}
                     />
-                    <DataRow label="CERTIFICATION" value={product.certification} />
+                    <DataRow label="CERTIFICATION" value={product.compliance?.certificates?.[0]?.name || "N/A"} />
                     <DataRow label="STATUS" value="VERIFIED ✓" green />
                   </div>
 
                   {/* SECTION 02 — TECH SPECS */}
                   <div className="p-4">
                     <SectionLabel>02 // TECHNICAL SPECIFICATIONS</SectionLabel>
-                    <DataRow label="SHELL MATERIAL" value={product.shell} />
-                    <DataRow label="CORE STRUCTURE" value={product.core} />
-                    <DataRow label="WEIGHT" value={product.weight} highlight />
-                    <DataRow label="CIRCUMFERENCE" value={product.circumference} />
-                    <DataRow label="STANDARD" value={product.grade} />
+                    <DataRow label="PRIMARY MATERIAL" value={product.engineering?.primaryMaterial || "N/A"} />
+                    <DataRow label="SECONDARY MATERIALS" value={product.engineering?.secondaryMaterials?.join(", ") || "N/A"} />
+                    <DataRow label="WEIGHT" value={product.engineering?.weight ? `${product.engineering.weight.value} ${product.engineering.weight.unit}`.toUpperCase() : "N/A"} highlight />
+                    <DataRow label="DIMENSIONS" value={product.engineering?.dimensions ? `${product.engineering.dimensions.l}x${product.engineering.dimensions.w}x${product.engineering.dimensions.h} ${product.engineering.dimensions.unit}`.toUpperCase() : "N/A"} />
+                    <DataRow label="TOLERANCE" value={product.engineering?.tolerance || "N/A"} />
                   </div>
 
                   {/* SECTION 03 — LOGISTICS */}
@@ -421,15 +421,15 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     <SectionLabel>03 // LOGISTICS & ESCROW</SectionLabel>
                     <DataRow
                       label="FACTORY NODE"
-                      value={product.factoryNode}
+                      value={product.manufacturing?.factoryNode || "N/A"}
                       highlight
                     />
                     <DataRow
                       label="FACTORY SLA"
-                      value={`${product.sla} DROP-SHIP`}
+                      value={product.manufacturing?.leadTimeDays?.standard ? `${product.manufacturing.leadTimeDays.standard} DAYS DROP-SHIP` : "N/A"}
                     />
-                    <DataRow label="ESCROW MODEL" value={product.escrowModel} />
-                    <DataRow label="INCOTERM" value={product.incoterm} />
+                    <DataRow label="ESCROW MODEL" value={product.commercial?.escrowModel || "N/A"} />
+                    <DataRow label="INCOTERMS" value={product.commercial?.incoterms?.[0] || "N/A"} />
 
                     {/* MOQ Slider */}
                     <div className="mt-4">
@@ -456,8 +456,8 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                         </span>
                       </div>
                       <MoqSlider
-                        min={product.moqMin}
-                        max={product.moqMax}
+                        min={product.commercial?.moq || 100}
+                        max={(product.commercial?.moq || 100) * 10}
                         value={moqValue}
                         onChange={setMoqValue}
                       />

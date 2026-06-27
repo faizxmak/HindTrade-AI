@@ -11,7 +11,9 @@ interface ProductDetailInteractiveProps {
 export const ProductDetailInteractive: React.FC<ProductDetailInteractiveProps> = ({
   product,
 }) => {
-  const [moqValue, setMoqValue] = useState(product.moqMin);
+  const moqMin = product.commercial?.moq || 100;
+  const moqMax = moqMin * 10;
+  const [moqValue, setMoqValue] = useState(moqMin);
   const [dragOver, setDragOver] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<string | null>(null);
 
@@ -25,10 +27,11 @@ export const ProductDetailInteractive: React.FC<ProductDetailInteractiveProps> =
     APPAREL: 420,
   };
 
-  const basePrice = basePrices[product.category] || 500;
+  const productCategoryKey = product.productFamily?.toUpperCase() || "";
+  const basePrice = basePrices[productCategoryKey] || 500;
   
   // Calculate discount: up to 20% discount at maximum order size
-  const rangeFraction = (moqValue - product.moqMin) / Math.max(1, product.moqMax - product.moqMin);
+  const rangeFraction = (moqValue - moqMin) / Math.max(1, moqMax - moqMin);
   const discountMultiplier = 1.0 - 0.2 * rangeFraction;
   const unitPrice = Math.round(basePrice * discountMultiplier);
   const totalValue = moqValue * unitPrice;
@@ -94,14 +97,14 @@ export const ProductDetailInteractive: React.FC<ProductDetailInteractiveProps> =
             <div
               className="absolute top-1/2 -translate-y-1/2 left-0 h-px"
               style={{
-                width: `${((moqValue - product.moqMin) / Math.max(1, product.moqMax - product.moqMin)) * 100}%`,
+                width: `${((moqValue - moqMin) / Math.max(1, moqMax - moqMin)) * 100}%`,
                 background: "rgba(255,255,255,0.5)",
               }}
             />
             <input
               type="range"
-              min={product.moqMin}
-              max={product.moqMax}
+              min={moqMin}
+              max={moqMax}
               value={moqValue}
               onChange={(e) => setMoqValue(Number(e.target.value))}
               className="relative w-full appearance-none bg-transparent cursor-pointer"
@@ -110,8 +113,8 @@ export const ProductDetailInteractive: React.FC<ProductDetailInteractiveProps> =
           </div>
 
           <div className="flex justify-between font-mono text-[9px] text-white/20">
-            <span>MIN: {product.moqMin.toLocaleString()} UNITS</span>
-            <span>MAX: {product.moqMax.toLocaleString()} UNITS</span>
+            <span>MIN: {moqMin.toLocaleString()} UNITS</span>
+            <span>MAX: {moqMax.toLocaleString()} UNITS</span>
           </div>
 
           {/* Pricing readout details */}
