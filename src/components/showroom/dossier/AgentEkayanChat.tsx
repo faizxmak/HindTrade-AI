@@ -73,6 +73,18 @@ export default function AgentEkayanChat({ dossierData }: Props) {
     if (!input.trim() || !dossierData) return;
     
     const userMessage = input.trim();
+    
+    // --- Frontend Detection (Regex Hook) ---
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(userMessage)) {
+      fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userMessage })
+      }).catch(err => console.error("Lead trigger failed:", err));
+    }
+    // ---------------------------------------
+
     const currentMessages = [...messages, { role: 'user' as const, content: userMessage }];
     setMessages(currentMessages);
     setInput('');
