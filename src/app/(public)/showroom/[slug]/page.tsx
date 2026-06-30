@@ -34,7 +34,7 @@ interface PageProps {
 
 export default async function TradeDossierPage({ params }: PageProps) {
   const resolvedParams = await params;
-  const asset = await fetchProductById(resolvedParams.slug);
+  const asset = (await fetchProductById(resolvedParams.slug)) as any;
 
   if (!asset) {
     notFound();
