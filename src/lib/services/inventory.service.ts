@@ -1,4 +1,6 @@
-import { supabase, isConfigured } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import { ProductSchema, DataIntegrityError } from '@/lib/validations/api-schemas';
+import { z } from 'zod';
 
 export interface InventoryMaterialInput {
   name: string;
@@ -126,27 +128,14 @@ export interface ProductForEdit {
 
 export async function fetchProductById(
   productId: string
-): Promise<InventoryServiceResult<ProductForEdit>> {
-  if (!productId) {
-    return { ok: false, data: null, error: 'Product ID is required.' };
-  }
+): Promise<z.infer<typeof ProductSchema> | null> {
+  if (!productId) return null;
 
-  if (!isConfigured) {
-    // Demo mode: return a synthetic record so the wizard renders in mock mode
-    await new Promise((r) => setTimeout(r, 300));
-    return {
-      ok: true,
-      data: {
-        id: productId,
-        name: 'Demo Hockey Stick',
-        hsn: '9506.99.10',
-        image: null,
-        materials: [{ name: 'Mulberry Wood', percentage: 100 }],
-        journey: [],
-        audit_trace: null,
-      },
-      error: null,
-    };
+  // Protect against Postgres 22P02 (Invalid UUID format) from legacy mock URLs
+  const uuidCheck = z.string().uuid().safeParse(productId);
+  if (!uuidCheck.success) {
+    console.warn(`[inventory.service] fetchProductById: Aborting query. Expected UUID, got: "${productId}"`);
+    return null;
   }
 
   try {
@@ -156,28 +145,26 @@ export async function fetchProductById(
       .eq('id', productId)
       .single();
 
-    if (error) throw error;
-    if (!data) throw new Error('Product not found.');
+    if (error) {
+      if (error.code === 'PGRST116') return null; // Not found
+      throw error;
+    }
+    if (!data) return null;
 
-    return {
-      ok: true,
-      data: {
-        id: data.id,
-        name: data.name,
-        hsn: data.hsn_code,
-        image: data.image_url ?? null,
-        materials: data.material ?? [],
-        journey: data.journey ?? [],
-        audit_trace: data.audit_trace ?? null,
-      },
-      error: null,
-    };
+    // 💥 SOURCE OF TRUTH RUNTIME VALIDATION
+    const parsed = ProductSchema.safeParse(data);
+    if (!parsed.success) {
+      console.error("Zod Schema Drift Error:", JSON.stringify(parsed.error.issues, null, 2));
+      throw new DataIntegrityError(`Product schema drift for product: ${productId}`, parsed.error);
+    }
+    return parsed.data;
   } catch (error: any) {
-    return {
-      ok: false,
-      data: null,
-      error: error?.message || 'Failed to load product.',
-    };
+    if (error instanceof z.ZodError) {
+      console.error("Zod Schema Drift Error:", JSON.stringify(error.issues || error.format(), null, 2));
+      throw new DataIntegrityError(`Product schema drift for product: ${productId}`, error);
+    }
+    console.error("fetchProductById error:", JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    return null;
   }
 }
 
@@ -233,9 +220,6 @@ export async function classifyInventoryProduct(name: string): Promise<InventoryC
 }
 
 export async function insertProductRecord(payload: InventoryProductRecordInput): Promise<InventoryServiceResult<any>> {
-  if (!isConfigured) {
-    return { ok: true, data: { id: `demo-prod-${Date.now()}`, ...payload }, error: null };
-  }
 
   try {
     // RATE LIMIT CHECK: Max 50 products per firm per 24 hours
@@ -275,9 +259,6 @@ export async function insertProductRecord(payload: InventoryProductRecordInput):
 }
 
 export async function updateProductRecord(productId: string, updates: Partial<InventoryProductRecordInput>): Promise<InventoryServiceResult<any>> {
-  if (!isConfigured) {
-    return { ok: true, data: { id: productId, ...updates }, error: null };
-  }
 
   try {
     const { data, error } = await supabase
@@ -294,9 +275,6 @@ export async function updateProductRecord(productId: string, updates: Partial<In
 }
 
 export async function requestHsnAudit(payload: { firmId: string; productName: string; notes?: string }): Promise<InventoryServiceResult<any>> {
-  if (!isConfigured) {
-    return { ok: true, data: { id: `demo-ver-${Date.now()}` }, error: null };
-  }
 
   try {
     const { data, error } = await supabase
@@ -324,14 +302,6 @@ export async function uploadVerificationAsset(payload: {
 }): Promise<InventoryServiceResult<{ publicUrl: string }>> {
   if (!payload.file || !payload.firmId) {
     return { ok: false, data: null, error: 'Missing file or firm context.' };
-  }
-
-  if (!isConfigured) {
-    return {
-      ok: true,
-      data: { publicUrl: 'https://placeholder.supabase.co/mock-doc.pdf' },
-      error: null,
-    };
   }
 
   try {
@@ -369,14 +339,6 @@ export async function uploadProductImage(payload: {
     return { ok: false, data: null, error: 'Invalid file type. Only JPEG, PNG, and WebP are allowed.' };
   }
 
-  if (!isConfigured) {
-    return {
-      ok: true,
-      data: { publicUrl: 'https://placeholder.supabase.co/mock-product.webp' },
-      error: null,
-    };
-  }
-
   try {
     const fileExt = payload.file.name.split('.').pop();
     const filePath = `${payload.firmId}/products_${Date.now()}.${fileExt}`;
@@ -394,7 +356,7 @@ export async function uploadProductImage(payload: {
 }
 
 export async function deleteProductImage(publicUrl: string): Promise<InventoryServiceResult<null>> {
-  if (!isConfigured || !publicUrl) {
+  if (!publicUrl) {
     return { ok: true, data: null, error: null };
   }
 

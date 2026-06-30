@@ -2,7 +2,7 @@ import React from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { DashboardConsoleClient } from '@/components/dashboard/DashboardConsoleClient';
-import { verifyFirmOwnership } from '@/lib/dashboard-service';
+import { verifyFirmOwnership } from '@/lib/services/firm.service';
 
 interface DashboardViewPageProps {
   params: Promise<{ slug: string; view: string }>;
@@ -22,7 +22,7 @@ export default async function DashboardViewPage({ params }: DashboardViewPagePro
 
   // Verify ownership: decode the JWT → resolve user → check firms.user_id
   // In demo/mock mode this automatically returns isOwner: true
-  const { isOwner } = await verifyFirmOwnership(token, slug);
+  const { isOwner } = await verifyFirmOwnership(slug);
 
   return <DashboardConsoleClient slug={slug} activeView={view} serverHasWriteAccess={isOwner} />;
 }

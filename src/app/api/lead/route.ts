@@ -1,16 +1,23 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { LeadCaptureSchema } from '@/lib/validations/api-schemas';
 
 // Using the provided live API key (fallback to env var if deployed)
 const resend = new Resend(process.env.RESEND_API_KEY || 're_MZeuPdvn_6EeBCqS6Ra5RBmfVSbQVR4ak');
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    const body = await req.json();
+    const result = LeadCaptureSchema.safeParse(body);
 
-    if (!email) {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+    if (!result.success) {
+      return NextResponse.json(
+        { error: 'Validation failed', details: result.error.format() },
+        { status: 400 }
+      );
     }
+
+    const { email } = result.data;
 
     const data = await resend.emails.send({
       from: 'onboarding@resend.dev',

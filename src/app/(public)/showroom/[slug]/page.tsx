@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TRADE_ASSETS } from "@/lib/showroom-products";
+import { fetchProductById } from "@/lib/services/inventory.service";
 import { ChevronRight, ArrowRight } from "lucide-react";
 
 // Dossier Modules
@@ -34,7 +34,7 @@ interface PageProps {
 
 export default async function TradeDossierPage({ params }: PageProps) {
   const resolvedParams = await params;
-  const asset = TRADE_ASSETS.find((p) => p.slug === resolvedParams.slug);
+  const asset = await fetchProductById(resolvedParams.slug);
 
   if (!asset) {
     notFound();
@@ -49,7 +49,7 @@ export default async function TradeDossierPage({ params }: PageProps) {
   };
 
   const assetVariants: ProductVariant[] = (
-    asset.images?.length ? asset.images : ["/matte_black_football.png"]
+    asset.images?.length ? asset.images : [asset.image_url || "/matte_black_football.png"]
   ).map((url, i) => ({
     id: `variant-${i}`,
     name: VARIANT_HEX[i]?.name ?? `Variant ${i + 1}`,
@@ -77,12 +77,12 @@ export default async function TradeDossierPage({ params }: PageProps) {
             Showroom
           </Link>
           <ChevronRight className="w-3 h-3 text-white/20" />
-          <Link href={`/showroom?industry=${asset.industryId}`} className="font-sans text-xs tracking-wider uppercase text-white/40 hover:text-white/80 transition-colors">
-            {asset.industryId.replace("-", " ")}
+          <Link href={`/showroom?hsn=${asset.hsn_code}`} className="font-sans text-xs tracking-wider uppercase text-white/40 hover:text-white/80 transition-colors">
+            {asset.hsn_code ? `HSN ${asset.hsn_code}` : 'Uncategorized'}
           </Link>
           <ChevronRight className="w-3 h-3 text-white/20" />
           <span className="font-sans text-xs tracking-wider uppercase text-white/80">
-            {asset.exportSku}
+            {asset.name}
           </span>
         </div>
 

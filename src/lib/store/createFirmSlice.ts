@@ -15,7 +15,7 @@ import {
   updateFirmMetrics,
   subscribeToVerifications,
   subscribeToFirmUpdates,
-} from '../dashboard-service';
+} from '../services/firm.service';
 import { Firm, FirmMetrics, Verification, FirmWithMetrics } from '@/types/supabase';
 import { StoreState, FirmSlice, GlobalPresenceJSONB } from './types';
 import {

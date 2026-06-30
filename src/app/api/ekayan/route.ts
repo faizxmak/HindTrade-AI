@@ -1,8 +1,19 @@
 import { NextResponse } from "next/server";
+import { AgentChatSchema } from "@/lib/validations/api-schemas";
 
 export async function POST(req: Request) {
   try {
-    const { messages, dossierData } = await req.json();
+    const body = await req.json();
+    const result = AgentChatSchema.safeParse(body);
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: 'Validation failed', details: result.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { messages, dossierData } = result.data;
 
     const apiKey = process.env.GROQ_API_KEY;
 

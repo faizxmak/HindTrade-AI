@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Shield, Download, Clock, Cpu, Fingerprint } from "lucide-react";
 import { ModuleHeader } from "./IndustrialIdentityModule";
 import { VerifiedBadge } from "./EngineeringSpecsModule";
+import { useExportPDF } from "@/hooks/useExportPDF";
 import type { TradeAsset } from "@/types/trade-asset";
 
 interface Props { asset: TradeAsset; }
@@ -40,6 +41,7 @@ function useCountUp(end: number, duration: number = 2000) {
 export function TradePassportModule({ asset }: Props) {
   const { tradePassport: tp } = asset;
   const currentScore = useCountUp(tp.exportReadyScore, 2500);
+  const { generateAndDownloadPDF, isGenerating } = useExportPDF();
 
   return (
     <section id="module-08" className="py-16 border-b border-white/[0.05] relative" style={{ contentVisibility: 'auto', containIntrinsicSize: '800px' }}>
@@ -145,14 +147,26 @@ export function TradePassportModule({ asset }: Props) {
           <motion.button 
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.99 }}
-            className="w-full flex items-center justify-between border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-[#D4CAA3]/30 transition-all rounded-lg px-6 py-4 group"
+            onClick={() => generateAndDownloadPDF(asset as any)}
+            disabled={isGenerating}
+            className={`w-full flex items-center justify-between border border-white/10 bg-white/[0.02] transition-all rounded-lg px-6 py-4 group ${
+              isGenerating ? "opacity-70 cursor-not-allowed" : "hover:bg-white/[0.04] hover:border-[#D4CAA3]/30 cursor-pointer"
+            }`}
           >
             <div className="text-left">
-              <div className="font-sans text-xs tracking-widest text-zinc-300 uppercase mb-1">PDF Trade Passport</div>
-              <div className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest">Download full encrypted dossier</div>
+              <div className="font-sans text-xs tracking-widest text-zinc-300 uppercase mb-1">
+                {isGenerating ? "GENERATING ENCRYPTED DOSSIER..." : "PDF Trade Passport"}
+              </div>
+              <div className="font-sans text-[10px] text-zinc-500 uppercase tracking-widest">
+                {isGenerating ? "Please wait..." : "Download full encrypted dossier"}
+              </div>
             </div>
             <div className="w-10 h-10 rounded border border-[#D4CAA3]/20 bg-[#D4CAA3]/10 flex items-center justify-center group-hover:bg-[#D4CAA3]/20 transition-colors">
-              <Download className="w-4 h-4 text-[#D4CAA3]" />
+              {isGenerating ? (
+                <div className="w-4 h-4 border-2 border-[#D4CAA3]/30 border-t-[#D4CAA3] rounded-full animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 text-[#D4CAA3]" />
+              )}
             </div>
           </motion.button>
         </motion.div>
