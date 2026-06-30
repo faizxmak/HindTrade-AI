@@ -1,38 +1,19 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
-import { Shield, ArrowRight, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { Shield, ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 export function RotatingFeaturedAsset() {
   const router = useRouter();
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   // We can just use the assets directly, maybe duplicate once for a loop effect if they scroll far, 
   // but a standard list is better for manual navigation.
   const carouselItems = [...TRADE_ASSETS, ...TRADE_ASSETS];
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = 400; // scroll by roughly one card width
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  // Auto slide animation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      scroll('right');
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <div 
@@ -47,33 +28,18 @@ export function RotatingFeaturedAsset() {
         <div className="flex items-center gap-6 opacity-80 hover:opacity-100 transition-opacity">
           <div className="w-12 h-[1px] bg-gradient-to-r from-transparent to-[#D4CAA3]/50" />
           <h2 className="font-sans text-[10px] md:text-xs font-semibold text-[#D4CAA3] tracking-[0.4em] uppercase">
-            Request for Production
+            Featured Dossiers
           </h2>
           <div className="w-12 h-[1px] bg-gradient-to-l from-transparent to-[#D4CAA3]/50" />
         </div>
       </div>
 
-      <div className="relative group/carousel">
-        {/* Floating Navigation Controls */}
-        <button 
-          onClick={() => scroll('left')}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all opacity-0 group-hover/carousel:opacity-100"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-        
-        <button 
-          onClick={() => scroll('right')}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all opacity-0 group-hover/carousel:opacity-100"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </button>
-
-        {/* Carousel Track */}
-        <div
-          ref={scrollRef}
-          className="flex gap-8 w-full px-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-8"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+      <div className="relative group/carousel overflow-hidden">
+        {/* Continuous Marquee Track */}
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 40, ease: "linear", repeat: Infinity }}
+          className="flex gap-8 w-max px-6 pb-8"
       >
         {carouselItems.map((asset, index) => {
           const isUnlocked = asset.slug === "football-sovereign-match" || asset.slug.includes("belco");
