@@ -50,7 +50,7 @@ export function DossierNav() {
   };
 
   return (
-    <nav className="sticky top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto lg:py-10 lg:border-r border-white/[0.05] flex flex-row lg:flex-col gap-2 lg:gap-0.5 px-4 lg:px-0 py-4 lg:pr-0 overflow-x-auto hide-scrollbar z-40 bg-[#050505] lg:bg-transparent">
+    <nav className="sticky top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto lg:py-10 lg:border-r border-white/[0.05] flex flex-row lg:flex-col gap-2 lg:gap-0.5 px-4 lg:px-0 py-4 lg:pr-0 overflow-x-auto hide-scrollbar z-40 bg-[#050505] lg:bg-transparent transform-gpu touch-pan-x scroll-smooth shadow-md shadow-black/20">
       <div className="hidden lg:block font-sans text-[10px] font-medium tracking-[0.1em] text-zinc-600 uppercase px-6 mb-4">
         Dossier Modules
       </div>

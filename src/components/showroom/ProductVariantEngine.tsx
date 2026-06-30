@@ -77,22 +77,36 @@ export function ProductVariantEngine({
     });
   }, [resolvedVariants]);
 
-  // ── GPU-ACCELERATED MOUSEMOVE (zero React renders) ──────────────────────
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+  // ── GPU-ACCELERATED MOUSE/TOUCH (zero React renders) ──────────────────────
+  const handlePointerMove = useCallback(
+    (clientX: number, clientY: number) => {
       if (!stageRef.current || isZoomLocked) return;
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
 
       rafRef.current = requestAnimationFrame(() => {
         if (!stageRef.current) return;
         const rect = stageRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        const x = ((clientX - rect.left) / rect.width) * 100;
+        const y = ((clientY - rect.top) / rect.height) * 100;
         stageRef.current.style.setProperty("--x", `${x}%`);
         stageRef.current.style.setProperty("--y", `${y}%`);
       });
     },
     [isZoomLocked]
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => handlePointerMove(e.clientX, e.clientY),
+    [handlePointerMove]
+  );
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (e.touches.length > 0) {
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    },
+    [handlePointerMove]
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -108,7 +122,13 @@ export function ProductVariantEngine({
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={handleMouseLeave}
-        className="relative w-full overflow-hidden rounded-2xl bg-[#0A0A0A] border border-white/[0.07] cursor-crosshair"
+        onTouchStart={(e) => {
+          setIsHovered(true);
+          if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseLeave}
+        className="relative w-full overflow-hidden rounded-2xl bg-[#0A0A0A] border border-white/[0.07] cursor-crosshair touch-pan-y"
         style={
           {
             "--x": "50%",
@@ -278,7 +298,7 @@ export function ProductVariantEngine({
                 <button
                   key={variant.id}
                   onClick={() => setActiveVariant(variant)}
-                  className="relative w-7 h-7 rounded-full focus:outline-none flex-shrink-0 group"
+                  className="relative w-11 h-11 flex items-center justify-center focus:outline-none flex-shrink-0 group"
                   title={variant.name}
                   aria-label={`Select ${variant.name} variant`}
                 >
@@ -286,7 +306,7 @@ export function ProductVariantEngine({
                   {isActive && (
                     <motion.div
                       layoutId="variantRing"
-                      className="absolute -inset-1.5 rounded-full border border-white/70"
+                      className="absolute inset-1 rounded-full border border-white/70"
                       transition={{
                         type: "spring",
                         stiffness: 400,
@@ -297,7 +317,7 @@ export function ProductVariantEngine({
                   {/* Swatch */}
                   <div
                     className={clsx(
-                      "w-full h-full rounded-full transition-transform duration-200",
+                      "w-7 h-7 rounded-full transition-transform duration-200 relative z-10",
                       !isActive && "group-hover:scale-110",
                       variant.hex === "#F3F4F6" &&
                         "border border-white/20"
