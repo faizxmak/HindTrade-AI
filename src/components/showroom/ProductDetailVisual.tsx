@@ -2,8 +2,8 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ProductVisual } from "./ProductVisual";
-import type { ShowroomProduct } from "@/lib/showroom-products";
+import { LuxuryAssetViewer } from "./LuxuryAssetViewer";
+import type { ShowroomProduct } from "@/types/trade-asset";
 
 interface ProductDetailVisualProps {
   product: ShowroomProduct;
@@ -56,11 +56,17 @@ export const ProductDetailVisual: React.FC<ProductDetailVisualProps> = ({
         }}
         className="relative z-10 flex items-center justify-center"
       >
-        <ProductVisual
-          category={(product.productFamily?.toUpperCase() as any) || "FOOTBALL"}
-          size={320}
-          className="drop-shadow-[0_60px_100px_rgba(0,0,0,0.95)] drop-shadow-[0_0_80px_rgba(255,255,255,0.03)]"
-        />
+        <div className="w-[300px] md:w-[400px]">
+          <LuxuryAssetViewer 
+            images={
+              (product.images?.length ? product.images : ["/matte_black_football.png"]).map((url, i) => ({
+                id: i.toString(),
+                url,
+                alt: `${product.name} Variant ${i + 1}`
+              }))
+            } 
+          />
+        </div>
       </motion.div>
 
       {/* Floor line */}

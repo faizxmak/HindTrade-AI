@@ -1,6 +1,8 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { Bot } from "lucide-react";
+import { useChatStore } from "@/store/chat-store";
 
 export const DOSSIER_MODULES = [
   { id: "module-01", number: "01", label: "Industrial Identity" },
@@ -48,8 +50,8 @@ export function DossierNav() {
   };
 
   return (
-    <nav className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto py-10 border-r border-white/[0.05] flex flex-col gap-0.5 pr-0">
-      <div className="font-sans text-[10px] font-medium tracking-[0.1em] text-zinc-600 uppercase px-6 mb-4">
+    <nav className="sticky top-14 lg:h-[calc(100vh-3.5rem)] lg:overflow-y-auto lg:py-10 lg:border-r border-white/[0.05] flex flex-row lg:flex-col gap-2 lg:gap-0.5 px-4 lg:px-0 py-4 lg:pr-0 overflow-x-auto hide-scrollbar z-40 bg-[#050505] lg:bg-transparent">
+      <div className="hidden lg:block font-sans text-[10px] font-medium tracking-[0.1em] text-zinc-600 uppercase px-6 mb-4">
         Dossier Modules
       </div>
       {DOSSIER_MODULES.map((mod) => {
@@ -58,10 +60,10 @@ export function DossierNav() {
           <button
             key={mod.id}
             onClick={() => scrollTo(mod.id)}
-            className={`group relative w-full text-left transition-all duration-150 ${
+            className={`group relative flex-shrink-0 lg:w-full text-left transition-all duration-150 rounded-full lg:rounded-none px-4 lg:px-0 ${
               isActive 
-                ? "text-white border-l-2 border-white pl-4 bg-white/[0.02] py-2 font-bold" 
-                : "text-zinc-600 border-l-2 border-transparent pl-4 py-2 hover:text-zinc-400"
+                ? "text-white lg:border-l-2 lg:border-white lg:pl-4 bg-white/10 lg:bg-white/[0.02] py-2 font-bold" 
+                : "text-zinc-600 border border-white/5 lg:border-none lg:border-l-2 lg:border-transparent lg:pl-4 py-2 hover:text-zinc-400 bg-white/[0.02] lg:bg-transparent"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -73,7 +75,7 @@ export function DossierNav() {
                 {mod.number}
               </span>
               <span
-                className={`font-sans text-[11px] uppercase tracking-[0.1em] transition-colors ${
+                className={`font-sans text-[11px] uppercase tracking-[0.1em] transition-colors whitespace-nowrap ${
                   isActive ? "text-white font-bold" : "text-zinc-500 group-hover:text-zinc-400 font-medium"
                 }`}
               >
@@ -84,12 +86,20 @@ export function DossierNav() {
         );
       })}
 
-      {/* Bottom: system info */}
-      <div className="mt-auto pt-6 px-6 border-t border-white/[0.04]">
-        <div className="space-y-1.5">
+      {/* Bottom: system info (Hidden on mobile) */}
+      <div className="hidden lg:flex flex-col mt-auto pt-6 px-4 gap-4 border-t border-white/[0.04]">
+        <button
+          onClick={() => useChatStore.getState().setOpen(true, "Hi, I need assistance with this dossier.")}
+          className="w-full flex items-center justify-center gap-2 bg-[#D4CAA3]/10 text-[#D4CAA3] hover:bg-[#D4CAA3]/20 border border-[#D4CAA3]/30 transition-all duration-300 py-3 rounded-md shadow-[0_0_15px_rgba(212,202,163,0.1)]"
+        >
+          <Bot size={16} />
+          <span className="font-sans text-[11px] font-bold uppercase tracking-widest">Ask Agent Ekayan</span>
+        </button>
+
+        <div className="space-y-1.5 px-2 pb-4">
           <div className="flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-            <span className="font-sans text-[10px] text-zinc-500 uppercase tracking-[0.1em] font-medium">System Live</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
+            <span className="font-sans text-[10px] text-zinc-400 uppercase tracking-[0.1em] font-medium">Neural Link Active</span>
           </div>
           <div className="font-sans text-[10px] text-zinc-600 uppercase tracking-[0.1em]">
             Trade Dossier v3.0

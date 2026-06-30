@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import type { ShowroomProduct } from "@/lib/showroom-products";
+import type { ShowroomProduct } from "@/types/trade-asset";
 
 interface ProductDetailInteractiveProps {
   product: ShowroomProduct;
@@ -17,23 +17,13 @@ export const ProductDetailInteractive: React.FC<ProductDetailInteractiveProps> =
   const [dragOver, setDragOver] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<string | null>(null);
 
-  // Base unit prices in INR
-  const basePrices: Record<string, number> = {
-    FOOTBALL: 850,
-    TENNIS: 180,
-    CRICKET: 650,
-    BADMINTON: 220,
-    PICKLEBALL: 1850,
-    APPAREL: 420,
-  };
-
-  const productCategoryKey = product.productFamily?.toUpperCase() || "";
-  const basePrice = basePrices[productCategoryKey] || 500;
+  const basePrice = (product as any).basePrice ?? (product.commercial as any)?.basePriceFOB ?? 500;
+  const variantMultiplier = (product as any).variantMultiplier ?? 1.0;
   
   // Calculate discount: up to 20% discount at maximum order size
   const rangeFraction = (moqValue - moqMin) / Math.max(1, moqMax - moqMin);
   const discountMultiplier = 1.0 - 0.2 * rangeFraction;
-  const unitPrice = Math.round(basePrice * discountMultiplier);
+  const unitPrice = Math.round(basePrice * variantMultiplier * discountMultiplier);
   const totalValue = moqValue * unitPrice;
 
   return (

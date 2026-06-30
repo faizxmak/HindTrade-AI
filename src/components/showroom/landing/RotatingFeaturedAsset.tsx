@@ -1,20 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
-import { Shield, ArrowRight } from "lucide-react";
+import { Shield, ArrowRight, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 export function RotatingFeaturedAsset() {
   const router = useRouter();
-  // We duplicate the array 4 times to ensure it's wide enough for any ultrawide monitor.
-  // By animating x from 0% to -25%, we perfectly shift the container by exactly ONE full set of items,
-  // creating a mathematically flawless infinite loop.
-  const marqueeItems = [...TRADE_ASSETS, ...TRADE_ASSETS, ...TRADE_ASSETS, ...TRADE_ASSETS];
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // We can just use the assets directly, maybe duplicate once for a loop effect if they scroll far, 
+  // but a standard list is better for manual navigation.
+  const carouselItems = [...TRADE_ASSETS, ...TRADE_ASSETS];
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 400; // scroll by roughly one card width
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  // Auto slide animation
+  useEffect(() => {
+    const interval = setInterval(() => {
+      scroll('right');
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div 
@@ -25,7 +43,7 @@ export function RotatingFeaturedAsset() {
       }}
     >
       {/* Minimalistic Static Heading */}
-      <div className="w-full mb-12 px-6 flex items-center justify-center">
+      <div className="w-full mb-12 px-6 flex items-center justify-center relative">
         <div className="flex items-center gap-6 opacity-80 hover:opacity-100 transition-opacity">
           <div className="w-12 h-[1px] bg-gradient-to-r from-transparent to-[#D4CAA3]/50" />
           <h2 className="font-sans text-[10px] md:text-xs font-semibold text-[#D4CAA3] tracking-[0.4em] uppercase">
@@ -35,19 +53,35 @@ export function RotatingFeaturedAsset() {
         </div>
       </div>
 
-      {/* Marquee Track */}
-      <motion.div
-        animate={{ x: ["0%", "-25%"] }}
-        transition={{ repeat: Infinity, duration: 40, ease: "linear" }}
-        className="flex gap-12 w-max px-6"
+      <div className="relative group/carousel">
+        {/* Floating Navigation Controls */}
+        <button 
+          onClick={() => scroll('left')}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all opacity-0 group-hover/carousel:opacity-100"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        
+        <button 
+          onClick={() => scroll('right')}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all opacity-0 group-hover/carousel:opacity-100"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+
+        {/* Carousel Track */}
+        <div
+          ref={scrollRef}
+          className="flex gap-8 w-full px-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-8"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {marqueeItems.map((asset, index) => {
-          const isUnlocked = asset.slug === "football-sovereign-match";
+        {carouselItems.map((asset, index) => {
+          const isUnlocked = asset.slug === "football-sovereign-match" || asset.slug.includes("belco");
           return (
             <div 
               key={`${asset.id}-${index}`} 
               onClick={() => isUnlocked && router.push(`/showroom/${asset.slug}`)}
-              className={`w-[300px] flex-shrink-0 group relative flex flex-col ${isUnlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
+              className={`w-[70vw] sm:w-[280px] md:w-[320px] xl:w-[380px] flex-shrink-0 snap-center group relative flex flex-col ${isUnlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
             >
 
             {/* Invisible Grid Card - Image Container Only */}
@@ -57,13 +91,13 @@ export function RotatingFeaturedAsset() {
                 alt={asset.name}
                 fill
                 loading="lazy"
-                className={`object-cover transition-all duration-700 ${asset.slug !== "football-sovereign-match" ? "opacity-30 grayscale blur-[2px]" : "opacity-80 group-hover:opacity-100 group-hover:scale-105"}`}
+                className={`object-cover transition-all duration-700 ${!isUnlocked ? "opacity-30 grayscale blur-[2px]" : "opacity-80 group-hover:opacity-100 group-hover:scale-105"}`}
               />
               {/* Hover overlay for premium depth */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
               {/* Lock Overlay for non-demo items */}
-              {asset.slug !== "football-sovereign-match" && (
+              {!isUnlocked && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
                   <Lock className="w-6 h-6 text-zinc-500 mb-2" />
                   <span className="font-sans text-[10px] tracking-[0.2em] text-zinc-400 uppercase font-bold text-center">
@@ -73,7 +107,7 @@ export function RotatingFeaturedAsset() {
               )}
 
               {/* Top-right export badge appears on hover */}
-              {asset.slug === "football-sovereign-match" && (
+              {isUnlocked && (
                 <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center gap-1.5 px-2 py-1 border border-white/20 bg-black/40 backdrop-blur-md">
                   <Shield className="w-3 h-3 text-white" />
                   <span className="font-mono text-[8px] text-white uppercase tracking-widest font-bold">Verified</span>
@@ -86,7 +120,7 @@ export function RotatingFeaturedAsset() {
               <div className="flex items-center justify-between mb-3">
                 <div className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest">{asset.exportSku}</div>
               </div>
-              <h3 className={`font-serif text-xl font-light leading-snug mb-4 transition-colors ${asset.slug === "football-sovereign-match" ? "text-white group-hover:text-zinc-300" : "text-zinc-500"}`}>
+              <h3 className={`font-serif text-xl font-light leading-snug mb-4 transition-colors ${isUnlocked ? "text-white group-hover:text-zinc-300" : "text-zinc-500"}`}>
                 {asset.name}
               </h3>
 
@@ -96,7 +130,7 @@ export function RotatingFeaturedAsset() {
                   <div className="font-mono text-[10px] text-zinc-400">{asset.commercial.moq.toLocaleString()} Units</div>
                 </div>
 
-                {asset.slug === "football-sovereign-match" ? (
+                {isUnlocked ? (
                   <Link href={`/showroom/${asset.slug}`} className="flex items-center gap-2 group/link cursor-pointer">
                     <span className="font-mono text-[9px] tracking-[0.2em] text-zinc-400 uppercase group-hover/link:text-white transition-colors">
                       Dossier
@@ -117,7 +151,8 @@ export function RotatingFeaturedAsset() {
             </div>
           );
         })}
-      </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

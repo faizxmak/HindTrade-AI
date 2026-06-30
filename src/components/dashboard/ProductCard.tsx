@@ -8,7 +8,7 @@ import { MonoLabel } from "@/components/ui/MonoLabel";
 import { Package, ChevronRight, Fingerprint, Trash2 } from "lucide-react";
 import { useProductStore } from "@/lib/store";
 import { HsnClassificationBadge } from "./features/global-view/digital-inventory/HsnClassificationBadge";
-import { AssetViewer } from "@/components/showroom/AssetViewer";
+import { LuxuryAssetViewer } from "@/components/showroom/LuxuryAssetViewer";
 
 export interface ProductType {
   id: string;
@@ -124,17 +124,17 @@ export function ProductCard({ product, onClickAudit, onSeeHsnAudit, onEditInit }
             else if (upName.includes("BOXING GLOVE")) cleanImage = "/matte_black_boxing_glove.png";
             else if (upName.includes("GOLF BAG")) cleanImage = "/matte_black_golf_bag.png";
 
-            const isDemoProduct = upName.includes("AURORA");
+            const isDemoProduct = product.id?.includes("belco") || upName.includes("SOCCER") || upName.includes("FOOTBALL");
 
             return (
               <div className="absolute inset-0">
                 {/* Visual */}
                 <div className={`w-full h-full ${!isDemoProduct ? "opacity-30 grayscale blur-[2px]" : ""}`}>
-                  <AssetViewer 
-                    productImages={[
-                      cleanImage,
-                      cleanImage,
-                      cleanImage
+                  <LuxuryAssetViewer 
+                    images={[
+                      { id: '1', url: cleanImage, alt: 'View 1' },
+                      { id: '2', url: cleanImage, alt: 'View 2' },
+                      { id: '3', url: cleanImage, alt: 'View 3' }
                     ]} 
                   />
                 </div>
@@ -212,7 +212,7 @@ export function ProductCard({ product, onClickAudit, onSeeHsnAudit, onEditInit }
             </div>
 
             {/* HSN Audit Action */}
-            {product.name.toUpperCase().includes("AURORA") ? (
+            {product.id?.includes("belco") || product.name.toUpperCase().includes("SOCCER") || product.name.toUpperCase().includes("FOOTBALL") ? (
               <div 
                 onClick={(e) => {
                   e.stopPropagation();

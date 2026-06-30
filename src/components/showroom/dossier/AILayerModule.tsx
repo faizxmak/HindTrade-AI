@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Cpu, Shield, AlertTriangle, Package, BarChart2, Truck, DollarSign, CheckCircle2 } from "lucide-react";
 import { ModuleHeader } from "./IndustrialIdentityModule";
 import { VerifiedBadge } from "./EngineeringSpecsModule";
-import type { TradeAsset } from "@/lib/showroom-products";
+import type { TradeAsset } from "@/types/trade-asset";
 
 interface Props { asset: TradeAsset; }
 
@@ -100,8 +100,8 @@ export function AILayerModule({ asset }: Props) {
   const risk = RISK_COLORS[aiLayer.riskAgent.overallRisk];
 
   return (
-    <section id="module-10" className="py-16">
-      <ModuleHeader number="10" label="AI Intelligence Layer" color="text-[#22D3EE]" />
+    <section id="module-10" className="py-16 border-b border-white/[0.05]" style={{ contentVisibility: 'auto', containIntrinsicSize: '800px' }}>
+      <ModuleHeader number="10" label="AI Trade & Risk Analysis" color="text-[#22D3EE]" />
 
       <div className="mt-6 mb-8 border border-white/[0.05] bg-white/[0.02] px-5 py-4">
         <div className="font-sans text-[10px] tracking-[0.1em] text-zinc-400 uppercase mb-1">

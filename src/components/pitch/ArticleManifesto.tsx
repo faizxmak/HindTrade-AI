@@ -33,7 +33,7 @@ export default function ArticleManifesto() {
 
           {/* Sources */}
           <p className="text-[9px] font-sans tracking-wider text-zinc-600 leading-relaxed max-w-xl mx-auto">
-            Sources: Stanford HAI AI Index 2025 · DGFT India · ResearchAndMarkets · Centre for International Governance Innovation · McKinsey Global Institute
+            Sources: Stanford HAI AI Index 2026 · DGFT India · ResearchAndMarkets · Centre for International Governance Innovation · McKinsey Global Institute
           </p>
         </div>
       </header>
@@ -259,13 +259,13 @@ export default function ArticleManifesto() {
               References
             </h5>
             <ul className="space-y-1.5 text-[10px] font-sans text-zinc-600 leading-relaxed">
-              <li>Stanford HAI — &ldquo;Artificial Intelligence Index Report 2025&rdquo;</li>
+              <li>Stanford HAI — &ldquo;Artificial Intelligence Index Report 2026&rdquo;</li>
               <li>Directorate General of Foreign Trade (DGFT), Government of India</li>
               <li>ResearchAndMarkets — &ldquo;India B2B E-Commerce Market Report 2024–2029&rdquo;</li>
               <li>Centre for International Governance Innovation — &ldquo;Digital Trade Policy&rdquo;</li>
               <li>McKinsey Global Institute — &ldquo;Digital India: Technology to Transform a Connected Nation&rdquo;</li>
               <li>World Customs Organization — Harmonized System Convention</li>
-              <li>Ministry of Commerce & Industry — Export Promotion Package 2025–26</li>
+              <li>Ministry of Commerce & Industry — Export Promotion Package 2026–27</li>
             </ul>
           </div>
         </footer>

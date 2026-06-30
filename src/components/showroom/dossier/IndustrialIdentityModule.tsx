@@ -1,120 +1,169 @@
 "use client";
 import React from "react";
 import { motion } from "framer-motion";
-import { Shield, CheckCircle2, Clock } from "lucide-react";
-import type { TradeAsset } from "@/lib/showroom-products";
+import { Shield, Hexagon, Clock, Copy } from "lucide-react";
+import type { TradeAsset } from "@/types/trade-asset";
 
 interface Props { asset: TradeAsset; }
 
-const STATUS_COLORS = {
-  active: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
-  "pending-certification": "text-amber-400 border-amber-400/30 bg-amber-400/5",
-  restricted: "text-red-400 border-red-400/30 bg-red-400/5",
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
 };
 
 export function IndustrialIdentityModule({ asset }: Props) {
+  const ledgerData = [
+    { label: "EXPORT SKU", value: asset.exportSku, isMono: true, copyable: true },
+    { label: "PRODUCT FAMILY", value: asset.productFamily, isMono: false },
+    { label: "REVISION", value: asset.revision, isMono: true },
+    { label: "LAST VERIFIED", value: asset.lastVerified, isMono: false },
+    { label: "COUNTRY OF ORIGIN", value: asset.commercial.countryOfOrigin, isMono: false },
+    { label: "PASSPORT ID", value: asset.tradePassport.passportId, isMono: true, copyable: true },
+  ];
+
   return (
-    <section id="module-01" className="py-16 border-b border-white/[0.05]">
+    <section id="module-01" className="py-16 border-b border-white/[0.05]" style={{ contentVisibility: 'auto', containIntrinsicSize: '800px' }}>
       <ModuleHeader number="01" label="Industrial Identity" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-10">
-        {/* Left: Core identity matrix */}
-        <div>
-          <h2 className="font-serif text-5xl md:text-6xl text-white font-light leading-[1.05] tracking-tight mb-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-10">
+        {/* Left: The Asset Ledger Grid */}
+        <motion.div 
+          variants={containerVariants} 
+          initial="hidden" 
+          whileInView="show" 
+          viewport={{ once: true, margin: "-100px" }}
+          className="lg:col-span-7"
+        >
+          <motion.h2 variants={itemVariants} className="font-serif text-4xl md:text-5xl lg:text-6xl text-white font-light leading-[1.05] tracking-tight mb-2">
             {asset.name}
-          </h2>
-          <p className="font-sans text-sm tracking-[0.1em] text-zinc-500 uppercase mb-8">
+          </motion.h2>
+          <motion.p variants={itemVariants} className="font-sans text-sm tracking-[0.1em] text-zinc-500 uppercase mb-12">
             {asset.subtitle}
-          </p>
+          </motion.p>
 
-          <div className="space-y-0">
-            {[
-              { label: "EXPORT SKU", value: asset.exportSku, highlight: true },
-              { label: "PRODUCT FAMILY", value: asset.productFamily },
-              { label: "REVISION", value: asset.revision },
-              { label: "LAST VERIFIED", value: asset.lastVerified },
-              { label: "COUNTRY OF ORIGIN", value: asset.commercial.countryOfOrigin },
-              { label: "PASSPORT ID", value: asset.tradePassport.passportId },
-            ].map(({ label, value, highlight }) => (
-              <DataRow key={label} label={label} value={value} highlight={highlight} />
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10">
+            {ledgerData.map((item) => (
+              <motion.div key={item.label} variants={itemVariants} className="flex flex-col gap-1.5 group">
+                <span className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
+                  {item.label}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-medium text-zinc-100 ${item.isMono ? "font-mono" : "font-sans"}`}>
+                    {item.value}
+                  </span>
+                  {item.copyable && (
+                    <button className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-white/10 rounded">
+                      <Copy className="w-3 h-3 text-zinc-400" />
+                    </button>
+                  )}
+                </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Right: Status + scores */}
-        <div className="space-y-4">
-          {/* Export status */}
-          <div className={`flex items-center gap-3 px-5 py-4 border rounded-xl ${STATUS_COLORS[asset.exportStatus]}`}>
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <div>
-              <div className="font-sans text-[10px] tracking-[0.1em] uppercase opacity-60 mb-0.5">Export Status</div>
-              <div className="font-sans text-sm font-bold uppercase tracking-wide">
-                {asset.exportStatus.replace(/-/g, " ")}
-              </div>
-            </div>
-          </div>
-
-          {/* Export ready score */}
-          <div className="border border-white/[0.06] bg-white/[0.02] p-6 rounded-xl">
-            <div className="font-sans text-[10px] tracking-[0.1em] text-zinc-600 uppercase mb-3">
+        {/* Right: The Trust & Telemetry Stack */}
+        <motion.div 
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+          className="lg:col-span-5 flex flex-col gap-4"
+        >
+          {/* Card 1: Export Readiness Score */}
+          <motion.div variants={itemVariants} className="border border-white/[0.05] bg-white/[0.02] p-6 rounded-xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-white/[0.01] to-transparent pointer-events-none" />
+            <div className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-3">
               Export Readiness Score
             </div>
-            <div className="flex items-end gap-3 mb-3">
-              <span className="font-serif text-5xl text-emerald-400 font-light leading-none">
+            <div className="flex items-end gap-3 mb-4">
+              <span className="font-mono text-5xl text-emerald-400 font-light leading-none">
                 {asset.tradePassport.exportReadyScore}
               </span>
-              <span className="font-sans text-sm text-zinc-500 mb-1">/100</span>
+              <span className="font-mono text-sm text-zinc-600 mb-1">/ 100</span>
             </div>
-            <div className="h-1.5 bg-white/[0.05] overflow-hidden rounded-full">
-              <motion.div
-                initial={{ width: 0 }}
-                whileInView={{ width: `${asset.tradePassport.exportReadyScore}%` }}
-                transition={{ duration: 1.2, ease: "easeOut", delay: 0.3 }}
-                className="h-full bg-gradient-to-r from-zinc-600 to-white"
-              />
+            
+            {/* Segmented Track */}
+            <div className="flex gap-1 h-2 mb-3">
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="flex-1 h-full bg-white/[0.05] rounded-sm overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: i < (asset.tradePassport.exportReadyScore / 10) ? "100%" : "0%" }}
+                    transition={{ duration: 0.5, delay: i * 0.1 }}
+                    className={`h-full ${i >= 8 ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" : "bg-emerald-500/50"}`}
+                  />
+                </div>
+              ))}
             </div>
-          </div>
+            <p className="font-sans text-[10px] text-zinc-500">Calculated via 42 compliance checks.</p>
+          </motion.div>
 
-          {/* Verified by */}
-          <div className="flex items-center gap-3 border border-white/[0.06] px-5 py-4 bg-white/[0.02] rounded-xl">
-            <Shield className="w-4 h-4 text-zinc-400 shrink-0" />
-            <div>
-              <div className="font-sans text-[10px] tracking-[0.1em] text-zinc-500 uppercase mb-0.5">Verified By</div>
-              <div className="font-sans text-sm text-white font-bold">
-                HindTrade AI · Agent Ekayan {asset.tradeIntelligence.agentEkayanVersion}
+          {/* Card 2: The Verification Seal */}
+          <motion.div variants={itemVariants} className="flex flex-col gap-3 border border-white/[0.05] p-5 bg-white/[0.02] rounded-xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.02] to-transparent pointer-events-none" />
+            <div className="flex items-center gap-3">
+              <div className="relative flex items-center justify-center w-8 h-8">
+                <motion.div 
+                  animate={{ rotate: 360 }} 
+                  transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                  className="absolute inset-0 text-emerald-500/20"
+                >
+                  <Hexagon className="w-8 h-8" strokeWidth={1} />
+                </motion.div>
+                <Shield className="w-4 h-4 text-emerald-400 relative z-10" />
+              </div>
+              <div className="flex flex-col">
+                <div className="font-mono text-[9px] tracking-[0.2em] text-emerald-500/70 uppercase">
+                  Verified by HindTrade AI
+                </div>
+                <div className="font-mono text-xs text-zinc-300 font-medium tracking-wide">
+                  AGENT EKAYAN v{asset.tradeIntelligence.agentEkayanVersion}
+                </div>
               </div>
             </div>
-          </div>
+            <p className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest pl-11">
+              (Powered by Himrock Telemetry)
+            </p>
+          </motion.div>
 
-          {/* Version history */}
-          <div className="border border-white/[0.06] p-5 rounded-xl">
-            <div className="font-sans text-[10px] tracking-[0.1em] text-zinc-600 uppercase mb-4 flex items-center gap-2">
+          {/* Card 3: Passport Version History */}
+          <motion.div variants={itemVariants} className="border border-white/[0.05] bg-white/[0.02] p-6 rounded-xl">
+            <div className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-6 flex items-center gap-2">
               <Clock className="w-3 h-3" /> Passport Version History
             </div>
-            <div className="space-y-2">
-              {asset.tradePassport.versionHistory.map((v) => (
-                <div key={v.version} className="flex gap-3 text-left">
-                  <span className="font-sans text-sm text-white font-bold shrink-0 mt-0.5">{v.version}</span>
-                  <div>
-                    <div className="font-sans text-[10px] text-zinc-600 uppercase tracking-[0.1em] mb-0.5">{v.date}</div>
-                    <div className="font-sans text-sm text-zinc-400">{v.changes}</div>
+            <div className="relative pl-3 border-l border-white/10 space-y-6">
+              {asset.tradePassport.versionHistory.map((v, i) => (
+                <div key={v.version} className="relative">
+                  {/* Timeline Dot */}
+                  <div className={`absolute -left-[17px] top-1.5 w-2 h-2 rounded-full ${i === 0 ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" : "bg-zinc-600"}`} />
+                  
+                  <div className="flex items-center gap-3 mb-1">
+                    <span className={`font-mono text-xs font-bold ${i === 0 ? "text-emerald-400" : "text-zinc-300"}`}>
+                      {v.version}
+                    </span>
+                    <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest">
+                      {v.date}
+                    </span>
+                  </div>
+                  <div className="font-sans text-[11px] text-zinc-400 leading-relaxed">
+                    {v.changes}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
-  );
-}
-
-function DataRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div className="flex justify-between items-center py-3.5 border-b border-white/[0.04] hover:bg-white/[0.01] px-1 transition-colors">
-      <span className="font-sans text-[10px] tracking-[0.1em] text-zinc-600 uppercase">{label}</span>
-      <span className={`font-sans text-sm ${highlight ? "text-white font-bold" : "text-zinc-300"}`}>{value}</span>
-    </div>
   );
 }
 

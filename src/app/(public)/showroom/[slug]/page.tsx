@@ -19,7 +19,12 @@ const LogisticsModule = dynamic(() => import("@/components/showroom/dossier/Logi
 const TradePassportModule = dynamic(() => import("@/components/showroom/dossier/TradePassportModule").then(m => m.TradePassportModule));
 const ManufacturerCapabilityModule = dynamic(() => import("@/components/showroom/dossier/ManufacturerCapabilityModule").then(m => m.ManufacturerCapabilityModule));
 const AILayerModule = dynamic(() => import("@/components/showroom/dossier/AILayerModule").then(m => m.AILayerModule));
-import { AssetViewer } from "@/components/showroom/AssetViewer";
+import { HeroRightPanel } from "@/components/showroom/dossier/HeroRightPanel";
+import { TradeExecutionTelemetry } from "@/components/showroom/dossier/TradeExecutionTelemetry";
+import { ProductVariantEngine } from "@/components/showroom/ProductVariantEngine";
+import type { ProductVariant } from "@/components/showroom/ProductVariantEngine";
+import { ActionButton } from "@/components/showroom/ActionButton";
+import AgentEkayanChat from "@/components/showroom/dossier/AgentEkayanChat";
 
 interface PageProps {
   params: Promise<{
@@ -35,8 +40,25 @@ export default async function TradeDossierPage({ params }: PageProps) {
     notFound();
   }
 
+  // Build variant list from asset images
+  const VARIANT_HEX: Record<number, { hex: string; name: string }> = {
+    0: { hex: "#121212", name: "Belco Matte Black" },
+    1: { hex: "#1D4ED8", name: "Belco Pro Classic" },
+    2: { hex: "#2563EB", name: "Fusion Original" },
+    3: { hex: "#8B5A2B", name: "Vintage Leather" },
+  };
+
+  const assetVariants: ProductVariant[] = (
+    asset.images?.length ? asset.images : ["/matte_black_football.png"]
+  ).map((url, i) => ({
+    id: `variant-${i}`,
+    name: VARIANT_HEX[i]?.name ?? `Variant ${i + 1}`,
+    hex: VARIANT_HEX[i]?.hex ?? "#444",
+    url,
+  }));
+
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#050505] text-white selection:bg-[#D4CAA3]/30 selection:text-white pb-32">
+    <div className="min-h-screen w-full overflow-clip bg-[#050505] text-white selection:bg-[#D4CAA3]/30 selection:text-white pb-32">
       {/* ── TOP NAV ── */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 h-14 border-b border-white/[0.06] bg-black/80 backdrop-blur-xl">
         <Link href="/showroom" className="flex items-center gap-3 group">
@@ -68,56 +90,45 @@ export default async function TradeDossierPage({ params }: PageProps) {
           <div className="font-mono text-xs text-zinc-500 uppercase tracking-widest hidden sm:block">
             HSN {asset.tradeIntelligence.hsnCode}
           </div>
-          <button className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase bg-white text-black px-5 py-2 hover:bg-zinc-200 transition-colors rounded-sm">
-            Request RFQ
-          </button>
+          <ActionButton 
+            label="Request RFQ"
+            actionMessage="I am interested in an RFQ for this product. Could you guide me through the process?"
+            className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase bg-white text-black px-5 py-2 hover:bg-zinc-200 transition-colors rounded-sm"
+          />
         </div>
       </nav>
 
       {/* ── DOSSIER LAYOUT ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 pt-14 max-w-[1600px] mx-auto">
-        {/* Left Sticky Nav */}
+      <div className="flex flex-col lg:grid lg:grid-cols-12 pt-14 max-w-[1600px] mx-auto">
+        {/* Sticky Mobile Nav (Visible only on mobile) */}
+        <div className="block lg:hidden sticky top-14 z-40 bg-[#050505] border-b border-white/[0.05]">
+          <DossierNav />
+        </div>
+
+        {/* Left Sticky Nav (Desktop) */}
         <div className="hidden lg:block lg:col-span-3 xl:col-span-2">
           <DossierNav />
         </div>
 
         {/* Right Content Area */}
-        <div className="lg:col-span-9 xl:col-span-10 px-6 md:px-12 lg:px-16 pb-32">
-          {/* Main Visual Header (Hero) */}
-          <div className="pt-16 pb-12 border-b border-white/[0.05]">
-            <div className="flex flex-col md:flex-row gap-10">
-              <div className="w-full md:w-1/3">
-                <AssetViewer 
-                  productImages={[
-                    "/matte_black_football.png",
-                    "/matte_black_football.png",
-                    "/matte_black_football.png"
-                  ]} 
-                />
+        <div className="lg:col-span-9 xl:col-span-10 px-4 sm:px-6 md:px-10 lg:px-12 pb-32">
+          {/* ── CINEMATIC HERO ── */}
+          <div className="pt-12 pb-16 border-b border-white/[0.05]">
+            <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-10 xl:gap-12 items-start">
+              {/* LEFT: ProductVariantEngine — restrained max width to preserve 8K quality */}
+              <div className="w-full max-w-[550px] mx-auto xl:mx-0 flex flex-col">
+                <ProductVariantEngine variants={assetVariants} />
+                <TradeExecutionTelemetry />
               </div>
-              <div className="flex-1 flex flex-col justify-end">
-                <div className="font-sans text-[10px] tracking-[0.1em] text-zinc-500 uppercase mb-4 flex items-center gap-3">
-                  <div className="w-8 h-px bg-white/30" /> {asset.productFamily}
-                </div>
-                <h1 className="font-serif text-5xl md:text-7xl text-white font-light leading-[1.05] tracking-tight mb-4">
-                  {asset.name}
-                </h1>
-                <p className="font-sans text-sm text-zinc-400 uppercase tracking-wide leading-relaxed max-w-2xl">
-                  {asset.subtitle}
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <button className="flex items-center gap-2 bg-white text-black px-6 py-3 font-sans text-xs font-bold tracking-[0.1em] uppercase rounded-sm hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all">
-                    Add to Procurement Workspace <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button className="flex items-center gap-2 border border-white/20 text-white px-6 py-3 font-sans text-xs uppercase tracking-wide hover:bg-zinc-900 transition-colors rounded-sm">
-                    Download Trade Passport
-                  </button>
-                </div>
+              
+              {/* RIGHT: Product Info Panel (Refactored Buyer Decision Panel) */}
+              <div className="w-full">
+                <HeroRightPanel asset={asset} />
               </div>
             </div>
           </div>
 
-          {/* 10 Modules */}
+          {/* 10 Modules with content-visibility for Mobile Perf */}
           <div className="space-y-0">
             <IndustrialIdentityModule asset={asset} />
             <EngineeringSpecsModule asset={asset} />
@@ -142,12 +153,18 @@ export default async function TradeDossierPage({ params }: PageProps) {
             <p className="font-sans text-sm text-zinc-400 mb-10 max-w-xl mx-auto">
               Securely negotiate terms, issue RFQs, and lock in production schedules through the Agent Ekayan backed Escrow facility.
             </p>
-            <button className="bg-white text-black px-8 py-4 font-sans text-xs font-bold uppercase tracking-[0.1em] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all inline-flex items-center gap-3 rounded-sm">
-              Generate Official RFQ <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <ActionButton 
+              label="Generate Official RFQ"
+              actionMessage="I would like to initiate a formal commercial workflow and generate an RFQ for this asset. How do we proceed?"
+              showIcon={true}
+              className="bg-white text-black px-8 py-4 font-sans text-xs font-bold uppercase tracking-[0.1em] hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all inline-flex items-center gap-3 rounded-sm"
+            />
           </div>
         </div>
       </div>
+      
+      {/* ── FLOATING AI ASSISTANT ── */}
+      <AgentEkayanChat dossierData={asset} />
     </div>
   );
 }

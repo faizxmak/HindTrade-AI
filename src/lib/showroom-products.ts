@@ -5,164 +5,8 @@
 // ════════════════════════════════════════════════════════════════════════════════
 
 // ── CORE TRADE ASSET INTERFACE ───────────────────────────────────────────────
-
-export interface TradeAsset {
-  // ── 01 Industrial Identity ──────────────────────────────────────────────────
-  id: string;
-  slug: string;
-  exportSku: string;           // e.g. "HT-SG-BG-001-REV3"
-  name: string;                // display name
-  subtitle: string;            // engineering subtitle
-  productFamily: string;       // e.g. "Batting Gloves"
-  industryId: string;          // maps to INDUSTRIES[]
-  sectorId: string;            // maps to SECTORS[]
-  revision: string;            // e.g. "REV-3"
-  exportStatus: "active" | "pending-certification" | "restricted";
-  lastVerified: string;        // ISO date
-
-  // ── 02 Engineering ──────────────────────────────────────────────────────────
-  engineering: {
-    primaryMaterial: string;
-    secondaryMaterials: string[];
-    weight: { value: number; unit: "g" | "kg" };
-    dimensions: { l: number; w: number; h: number; unit: "mm" | "cm" };
-    tolerance: string;
-    packagingType: string;
-    unitsPerCarton: number;
-    cartonWeight: number;       // kg
-    manufacturingProcess: string[];
-  };
-
-  // ── 03 Trade Intelligence ────────────────────────────────────────────────────
-  tradeIntelligence: {
-    hsnCode: string;
-    chapter: string;
-    hsnConfidence: number;       // 0–100
-    agentEkayanVersion: string;
-    countryRestrictions: { country: string; type: "ban" | "duty" | "quota" }[];
-    tradeRisks: { label: string; severity: "low" | "medium" | "high" }[];
-    exportValueUsd: number;      // last 12mo
-    targetMarkets: string[];
-    griRulesApplied: string[];
-  };
-
-  // ── 04 Manufacturing ────────────────────────────────────────────────────────
-  manufacturing: {
-    annualCapacityUnits: number;
-    monthlyCapacityUnits: number;
-    leadTimeDays: { standard: number; rush: number };
-    capabilities: ("OEM" | "ODM" | "PrivateLabel")[];
-    customizationOptions: string[];
-    factoryNode: string;
-  };
-
-  // ── 05 Compliance ────────────────────────────────────────────────────────────
-  compliance: {
-    certificates: {
-      name: string;
-      issuedBy: string;
-      validUntil: string;
-      documentRef: string;
-      status: "active" | "expiring" | "expired";
-    }[];
-    testingStandards: string[];
-    inspectionReadiness: "immediately" | "2-weeks" | "custom";
-    lastAuditDate: string;
-    factoryVerified: boolean;
-    verifiedBy: "HindTrade AI";
-    inspectionTimeline: { event: string; date: string; status: "completed" | "scheduled" | "pending" }[];
-  };
-
-  // ── 06 Commercial ────────────────────────────────────────────────────────────
-  commercial: {
-    moq: number;
-    moqUnit: string;
-    samplePolicy: { available: boolean; cost: string; leadDays: number };
-    paymentTerms: string[];
-    incoterms: string[];
-    countryOfOrigin: string;
-    priceIndication: { currency: "USD"; range: [number, number]; unit: string };
-    escrowModel: string;
-  };
-
-  // ── 07 Logistics ─────────────────────────────────────────────────────────────
-  logistics: {
-    containerUtilization: { type: "20ft" | "40ft"; units: number; cbm: number; fillRate: number };
-    freightEstimateUsd: { hamburg: number; rotterdam: number; losAngeles: number; dubai: number };
-    nearestPort: string;
-    portCode: string;
-    transitDays: { hamburg: number; rotterdam: number; losAngeles: number; dubai: number };
-    hsCode_eu: string;
-    packagingNotes: string;
-  };
-
-  // ── 08 Trade Passport ────────────────────────────────────────────────────────
-  tradePassport: {
-    aiGenerated: boolean;
-    passportId: string;         // e.g. "HT-TP-2025-00421"
-    exportReadyScore: number;   // 0–100
-    versionHistory: { version: string; date: string; changes: string }[];
-    downloadable: boolean;
-    issueDate: string;
-    validityMonths: number;
-  };
-
-  // ── 09 Manufacturer Capability ───────────────────────────────────────────────
-  manufacturerCapability: {
-    partnerId: string;
-    partnerName: string;
-    yearsInOperation: number;
-    machineCount: number;
-    workerCount: number;
-    factoryAreaSqft: number;
-    verified: boolean;
-    verificationDate: string;
-    qualityYield: string;       // e.g. "98.7%"
-    himrockExportsData: boolean;
-    certifications: string[];
-  };
-
-  // ── 10 AI Layer ───────────────────────────────────────────────────────────────
-  aiLayer: {
-    inventoryAgent: { status: "live" | "syncing" | "offline"; lastSync: string };
-    hsnAgent: { confidence: number; rulesApplied: string[]; flagged: boolean };
-    complianceAgent: { flagged: boolean; issues: string[]; score: number };
-    riskAgent: { overallRisk: "low" | "medium" | "high"; signals: string[] };
-    logisticsAgent: { routeOptimized: boolean; savings: string };
-    commercialAgent: { pricingValidated: boolean; marketRateDeviation: string };
-  };
-
-  // ── Visual / Media ────────────────────────────────────────────────────────────
-  images: string[];
-  gallery?: string[];
-  heroImage: string;
-  blueprintSvg?: string;        // engineering blueprint overlay concept
-
-  // ── Legacy compat (do not use in new components) ──────────────────────────────
-  /** @deprecated use tradeIntelligence.hsnCode */
-  hsnCode?: string;
-  /** @deprecated use commercial.incoterms[0] */
-  incoterm?: string;
-  /** @deprecated use commercial.moq */
-  moqMin?: number;
-  moqMax?: number;
-  /** @deprecated use manufacturing.leadTimeDays */
-  sla?: string;
-  /** @deprecated use compliance.certificates */
-  certification?: string;
-  importDuty?: string;
-  category?: string;
-  tier?: string;
-  grade?: string;
-  chapter?: string;
-  shell?: string;
-  core?: string;
-  weight?: string;
-  circumference?: string;
-  factoryNode?: string;
-  escrowModel?: string;
-  imagePath?: string;
-}
+import type { TradeAsset } from "@/types/trade-asset";
+export type { ShowroomProduct } from "@/types/trade-asset";
 
 // ── FACTORY FUNCTION (avoid 600-line repetition) ──────────────────────────────
 
@@ -170,7 +14,7 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
   return {
     revision: "REV-1",
     exportStatus: "active",
-    lastVerified: "2025-06-01",
+    lastVerified: "30 June 2026",
     engineering: {
       primaryMaterial: "Composite",
       secondaryMaterials: [],
@@ -205,13 +49,13 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
       certificates: [],
       testingStandards: ["ISO 9001:2015"],
       inspectionReadiness: "immediately",
-      lastAuditDate: "2025-04-15",
+      lastAuditDate: "2026-04-15",
       factoryVerified: true,
       verifiedBy: "HindTrade AI",
       inspectionTimeline: [
-        { event: "Initial Factory Assessment", date: "2024-10-10", status: "completed" },
-        { event: "ISO 9001 Audit", date: "2025-04-15", status: "completed" },
-        { event: "Annual Re-Certification", date: "2026-04-15", status: "scheduled" },
+        { event: "Initial Factory Assessment", date: "2025-10-10", status: "completed" },
+        { event: "ISO 9001 Audit", date: "2026-04-15", status: "completed" },
+        { event: "Annual Re-Certification", date: "2027-04-15", status: "scheduled" },
       ],
     },
     commercial: {
@@ -235,14 +79,14 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
     },
     tradePassport: {
       aiGenerated: true,
-      passportId: "HT-TP-2025-00001",
+      passportId: "HT-TP-2026-00001",
       exportReadyScore: 88,
       versionHistory: [
-        { version: "v1.0", date: "2025-01-10", changes: "Initial passport generation" },
-        { version: "v1.1", date: "2025-03-20", changes: "Updated compliance certs + HSN confidence recalibration" },
+        { version: "v1.0", date: "2026-01-10", changes: "Initial passport generation" },
+        { version: "v1.1", date: "2026-06-20", changes: "Updated compliance certs + HSN confidence recalibration" },
       ],
       downloadable: false,
-      issueDate: "2025-01-10",
+      issueDate: "2026-01-10",
       validityMonths: 12,
     },
     manufacturerCapability: {
@@ -253,13 +97,13 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
       workerCount: 340,
       factoryAreaSqft: 42000,
       verified: true,
-      verificationDate: "2025-04-15",
+      verificationDate: "2026-04-15",
       qualityYield: "98.7%",
       himrockExportsData: true,
       certifications: ["ISO 9001:2015", "BSCI Audit Passed"],
     },
     aiLayer: {
-      inventoryAgent: { status: "live", lastSync: "2025-06-26T18:00:00Z" },
+      inventoryAgent: { status: "live", lastSync: "2026-06-30T18:00:00Z" },
       hsnAgent: { confidence: 92, rulesApplied: ["GRI Rule 1", "GRI Rule 6(b)"], flagged: false },
       complianceAgent: { flagged: false, issues: [], score: 96 },
       riskAgent: { overallRisk: "low", signals: ["Verified manufacturer", "Active trade lanes", "No country restrictions"] },
@@ -277,19 +121,79 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
 
 export const TRADE_ASSETS: TradeAsset[] = [
   createTradeAsset({
-    id: "football-sovereign-match",
-    slug: "football-sovereign-match",
-    exportSku: "HT-SG-FB-002-REV2",
-    name: "AURORA MATCH FOOTBALL",
-    subtitle: "THERMO-BONDED PU SHELL // FIFA QUALITY PRO",
+    id: "belco-soccer-ball",
+    slug: "belco-soccer-ball",
+    exportSku: "BELCO-SOC-TB-001",
+    name: "Premium Export-Grade Soccer Ball",
+    subtitle: "Customizable // 32 Panel Thermo Bonded Seamless",
     productFamily: "Match Footballs",
     industryId: "sports-goods",
     sectorId: "ball-sports",
-    revision: "REV-2",
-    exportStatus: "active",
-    lastVerified: "2025-05-20",
-    heroImage: "/matte_black_football.png",
-    gallery: ["/matte_black_football.png", "/matte_black_football.png", "/matte_black_football.png"],
+    basePrice: 14.50,
+    variantMultiplier: 1.0,
+    availableVariants: [
+      { type: "Hybrid Fusion", material: "Anli Quick Silver 1.00mm PU", priceModifier: -2.00 },
+      { type: "Volume Promo", material: "0.15mm TPU Shiny PVC", priceModifier: -6.50 }
+    ],
+    commercial: {
+      moq: 100,
+      moqUnit: "units",
+      samplePolicy: { available: true, cost: "USD 50", leadDays: 7 },
+      paymentTerms: ["30% advance T/T"],
+      incoterms: ["FOB"],
+      countryOfOrigin: "India",
+      priceIndication: { currency: "USD", range: [14.50, 14.50], unit: "per unit (FOB)" },
+      escrowModel: "HindTrade Escrow",
+      basePriceFOB: 14.50
+    } as any,
+    engineering: {
+      primaryMaterial: "Nanya Pearl White 1.00 mm Dimple Emboss PU",
+      secondaryMaterials: ["High rebound FOAM 4.00 mm", "Thread Wounded Rubber Bladder"],
+      weight: { value: 430, unit: "g" },
+      dimensions: { l: 22, w: 22, h: 22, unit: "cm" },
+      tolerance: "±5g",
+      packagingType: "Polybag",
+      unitsPerCarton: 50,
+      cartonWeight: 22,
+      manufacturingProcess: ["Thermo Bonded Seamless"],
+    },
+    manufacturerCapability: {
+      partnerId: "BELCO-001",
+      partnerName: "BELCO Sports",
+      yearsInOperation: 69,
+      machineCount: 150,
+      workerCount: 500,
+      factoryAreaSqft: 100000,
+      verified: true,
+      verificationDate: "2026-01-01",
+      qualityYield: "99.2%",
+      himrockExportsData: false,
+      certifications: ["ISO 9001:2015", "SEDEX 4 Pillar", "ZED Gold", "FIFA Quality Pro Level"],
+    },
+    tradeIntelligence: {
+      hsnCode: "95066210",
+      chapter: "CH.95 // SPORTS EQUIPMENT",
+      hsnConfidence: 99,
+      agentEkayanVersion: "v2.4.1",
+      countryRestrictions: [],
+      tradeRisks: [],
+      exportValueUsd: 1000000,
+      targetMarkets: ["Global"],
+      griRulesApplied: [],
+    },
+    compliance: {
+      certificates: [],
+      testingStandards: ["FIFA Quality Pro Level"],
+      inspectionReadiness: "immediately",
+      lastAuditDate: "30 June 2026",
+      factoryVerified: true,
+      verifiedBy: "HindTrade AI",
+      inspectionTimeline: [],
+      exportReady: true,
+    } as any,
+    images: ["/belco-black-8k.png", "/belco-pro-blue.png"], 
+    heroImage: "/belco-black-8k.png",
+    gallery: ["/belco-black-8k.png", "/belco-pro-blue.png"],
   }),
 
   createTradeAsset({
@@ -303,7 +207,7 @@ export const TRADE_ASSETS: TradeAsset[] = [
     sectorId: "protective-equipment",
     revision: "REV-3",
     exportStatus: "active",
-    lastVerified: "2025-06-15",
+    lastVerified: "2026-06-15",
     heroImage: "/matte_black_batting_glove.png",
     gallery: ["/matte_black_batting_glove.png", "/matte_black_batting_glove.png", "/matte_black_batting_glove.png"],
   }),
@@ -319,7 +223,7 @@ export const TRADE_ASSETS: TradeAsset[] = [
     sectorId: "combat-sports",
     revision: "REV-1",
     exportStatus: "active",
-    lastVerified: "2025-06-01",
+    lastVerified: "2026-06-01",
     heroImage: "/matte_black_boxing_glove.png",
     gallery: ["/matte_black_boxing_glove.png", "/matte_black_boxing_glove.png", "/matte_black_boxing_glove.png"],
   }),
@@ -335,7 +239,7 @@ export const TRADE_ASSETS: TradeAsset[] = [
     sectorId: "golf",
     revision: "REV-1",
     exportStatus: "active",
-    lastVerified: "2025-06-10",
+    lastVerified: "2026-06-10",
     engineering: {
       primaryMaterial: "Full-Grain Italian Leather",
       secondaryMaterials: ["Carbon Fiber Frame", "Brass Hardware"],
@@ -368,4 +272,4 @@ export const TRADE_ASSETS: TradeAsset[] = [
 export const SHOWROOM_PRODUCTS = TRADE_ASSETS;
 
 /** @deprecated Use TradeAsset */
-export type ShowroomProduct = TradeAsset;
+

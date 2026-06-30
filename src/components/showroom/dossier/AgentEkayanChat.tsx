@@ -1,0 +1,202 @@
+"use client";
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bot, X, Send } from 'lucide-react';
+import { useChatStore } from '@/store/chat-store';
+import { useSearchParams } from 'next/navigation';
+import type { ShowroomProduct } from "@/types/trade-asset";
+
+interface Props {
+  dossierData: ShowroomProduct | null;
+}
+
+interface Message {
+  role: 'assistant' | 'user' | 'system';
+  content: string;
+}
+
+export default function AgentEkayanChat({ dossierData }: Props) {
+  const { isOpen, welcomeMessage, setOpen } = useChatStore();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  const searchParams = useSearchParams();
+  const actionParam = searchParams.get('action');
+
+  // Auto-open and welcome sequence
+  useEffect(() => {
+    if (dossierData && !isOpen && messages.length === 0) {
+      const timer = setTimeout(() => {
+        setOpen(true);
+        
+        let initialMessage = `I am Agent Ekayan, your dedicated trade concierge. Welcome. I see you are exploring the ${dossierData.name} dossier. How can I assist you today—would you like to discuss manufacturing specs, compliance, or global logistics?`;
+        
+        if (actionParam === 'sample' || actionParam === 'sample_request') {
+          initialMessage = `I am Agent Ekayan. Welcome. Excellent choice evaluating the ${dossierData.name} for a sample. It is engineered specifically for high-performance markets. Before we arrange the dispatch, would you like to review the custom branding options or dive straight into freight timelines?`;
+        } else if (actionParam === 'rfq' || actionParam === 'rfq_request') {
+          initialMessage = `I am Agent Ekayan. Welcome. Excellent choice initiating an RFQ for the ${dossierData.name}. Before we generate the formal documentation, would you like to specify any custom OEM requirements or discuss volume pricing tiers?`;
+        }
+
+        setMessages([{ role: 'assistant', content: initialMessage }]);
+      }, 1000); // Wait 1 second before popping up to allow page to render smoothly
+      return () => clearTimeout(timer);
+    }
+  }, [dossierData, isOpen, messages.length, setOpen, actionParam]);
+
+  // Luxury Concierge Trigger: Auto-send message when opened via external button
+  useEffect(() => {
+    if (isOpen && welcomeMessage) {
+      const dispatchWelcome = async () => {
+        setMessages(prev => [...prev, { role: 'user', content: welcomeMessage }]);
+        setOpen(true, ''); // Clear the trigger to prevent infinite loop
+        
+        // Auto-reply context
+        await processMessage(welcomeMessage, [...messages, { role: 'user', content: welcomeMessage }]);
+      };
+      dispatchWelcome();
+    }
+  }, [isOpen, welcomeMessage]);
+
+  // FIX: Contained smooth scroll to bottom without bubbling to window
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  }, [messages.length, isTyping]);
+
+  const sendMessage = async () => {
+    if (!input.trim() || !dossierData) return;
+    
+    const userMessage = input.trim();
+    const currentMessages = [...messages, { role: 'user' as const, content: userMessage }];
+    setMessages(currentMessages);
+    setInput('');
+    await processMessage(userMessage, currentMessages);
+  };
+
+  if (!dossierData) return null;
+
+  const processMessage = async (userMessage: string, currentHistory: Message[]) => {
+    setIsTyping(true);
+    try {
+      const response = await fetch('/api/ekayan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: currentHistory,
+          dossierData: dossierData
+        }),
+      });
+
+      const data = await response.json();
+      setIsTyping(false);
+
+      if (!response.ok) {
+        if (data.error && data.error.includes("GROQ_API_KEY")) {
+          setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: GROQ_API_KEY is not configured in `.env.local`. Please add your free Groq API key to activate the neural layer." }]);
+        } else {
+          setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: Neural link disrupted. Please try again." }]);
+        }
+        return;
+      }
+
+      setMessages(prev => [...prev, { role: 'assistant', content: data.content }]);
+    } catch (error) {
+      setIsTyping(false);
+      setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: Network failure. Could not reach the Agent Ekayan server." }]);
+    }
+  };
+
+  if (!dossierData) return null;
+
+  return (
+    <div className="fixed inset-y-0 right-0 h-[100dvh] w-full max-w-[380px] z-[99999] pointer-events-none flex flex-col">
+      <div className="pointer-events-auto w-full h-full">
+      {/* The Chat Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ x: '100%' }} 
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className="h-full w-full bg-zinc-950/95 border-l border-[#D4AF37]/20 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] backdrop-blur-3xl flex flex-col overflow-hidden"
+          >
+            {/* Header with HindTrade Gold Glow */}
+            <div className="flex-none p-5 border-b border-white/[0.05] flex justify-between items-center bg-gradient-to-r from-[#D4CAA3]/10 to-transparent">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/LOGO.png"
+                  alt="HindTrade AI"
+                  className="h-5 w-5 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain"
+                />
+                <span className="font-serif text-sm tracking-tight text-[#F9F6EE]">Agent Ekayan</span>
+              </div>
+              <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-[#F9F6EE] transition-colors p-2 -mr-2">
+                <X size={16} />
+              </button>
+            </div>
+            
+            {/* Chat Area */}
+            <div 
+              ref={chatContainerRef}
+              className="flex-1 overflow-y-auto p-4 space-y-4 font-sans scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent scroll-smooth"
+            >
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] p-4 text-sm leading-relaxed whitespace-pre-wrap ${
+                    m.role === 'user' 
+                      ? 'bg-white/[0.04] border border-white/5 text-white rounded-2xl rounded-br-sm' 
+                      : 'bg-transparent text-zinc-300 font-sans tracking-wide'
+                  }`}>
+                    {m.content}
+                  </div>
+                </div>
+              ))}
+              
+              {/* Typing Indicator - Perplexity Style */}
+              {isTyping && (
+                <div className="flex justify-start">
+                  <div className="p-4 bg-transparent flex items-center gap-2">
+                    <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1.5 }} className="flex items-center gap-3">
+                      <div className="w-1.5 h-1.5 bg-[#D4CAA3] rounded-full shadow-[0_0_8px_#D4CAA3]" />
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#D4CAA3]">Agent Ekayan is analyzing dossier...</span>
+                    </motion.div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Input Area */}
+            <div className="flex-none p-4 pb-6 border-t border-white/[0.05] bg-black/50">
+              <div className="flex gap-3 items-center bg-zinc-900/50 border border-white/5 rounded-xl px-4 py-3 focus-within:border-[#D4CAA3]/30 transition-colors">
+                <input 
+                  value={input} 
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+                  placeholder="Negotiate terms or ask specs..." 
+                  className="flex-1 bg-transparent font-sans text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
+                />
+                <button 
+                  onClick={sendMessage}
+                  disabled={!input.trim() || isTyping}
+                  className="text-[#D4CAA3] hover:text-white disabled:opacity-50 transition-colors"
+                >
+                  <Send size={18} />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      </div>
+    </div>
+  );
+}

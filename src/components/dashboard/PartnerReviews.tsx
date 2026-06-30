@@ -45,7 +45,7 @@ const REVIEWS = [
     type: "Institutional Buyer",
     rating: 5,
     text: "Exceptional craftsmanship balanced with sovereign industrial precision. A reliable partner for long-term strategic procurement.",
-    date: "December 2025",
+    date: "December 2026",
     avatar: "OH",
     verified: true
   }

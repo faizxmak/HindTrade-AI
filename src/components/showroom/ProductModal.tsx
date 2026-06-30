@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { ShowroomProduct } from "@/lib/showroom-products";
-import { ProductVisual } from "./ProductVisual";
+import type { ShowroomProduct } from "@/types/trade-asset";
+
+import { LuxuryAssetViewer } from "./LuxuryAssetViewer";
+import AgentEkayanChat from "./dossier/AgentEkayanChat";
 
 // ── TYPES ─────────────────────────────────────────────────────────────────────
 interface ProductModalProps {
@@ -11,135 +13,8 @@ interface ProductModalProps {
   onClose: () => void;
 }
 
-// ── SUB-COMPONENTS ────────────────────────────────────────────────────────────
-function DataRow({
-  label,
-  value,
-  highlight = false,
-  green = false,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-  green?: boolean;
-}) {
-  return (
-    <div
-      className="flex justify-between items-baseline py-3 px-2 transition-colors duration-150 hover:bg-[rgba(255,255,255,0.02)]"
-      style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
-    >
-      <span
-        style={{
-          fontFamily: "var(--font-space-mono)",
-          fontSize: "9px",
-          letterSpacing: "0.2em",
-          color: "rgba(255,255,255,0.35)",
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          fontFamily: "var(--font-space-mono)",
-          fontSize: "12px",
-          letterSpacing: "0.1em",
-          color: green
-            ? "rgba(74,222,128,0.75)"
-            : highlight
-            ? "rgba(255,255,255,0.80)"
-            : "rgba(255,255,255,0.50)",
-        }}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <div
-      className="mb-1 pb-3"
-      style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
-    >
-      <span
-        style={{
-          fontFamily: "var(--font-space-mono)",
-          fontSize: "9px",
-          letterSpacing: "0.28em",
-          color: "rgba(255,255,255,0.30)",
-        }}
-      >
-        {children}
-      </span>
-    </div>
-  );
-}
-
-// ── MOQ SLIDER ────────────────────────────────────────────────────────────────
-function MoqSlider({
-  min,
-  max,
-  value,
-  onChange,
-}: {
-  min: number;
-  max: number;
-  value: number;
-  onChange: (v: number) => void;
-}) {
-  const pct = ((value - min) / (max - min)) * 100;
-
-  return (
-    <div className="mt-3 mb-1">
-      <div className="relative mb-3">
-        {/* Track background */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 left-0 right-0 h-px"
-          style={{ background: "rgba(255,255,255,0.1)" }}
-        />
-        {/* Track fill */}
-        <div
-          className="absolute top-1/2 -translate-y-1/2 left-0 h-px"
-          style={{
-            width: `${pct}%`,
-            background: "rgba(255,255,255,0.4)",
-          }}
-        />
-        {/* Input */}
-        <input
-          type="range"
-          min={min}
-          max={max}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="relative w-full appearance-none bg-transparent cursor-pointer"
-          style={{ height: "20px", WebkitAppearance: "none" }}
-        />
-      </div>
-      <div className="flex justify-between">
-        <span
-          style={{
-            fontFamily: "var(--font-space-mono)",
-            fontSize: "9px",
-            color: "rgba(255,255,255,0.25)",
-          }}
-        >
-          {min.toLocaleString()} UNITS
-        </span>
-        <span
-          style={{
-            fontFamily: "var(--font-space-mono)",
-            fontSize: "9px",
-            color: "rgba(255,255,255,0.25)",
-          }}
-        >
-          {max.toLocaleString()} UNITS
-        </span>
-      </div>
-    </div>
-  );
-}
+import { DataRow, SectionLabel } from "@/components/ui/DataRow";
+import { MoqSlider } from "@/components/ui/MoqSlider";
 
 // ── MAIN MODAL ────────────────────────────────────────────────────────────────
 export default function ProductModal({ product, onClose }: ProductModalProps) {
@@ -317,19 +192,23 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
                   {/* Product Image */}
                   <motion.div
-                    animate={{ y: [0, -20, 0] }}
+                    animate={{ y: [0, -10, 0] }}
                     transition={{
                       duration: 5,
                       ease: "easeInOut",
                       repeat: Infinity,
                     }}
-                    className="relative z-10 flex items-center justify-center"
+                    className="relative z-10 flex items-center justify-center w-full h-full"
                     style={{ width: "280px", height: "280px" }}
                   >
-                    <ProductVisual
-                      category={(product.productFamily?.toUpperCase() as any) || "FOOTBALL"}
-                      size={240}
-                      className="drop-shadow-[0_40px_80px_rgba(0,0,0,0.95)]"
+                    <LuxuryAssetViewer 
+                      images={
+                        (product.images?.length ? product.images : ["/matte_black_football.png"]).map((url, i) => ({
+                          id: i.toString(),
+                          url,
+                          alt: `${product.name} Variant ${i + 1}`
+                        }))
+                      } 
                     />
                   </motion.div>
 
@@ -600,6 +479,9 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               </div>
             </motion.div>
           </motion.div>
+          
+          {/* ── FLOATING AI ASSISTANT ── */}
+          <AgentEkayanChat dossierData={product} />
         </>
       )}
     </AnimatePresence>

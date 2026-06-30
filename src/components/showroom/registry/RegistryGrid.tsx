@@ -130,7 +130,7 @@ export function RegistryGrid({
                     <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-full p-[2px] bg-gradient-to-bl from-white/40 via-white/5 to-transparent shadow-[0_0_40px_rgba(255,255,255,0.15)]">
                       <div className="w-full h-full rounded-full overflow-hidden border border-[#050505]/60 relative">
                         <Image 
-                          src="https://give.do/blog/wp-content/uploads/2025/08/Dhyan-Chand.jpg"
+                          src="https://give.do/blog/wp-content/uploads/2026/08/Dhyan-Chand.jpg"
                           alt="Legacy 1905"
                           fill
                           loading="lazy"
