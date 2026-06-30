@@ -16,10 +16,14 @@ import {
 
 import { Slide07 } from "@/components/pitch/Slide07";
 import { RotatingFeaturedAsset } from "@/components/showroom/landing/RotatingFeaturedAsset";
+import AgentEkayanChat from "@/components/showroom/dossier/AgentEkayanChat";
+
+const LANDING_DOSSIER = { name: "HindTrade Global AI", context: "Landing Page Visitor" } as any;
 
 export default function LandingView({ onViewDashboard }: { onViewDashboard: () => void }) {
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#F9F6EE] font-sans flex flex-col antialiased">
+      <AgentEkayanChat dossierData={LANDING_DOSSIER} autoOpen={false} />
       <LandingHeader />
       <AnnouncementMarquee />
       <LandingHero />

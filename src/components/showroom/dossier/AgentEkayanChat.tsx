@@ -9,6 +9,7 @@ import type { ShowroomProduct } from "@/types/trade-asset";
 
 interface Props {
   dossierData: ShowroomProduct | null;
+  autoOpen?: boolean;
 }
 
 interface Message {
@@ -16,7 +17,7 @@ interface Message {
   content: string;
 }
 
-export default function AgentEkayanChat({ dossierData }: Props) {
+export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props) {
   const { isOpen, welcomeMessage, setOpen } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -28,23 +29,33 @@ export default function AgentEkayanChat({ dossierData }: Props) {
 
   // Auto-open and welcome sequence
   useEffect(() => {
-    if (dossierData && !isOpen && messages.length === 0) {
-      const timer = setTimeout(() => {
-        setOpen(true);
-        
+    if (dossierData && messages.length === 0) {
+      const initializeChat = () => {
         let initialMessage = `I am Agent Ekayan, your dedicated trade concierge. Welcome. I see you are exploring the ${dossierData.name} dossier. How can I assist you today—would you like to discuss manufacturing specs, compliance, or global logistics?`;
         
         if (actionParam === 'sample' || actionParam === 'sample_request') {
           initialMessage = `I am Agent Ekayan. Welcome. Excellent choice evaluating the ${dossierData.name} for a sample. It is engineered specifically for high-performance markets. Before we arrange the dispatch, would you like to review the custom branding options or dive straight into freight timelines?`;
         } else if (actionParam === 'rfq' || actionParam === 'rfq_request') {
           initialMessage = `I am Agent Ekayan. Welcome. Excellent choice initiating an RFQ for the ${dossierData.name}. Before we generate the formal documentation, would you like to specify any custom OEM requirements or discuss volume pricing tiers?`;
+        } else if (dossierData.name === 'HindTrade Global AI') {
+          initialMessage = `I am Agent Ekayan, your dedicated trade concierge. Welcome to HindTrade AI. How can I assist you with your global sourcing needs today?`;
         }
 
         setMessages([{ role: 'assistant', content: initialMessage }]);
-      }, 1000); // Wait 1 second before popping up to allow page to render smoothly
-      return () => clearTimeout(timer);
+      };
+
+      if (autoOpen && !isOpen) {
+        const timer = setTimeout(() => {
+          setOpen(true);
+          initializeChat();
+        }, 1000); // Wait 1 second before popping up
+        return () => clearTimeout(timer);
+      } else if (isOpen) {
+        // Init instantly if manually opened
+        initializeChat();
+      }
     }
-  }, [dossierData, isOpen, messages.length, setOpen, actionParam]);
+  }, [dossierData, isOpen, messages.length, setOpen, actionParam, autoOpen]);
 
   // Luxury Concierge Trigger: Auto-send message when opened via external button
   useEffect(() => {

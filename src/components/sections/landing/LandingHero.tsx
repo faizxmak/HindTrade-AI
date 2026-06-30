@@ -3,9 +3,11 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import VoiceChat from '@/components/showroom/dossier/VoiceChat';
+import { useChatStore } from '@/store/chat-store';
 
 export function LandingHero() {
   const router = useRouter();
+  const setChatOpen = useChatStore((state) => state.setOpen);
 
   return (
     <div className="relative w-full min-h-[100svh] flex flex-col justify-between bg-[#0A0A0A] overflow-hidden select-none px-4 pt-14 md:pt-16 pb-16">
@@ -66,14 +68,17 @@ export function LandingHero() {
           </button>
           
           {/* Ekayan Voice Activation */}
-          <div className="flex items-center gap-4 pl-6 pr-2 py-1 bg-black border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]">
+          <button 
+            onClick={() => setChatOpen(true)}
+            className="flex items-center gap-4 pl-6 pr-2 py-1 bg-black border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]"
+          >
             <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold mt-0.5">
               TALK WITH EKAYAN
             </span>
-            <div className="scale-75 origin-right">
+            <div className="scale-75 origin-right" onClick={(e) => e.stopPropagation()}>
               <VoiceChat dossierData={{ context: "Landing Page Inquiry" }} />
             </div>
-          </div>
+          </button>
         </div>
 
       </div>
