@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { messages, dossierData } = result.data;
+    const { messages, dossierData, isVoice } = result.data;
 
     const apiKey = process.env.GROQ_API_KEY;
 
@@ -63,9 +63,21 @@ Analyze the user's intent to determine the current stage:
 ${JSON.stringify(dossierData, null, 2)}
 `;
 
+    let finalSystemPrompt = systemPrompt;
+    if (isVoice) {
+      finalSystemPrompt += `
+    VOICE_OVERRIDE: 
+    - You are in VOICE MODE. 
+    - Output strictly 3-4 short, conversational sentences.
+    - No Markdown, no tables, no technical symbols.
+    - Use natural fillers like "I see" or "That makes sense."
+    - Summarize the legal disclaimer to one brief sentence.
+  `;
+    }
+
     // Map conversation history to Groq (OpenAI-compatible) format
     const formattedMessages = [
-      { role: "system", content: systemPrompt },
+      { role: "system", content: finalSystemPrompt },
       ...messages.map((m: any) => ({
         role: m.role === 'assistant' ? 'assistant' : 'user',
         content: m.content

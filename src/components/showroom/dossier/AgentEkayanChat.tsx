@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, X, Send } from 'lucide-react';
 import { useChatStore } from '@/store/chat-store';
 import { useSearchParams } from 'next/navigation';
+import VoiceChat from './VoiceChat';
 import type { ShowroomProduct } from "@/types/trade-asset";
 
 interface Props {
@@ -188,7 +189,12 @@ export default function AgentEkayanChat({ dossierData }: Props) {
 
             {/* Input Area */}
             <div className="flex-none p-4 pb-6 border-t border-white/[0.05] bg-black/50">
-              <div className="flex gap-3 items-center bg-zinc-900/50 border border-white/5 rounded-xl px-4 py-3 focus-within:border-[#D4CAA3]/30 transition-colors">
+              <div className="flex gap-3 items-center bg-zinc-900/50 border border-white/5 rounded-xl px-2 py-2 focus-within:border-[#D4CAA3]/30 transition-colors">
+                <VoiceChat 
+                  dossierData={dossierData}
+                  onTranscript={(text) => setMessages(prev => [...prev, { role: 'user', content: text }])}
+                  onAIResponse={(text) => setMessages(prev => [...prev, { role: 'assistant', content: text }])}
+                />
                 <input 
                   value={input} 
                   onChange={(e) => setInput(e.target.value)}
