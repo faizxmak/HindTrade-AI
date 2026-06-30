@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { ProductSchema, DataIntegrityError } from '@/lib/validations/api-schemas';
+import { TRADE_ASSETS } from "@/lib/showroom-products";
 import { z } from 'zod';
 
 export interface InventoryMaterialInput {
@@ -170,9 +171,16 @@ export async function fetchProductById(
 
 export async function fetchProductBySlug(
   slug: string
-): Promise<z.infer<typeof ProductSchema> | null> {
+): Promise<any | null> {
   if (!slug) return null;
 
+  // 1. Serve static placeholder first for Showroom
+  const staticAsset = TRADE_ASSETS.find(a => a.slug === slug);
+  if (staticAsset) {
+    return staticAsset;
+  }
+
+  // 2. Fallback to Supabase (if the slug column gets added later)
   try {
     const { data, error } = await supabase
       .from('products')
@@ -181,14 +189,15 @@ export async function fetchProductBySlug(
       .single();
 
     if (error) {
-      if (error.code === 'PGRST116') return null; // Not found
-      throw error;
+      if (error.code === 'PGRST116') return null;
+      console.warn("fetchProductBySlug DB fallback failed (missing slug column?):", error.message);
+      return null;
     }
     if (!data) return null;
 
     return data as any;
   } catch (error: any) {
-    console.error("fetchProductBySlug error:", JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    console.error("fetchProductBySlug error:", error?.message || error);
     return null;
   }
 }
