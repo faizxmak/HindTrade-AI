@@ -168,6 +168,31 @@ export async function fetchProductById(
   }
 }
 
+export async function fetchProductBySlug(
+  slug: string
+): Promise<z.infer<typeof ProductSchema> | null> {
+  if (!slug) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return null; // Not found
+      throw error;
+    }
+    if (!data) return null;
+
+    return data as any;
+  } catch (error: any) {
+    console.error("fetchProductBySlug error:", JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    return null;
+  }
+}
+
 export async function classifyInventoryProduct(name: string): Promise<InventoryClassificationResult | null> {
   const descriptionText = name.trim();
 

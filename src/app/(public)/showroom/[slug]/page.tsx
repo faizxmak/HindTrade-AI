@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchProductById } from "@/lib/services/inventory.service";
+import { fetchProductById, fetchProductBySlug } from "@/lib/services/inventory.service";
 import { ChevronRight, ArrowRight } from "lucide-react";
 
 // Dossier Modules
@@ -34,9 +34,10 @@ interface PageProps {
 
 export default async function TradeDossierPage({ params }: PageProps) {
   const resolvedParams = await params;
-  const asset = (await fetchProductById(resolvedParams.slug)) as any;
+  const asset = (await fetchProductBySlug(resolvedParams.slug)) as any;
 
   if (!asset) {
+    console.error('DEBUG_FETCH_FAILED', { slug: resolvedParams.slug, data: asset });
     notFound();
   }
 
