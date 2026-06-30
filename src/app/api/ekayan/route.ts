@@ -15,6 +15,7 @@ export async function POST(req: Request) {
 
     if (!messages || !dossierData) {
       return NextResponse.json({ error: "Missing messages or dossierData" }, { status: 400 });
+    }
     // Construct the aggressive Sales Agent System Prompt
     const systemPrompt = `
 ### COMPANY BACKGROUND (HINDTRADE AI):
