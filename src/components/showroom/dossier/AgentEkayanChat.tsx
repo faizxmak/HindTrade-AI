@@ -114,7 +114,7 @@ export default function AgentEkayanChat({ dossierData }: Props) {
         if (data.error && data.error.includes("GROQ_API_KEY")) {
           setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: GROQ_API_KEY is not configured in `.env.local`. Please add your free Groq API key to activate the neural layer." }]);
         } else {
-          setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: Neural link disrupted. Please try again." }]);
+          setMessages(prev => [...prev, { role: 'assistant', content: `SYSTEM ERROR: ${data.error || "Neural link disrupted."}` }]);
         }
         return;
       }

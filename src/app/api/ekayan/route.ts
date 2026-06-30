@@ -75,7 +75,7 @@ ${JSON.stringify(dossierData, null, 2)}
       const errorData = await response.text();
       console.error("Groq API Error:", errorData);
       return NextResponse.json(
-        { error: "Groq API request failed" },
+        { error: `Groq API request failed: ${errorData}` },
         { status: 500 }
       );
     }
@@ -114,7 +114,7 @@ ${JSON.stringify(dossierData, null, 2)}
   } catch (error: any) {
     console.error("Agent Ekayan API Error:", error);
     return NextResponse.json(
-      { error: "Failed to process chat query" },
+      { error: `Failed to process chat query: ${error?.message || error}` },
       { status: 500 }
     );
   }
