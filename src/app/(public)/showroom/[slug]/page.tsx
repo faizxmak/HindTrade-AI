@@ -50,7 +50,7 @@ export default async function TradeDossierPage({ params }: PageProps) {
 
   const assetVariants: ProductVariant[] = (
     asset.images?.length ? asset.images : [asset.image_url || "/matte_black_football.png"]
-  ).map((url, i) => ({
+  ).map((url: string, i: number) => ({
     id: `variant-${i}`,
     name: VARIANT_HEX[i]?.name ?? `Variant ${i + 1}`,
     hex: VARIANT_HEX[i]?.hex ?? "#444",
