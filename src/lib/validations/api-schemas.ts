@@ -144,7 +144,7 @@ export const LeadSchema = z.object({
   buyer_name: z.string().min(1),
   buyer_company: z.string().nullable().optional(),
   buyer_email: z.string().email(),
-  intent_signals: z.record(z.any()).optional().default({}),
+  intent_signals: z.record(z.string(), z.any()).optional().default({}),
   status: z.string().optional().default('new'),
 });
 
@@ -223,8 +223,8 @@ export const FeeRateCardSchema = z.object({
 // 8. COMMUNICATION SCHEMAS
 // ─────────────────────────────────────────────────────────────────────────────
 export const AgentChatSchema = z.object({
-  messages: z.array(z.record(z.any())),
-  dossierData: z.record(z.any())
+  messages: z.array(z.record(z.string(), z.any())),
+  dossierData: z.record(z.string(), z.any())
 }).passthrough();
 
 export const LeadCaptureSchema = z.object({

@@ -19,10 +19,10 @@ function InventoryManageWorkspaceContent() {
     if (productId) {
       setLoading(true);
       fetchProductById(productId).then((result) => {
-        if (result.ok && result.data) {
-          setEditingProduct(result.data);
+        if (result) {
+          setEditingProduct(result);
         } else {
-          console.error('Failed to load product for editing:', result.error);
+          console.error('Failed to load product for editing');
         }
         setLoading(false);
       });

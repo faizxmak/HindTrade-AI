@@ -113,8 +113,8 @@ export async function fetchFirmBySlug(slugInput: string): Promise<FirmWithMetric
     const normalizedRow: any = {
       ...validatedFirm,
       iec_status: validatedFirm.iec_status || (validatedFirm.iec_code ? 'VERIFIED' : 'PENDING'),
-      sovereign_trust_score: validatedFirm.sovereign_trust_score ?? validatedFirm.trust_score ?? 0,
-      established_year: validatedFirm.established_year ?? validatedFirm.established ?? null,
+      sovereign_trust_score: (firmRow as any).sovereign_trust_score ?? (firmRow as any).trust_score ?? 0,
+      established_year: (firmRow as any).established_year ?? (firmRow as any).established ?? null,
     };
     
     return { ...normalizedRow, metrics: metrics || undefined, verifications } as FirmWithMetrics;
