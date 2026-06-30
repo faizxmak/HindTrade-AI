@@ -189,13 +189,13 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
         className={`relative flex items-center justify-center w-10 h-10 rounded-full shadow-lg transition-colors ${
           status === 'idle' ? 'bg-[#D4CAA3] hover:bg-[#bdae76] text-black' :
           status === 'playing' ? 'bg-[#D4AF37] hover:bg-[#D4CAA3] text-black shadow-[0_0_20px_rgba(212,175,55,0.4)]' :
-          status === 'recording' ? 'bg-red-500 hover:bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.5)]' :
+          status === 'recording' ? 'bg-[#D4AF37] text-black shadow-[0_0_20px_rgba(212,175,55,0.6)]' :
           'bg-zinc-800 text-[#D4CAA3] cursor-not-allowed'
         }`}
       >
         {status === 'recording' && (
           <motion.div
-            className="absolute inset-0 rounded-full border-2 border-red-500"
+            className="absolute inset-0 rounded-full border-2 border-[#D4AF37]"
             animate={{ scale: [1, 1.2, 1], opacity: [1, 0, 1] }}
             transition={{ duration: 1.5, repeat: Infinity }}
           />
