@@ -116,9 +116,15 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
                          currentAudioRef.current = audio;
                          audio.onplay = () => setStatus('playing');
                          audio.onended = () => setStatus('idle');
-                         audio.play();
+                         audio.play().catch(err => {
+                           console.error("Browser blocked audio play:", err);
+                           setStatus('idle');
+                         });
                        }
-                    }).catch(console.error);
+                    }).catch(err => {
+                      console.error("TTS Fetch Error:", err);
+                      setStatus('idle');
+                    });
                   }
                 }
               } catch (e) {
@@ -146,8 +152,17 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
                currentAudioRef.current = audio;
                audio.onplay = () => setStatus('playing');
                audio.onended = () => setStatus('idle');
-               audio.play();
-            }).catch(console.error);
+               audio.play().catch(err => {
+                 console.error("Browser blocked audio play:", err);
+                 setStatus('idle');
+               });
+            }).catch(err => {
+              console.error("TTS Fallback Fetch Error:", err);
+              setStatus('idle');
+            });
+          } else if (!currentAudioRef.current || currentAudioRef.current.ended) {
+            // If we generated text but no audio ever fired, reset to idle
+            setStatus('idle');
           }
 
         } catch (error) {
