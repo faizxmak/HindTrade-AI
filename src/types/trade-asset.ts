@@ -42,6 +42,7 @@ export interface TradeAsset {
   manufacturing: {
     annualCapacityUnits: number;
     monthlyCapacityUnits: number;
+    currentStockStatus?: string; // e.g. "Low Stock (High Demand)", "In Stock"
     leadTimeDays: { standard: number; rush: number };
     capabilities: ("OEM" | "ODM" | "PrivateLabel")[];
     customizationOptions: string[];

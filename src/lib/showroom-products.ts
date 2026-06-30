@@ -40,6 +40,7 @@ function createTradeAsset(overrides: Partial<TradeAsset> & Pick<TradeAsset, "id"
     manufacturing: {
       annualCapacityUnits: 600000,
       monthlyCapacityUnits: 50000,
+      currentStockStatus: Math.random() > 0.5 ? "Low Stock (High Demand)" : "In Stock",
       leadTimeDays: { standard: 30, rush: 15 },
       capabilities: ["OEM", "ODM", "PrivateLabel"],
       customizationOptions: ["Color", "Size", "Logo", "Packaging"],
