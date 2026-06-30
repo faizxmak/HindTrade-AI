@@ -17,7 +17,7 @@ CRITICAL RULES:
 
 export async function POST(req: Request) {
   try {
-    const { transcript, languageCode, conversationHistory = [] } = await req.json();
+    const { transcript, languageCode, conversationHistory = [], dossierContext = "" } = await req.json();
 
     if (!process.env.GROQ_API_KEY) {
       return NextResponse.json({ error: "GROQ_API_KEY missing" }, { status: 500 });
@@ -27,11 +27,13 @@ export async function POST(req: Request) {
       apiKey: process.env.GROQ_API_KEY,
       model: "llama-3.3-70b-versatile",
       temperature: 0.5,
+      max_tokens: 80, // Physically enforce brevity
     });
 
     // Generate a streaming text response from the model
+    const contextPrompt = dossierContext ? `\n\nCONTEXT INFORMATION ABOUT WHAT USER IS VIEWING:\n${dossierContext}` : "";
     const responseStream = await model.stream([
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: SYSTEM_PROMPT + contextPrompt },
       ...conversationHistory,
       { role: "user", content: transcript }
     ]);

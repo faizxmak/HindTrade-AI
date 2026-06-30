@@ -15,8 +15,49 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const historyRef = useRef<{ role: string; content: string }[]>([]);
 
+  // Production-Grade Audio Queue System
+  const audioQueueRef = useRef<string[]>([]);
+  const isPlayingQueueRef = useRef(false);
+  const activeTTSFetchesRef = useRef(0);
+  const streamFinishedRef = useRef(false);
+
+  const checkIdleState = () => {
+    if (streamFinishedRef.current && audioQueueRef.current.length === 0 && !isPlayingQueueRef.current && activeTTSFetchesRef.current === 0) {
+      setStatus('idle');
+    }
+  };
+
+  const playNextInQueue = () => {
+    if (audioQueueRef.current.length === 0) {
+      isPlayingQueueRef.current = false;
+      checkIdleState();
+      return;
+    }
+    
+    isPlayingQueueRef.current = true;
+    setStatus('playing');
+    const audioUrl = audioQueueRef.current.shift()!;
+    const audio = new Audio(audioUrl);
+    currentAudioRef.current = audio;
+    
+    audio.onplay = () => setStatus('playing');
+    audio.onended = () => playNextInQueue();
+    audio.play().catch(err => {
+      console.error("Browser blocked audio play:", err);
+      playNextInQueue();
+    });
+  };
+
+  const enqueueAudio = (audioUrl: string) => {
+    audioQueueRef.current.push(audioUrl);
+    if (!isPlayingQueueRef.current) {
+      playNextInQueue();
+    }
+  };
+
   // Critical: Interruption Trigger
   const handleUserInterruption = () => {
+    audioQueueRef.current = []; // Clear pending audio
     if (currentAudioRef.current && !currentAudioRef.current.paused) {
       currentAudioRef.current.pause();
       currentAudioRef.current.currentTime = 0;
@@ -27,6 +68,8 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
 
   // Global UI Reset Button
   const forceReset = () => {
+    audioQueueRef.current = [];
+    activeTTSFetchesRef.current = 0;
     if (currentAudioRef.current) {
       currentAudioRef.current.pause();
       currentAudioRef.current.src = "";
@@ -49,6 +92,8 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
       mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
       mediaRecorder.onstop = async () => {
         setStatus('processing');
+        streamFinishedRef.current = false;
+        activeTTSFetchesRef.current = 0;
         try {
           const blob = new Blob(chunks, { type: 'audio/wav' });
           
@@ -67,7 +112,8 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               transcript: text,
-              conversationHistory: historyRef.current
+              conversationHistory: historyRef.current,
+              dossierContext: typeof dossierData === 'object' ? JSON.stringify(dossierData) : dossierData
             }),
           });
 
@@ -101,6 +147,7 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
                     const currentSentence = sentenceBuffer;
                     sentenceBuffer = ""; // Reset for the next sentence
                     
+                    activeTTSFetchesRef.current += 1;
                     fetch('/api/tts', { 
                       method: 'POST', 
                       headers: { 'Content-Type': 'application/json' },
@@ -108,22 +155,12 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
                     }).then(async (res) => {
                        const audioBlob = await res.blob();
                        const audioUrl = URL.createObjectURL(audioBlob);
-                       
-                       // A real implementation would queue these up to play sequentially.
-                       // For now, playing the first one directly as a quick fix:
-                       if (!currentAudioRef.current || currentAudioRef.current.ended || currentAudioRef.current.paused) {
-                         const audio = new Audio(audioUrl);
-                         currentAudioRef.current = audio;
-                         audio.onplay = () => setStatus('playing');
-                         audio.onended = () => setStatus('idle');
-                         audio.play().catch(err => {
-                           console.error("Browser blocked audio play:", err);
-                           setStatus('idle');
-                         });
-                       }
+                       enqueueAudio(audioUrl);
                     }).catch(err => {
                       console.error("TTS Fetch Error:", err);
-                      setStatus('idle');
+                    }).finally(() => {
+                      activeTTSFetchesRef.current -= 1;
+                      checkIdleState();
                     });
                   }
                 }
@@ -141,6 +178,7 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
 
           // Fallback if there was leftover text that didn't end in punctuation
           if (sentenceBuffer.trim().length > 0) {
+            activeTTSFetchesRef.current += 1;
             fetch('/api/tts', { 
               method: 'POST', 
               headers: { 'Content-Type': 'application/json' },
@@ -148,22 +186,17 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
             }).then(async (res) => {
                const audioBlob = await res.blob();
                const audioUrl = URL.createObjectURL(audioBlob);
-               const audio = new Audio(audioUrl);
-               currentAudioRef.current = audio;
-               audio.onplay = () => setStatus('playing');
-               audio.onended = () => setStatus('idle');
-               audio.play().catch(err => {
-                 console.error("Browser blocked audio play:", err);
-                 setStatus('idle');
-               });
+               enqueueAudio(audioUrl);
             }).catch(err => {
               console.error("TTS Fallback Fetch Error:", err);
-              setStatus('idle');
+            }).finally(() => {
+              activeTTSFetchesRef.current -= 1;
+              checkIdleState();
             });
-          } else if (!currentAudioRef.current || currentAudioRef.current.ended) {
-            // If we generated text but no audio ever fired, reset to idle
-            setStatus('idle');
           }
+
+          streamFinishedRef.current = true;
+          checkIdleState();
 
         } catch (error) {
           console.error("Voice Pipeline Error:", error);
