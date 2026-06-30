@@ -89,7 +89,7 @@ ${JSON.stringify(dossierData, null, 2)}
     const emailRegex = /[\w.-]+@[\w.-]+\.\w+/;
     
     if (lastUserMessage && lastUserMessage.role === 'user') {
-      const emailMatch = lastUserMessage.content.match(emailRegex);
+      const emailMatch = (lastUserMessage.content as string).match(emailRegex);
       
       // If the user provided an email and the assistant is actively confirming receipt
       if (emailMatch && assistantMessage.includes("logged your request")) {
