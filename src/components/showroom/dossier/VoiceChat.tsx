@@ -25,6 +25,17 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
     }
   };
 
+  // Global UI Reset Button
+  const forceReset = () => {
+    if (currentAudioRef.current) {
+      currentAudioRef.current.pause();
+      currentAudioRef.current.src = "";
+    }
+    stopRecording();
+    historyRef.current = []; // Wipe memory for a fresh start
+    setStatus('idle');
+  };
+
   const startRecording = async () => {
     // Stop any playing audio the moment user initiates mic input
     handleUserInterruption();
@@ -68,6 +79,7 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
           let fullAiText = "";
+          let sentenceBuffer = "";
 
           // Read the chunks dynamically
           while (true) {
@@ -80,7 +92,34 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
               try {
                 const parsed = JSON.parse(line);
                 if (parsed.text) {
+                  sentenceBuffer += parsed.text;
                   fullAiText += parsed.text;
+                  
+                  // ONLY send to ElevenLabs if the chunk ends in a natural pause (., ?, !)
+                  if (/[.?!]/.test(parsed.text)) {
+                    // Send sentenceBuffer to ElevenLabs here
+                    const currentSentence = sentenceBuffer;
+                    sentenceBuffer = ""; // Reset for the next sentence
+                    
+                    fetch('/api/tts', { 
+                      method: 'POST', 
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ text: currentSentence }) 
+                    }).then(async (res) => {
+                       const audioBlob = await res.blob();
+                       const audioUrl = URL.createObjectURL(audioBlob);
+                       
+                       // A real implementation would queue these up to play sequentially.
+                       // For now, playing the first one directly as a quick fix:
+                       if (!currentAudioRef.current || currentAudioRef.current.ended || currentAudioRef.current.paused) {
+                         const audio = new Audio(audioUrl);
+                         currentAudioRef.current = audio;
+                         audio.onplay = () => setStatus('playing');
+                         audio.onended = () => setStatus('idle');
+                         audio.play();
+                       }
+                    }).catch(console.error);
+                  }
                 }
               } catch (e) {
                 // Ignore split chunk parse errors
@@ -94,19 +133,22 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
           historyRef.current.push({ role: "user", content: text });
           historyRef.current.push({ role: "assistant", content: fullAiText });
 
-          // 3. Send text to ElevenLabs TTS
-          const ttsRes = await fetch('/api/tts', { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: fullAiText }) 
-          });
-          const audioBlob = await ttsRes.blob();
-          const audio = new Audio(URL.createObjectURL(audioBlob));
-          currentAudioRef.current = audio;
-
-          audio.onplay = () => setStatus('playing');
-          audio.onended = () => setStatus('idle');
-          audio.play();
+          // Fallback if there was leftover text that didn't end in punctuation
+          if (sentenceBuffer.trim().length > 0) {
+            fetch('/api/tts', { 
+              method: 'POST', 
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: sentenceBuffer }) 
+            }).then(async (res) => {
+               const audioBlob = await res.blob();
+               const audioUrl = URL.createObjectURL(audioBlob);
+               const audio = new Audio(audioUrl);
+               currentAudioRef.current = audio;
+               audio.onplay = () => setStatus('playing');
+               audio.onended = () => setStatus('idle');
+               audio.play();
+            }).catch(console.error);
+          }
 
         } catch (error) {
           console.error("Voice Pipeline Error:", error);
@@ -172,6 +214,15 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
         {status === 'processing' && <Loader2 className="w-5 h-5 animate-spin" />}
         {status === 'playing' && <Volume2 className="w-5 h-5" />}
       </motion.button>
+
+      {historyRef.current.length > 0 && (
+        <button 
+          onClick={forceReset}
+          className="ml-2 text-zinc-500 hover:text-white transition-colors text-[10px] uppercase font-mono tracking-widest"
+        >
+          Reset
+        </button>
+      )}
     </div>
   );
 }
