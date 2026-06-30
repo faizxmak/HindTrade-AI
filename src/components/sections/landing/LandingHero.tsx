@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import VoiceChat from '@/components/showroom/dossier/VoiceChat';
 
 export function LandingHero() {
   const router = useRouter();
@@ -56,7 +57,6 @@ export function LandingHero() {
           Bridge the gap between global demand and Indian manufacturing. Real-time factory visibility, AI-verified compliance, and direct-to-source procurement.
         </p>
 
-        {/* Luxury Action Button Stack - Clean Base Foundation */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
           <button
             onClick={() => router.push('/showroom')}
@@ -64,12 +64,16 @@ export function LandingHero() {
           >
             EXPLORE LIQUID BLANKS
           </button>
-          <button
-            onClick={() => router.push('/showroom')}
-            className="w-full sm:w-auto px-8 py-3.5 bg-[#0A0A0A]/90 md:bg-zinc-950/90 text-zinc-400 border border-white/10 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:text-white hover:border-white transition-all duration-300 rounded-none md:backdrop-blur-md min-h-[44px] flex items-center justify-center"
-          >
-            START CUSTOM DESIGN
-          </button>
+          
+          {/* Ekayan Voice Activation */}
+          <div className="flex items-center gap-4 px-6 py-1.5 bg-[#0A0A0A]/90 md:bg-zinc-950/90 border border-white/10 md:backdrop-blur-md rounded-full w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37]/50">
+            <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold">
+              TALK WITH EKAYAN
+            </span>
+            <div className="scale-90">
+              <VoiceChat dossierData={{ context: "Landing Page Inquiry" }} />
+            </div>
+          </div>
         </div>
 
       </div>
