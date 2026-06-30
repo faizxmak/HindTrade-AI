@@ -117,7 +117,7 @@ export function RotatingFeaturedAsset() {
             </div>
           );
         })}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
