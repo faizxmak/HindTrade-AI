@@ -66,11 +66,11 @@ export function LandingHero() {
           </button>
           
           {/* Ekayan Voice Activation */}
-          <div className="flex items-center gap-4 px-6 py-1.5 bg-[#0A0A0A]/90 md:bg-zinc-950/90 border border-white/10 md:backdrop-blur-md rounded-full w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37]/50">
-            <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold">
+          <div className="flex items-center gap-4 pl-6 pr-2 py-1 bg-[#D4AF37]/10 border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:bg-[#D4AF37]/20 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]">
+            <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold mt-0.5">
               TALK WITH EKAYAN
             </span>
-            <div className="scale-90">
+            <div className="scale-75 origin-right">
               <VoiceChat dossierData={{ context: "Landing Page Inquiry" }} />
             </div>
           </div>
