@@ -60,13 +60,13 @@ export function LandingHero() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
           <button
             onClick={() => router.push('/showroom')}
-            className="w-full sm:w-auto px-8 py-3.5 bg-white text-black font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:bg-[#D4CAA3] transition-all duration-300 rounded-none min-h-[44px] flex items-center justify-center"
+            className="w-full sm:w-auto px-8 py-3.5 bg-black text-white border border-white/20 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:border-[#D4CAA3] hover:text-[#D4CAA3] transition-all duration-300 rounded-none min-h-[44px] flex items-center justify-center"
           >
             EXPLORE LIQUID BLANKS
           </button>
           
           {/* Ekayan Voice Activation */}
-          <div className="flex items-center gap-4 pl-6 pr-2 py-1 bg-[#D4AF37]/10 border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:bg-[#D4AF37]/20 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]">
+          <div className="flex items-center gap-4 pl-6 pr-2 py-1 bg-black border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]">
             <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold mt-0.5">
               TALK WITH EKAYAN
             </span>
