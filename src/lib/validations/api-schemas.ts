@@ -218,3 +218,15 @@ export const FeeRateCardSchema = z.object({
   max_value: z.number().nullable().optional(),
   rate_bps: z.number().int().min(0)
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. COMMUNICATION SCHEMAS
+// ─────────────────────────────────────────────────────────────────────────────
+export const AgentChatSchema = z.object({
+  messages: z.array(z.record(z.any())),
+  dossierData: z.record(z.any())
+}).passthrough();
+
+export const LeadCaptureSchema = z.object({
+  email: z.string().email()
+}).passthrough();

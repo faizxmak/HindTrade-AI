@@ -2,7 +2,7 @@ import React from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { DashboardConsoleClient } from '@/components/dashboard/DashboardConsoleClient';
-import { verifyFirmOwnership } from '@/lib/services/firm.service';
+import { verifyFirmOwnership } from '@/lib/services/firm.server.service';
 
 interface DashboardViewPageProps {
   params: Promise<{ slug: string; view: string }>;
