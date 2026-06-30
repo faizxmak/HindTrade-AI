@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
     const model = new ChatGroq({
       apiKey: process.env.GROQ_API_KEY,
-      modelName: "llama3-70b-8192",
+      model: "llama-3.3-70b-versatile",
       temperature: 0.5,
     });
 
