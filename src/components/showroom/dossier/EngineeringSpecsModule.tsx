@@ -19,7 +19,7 @@ const cardVariants = {
   show: { 
     opacity: 1, 
     y: 0, 
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } 
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as any } 
   },
 };
 
@@ -46,7 +46,7 @@ export function EngineeringSpecsModule({ asset }: Props) {
             {/* Animated Sphere SVG */}
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 60, ease: "linear" }}
+              transition={{ repeat: Infinity, duration: 60, ease: "linear" as any }}
               className="relative z-10 w-48 h-48 flex items-center justify-center will-change-transform"
             >
               <svg 
@@ -62,8 +62,8 @@ export function EngineeringSpecsModule({ asset }: Props) {
                   animate={{ opacity: [0.5, 0.9, 0.5] }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" },
-                    opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" }
+                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any },
+                    opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" as any }
                   }}
                 />
                 <motion.ellipse
@@ -74,8 +74,8 @@ export function EngineeringSpecsModule({ asset }: Props) {
                   animate={{ opacity: [0.5, 0.9, 0.5] }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut", delay: 0.2 },
-                    opacity: { repeat: Infinity, duration: 2.2, ease: "easeInOut" }
+                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.2 },
+                    opacity: { repeat: Infinity, duration: 2.2, ease: "easeInOut" as any }
                   }}
                 />
                 <motion.ellipse
@@ -86,8 +86,8 @@ export function EngineeringSpecsModule({ asset }: Props) {
                   animate={{ opacity: [0.5, 0.9, 0.5] }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut", delay: 0.4 },
-                    opacity: { repeat: Infinity, duration: 2.4, ease: "easeInOut" }
+                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.4 },
+                    opacity: { repeat: Infinity, duration: 2.4, ease: "easeInOut" as any }
                   }}
                 />
                 <motion.path
@@ -98,8 +98,8 @@ export function EngineeringSpecsModule({ asset }: Props) {
                   animate={{ opacity: [0.5, 0.9, 0.5] }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut", delay: 0.6 },
-                    opacity: { repeat: Infinity, duration: 2.6, ease: "easeInOut" }
+                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.6 },
+                    opacity: { repeat: Infinity, duration: 2.6, ease: "easeInOut" as any }
                   }}
                 />
                 <motion.path
@@ -110,8 +110,8 @@ export function EngineeringSpecsModule({ asset }: Props) {
                   animate={{ opacity: [0.5, 0.9, 0.5] }}
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut", delay: 0.8 },
-                    opacity: { repeat: Infinity, duration: 2.8, ease: "easeInOut" }
+                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.8 },
+                    opacity: { repeat: Infinity, duration: 2.8, ease: "easeInOut" as any }
                   }}
                 />
               </svg>
@@ -120,7 +120,7 @@ export function EngineeringSpecsModule({ asset }: Props) {
             {/* Scanning Laser Line */}
             <motion.div
               animate={{ top: ["0%", "100%", "0%"] }}
-              transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
+              transition={{ repeat: Infinity, duration: 4, ease: "linear" as any }}
               className="absolute left-0 w-full h-[2px] bg-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.3)] z-20 pointer-events-none"
             />
 

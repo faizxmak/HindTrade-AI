@@ -11,12 +11,12 @@ interface Props { asset: TradeAsset; }
 
 const timelineVariants = {
   hidden: { width: "0%" },
-  show: { width: "100%", transition: { duration: 1.5, ease: "easeOut" } },
+  show: { width: "100%", transition: { duration: 1.5, ease: "easeOut" as any } },
 };
 
 const nodeVariants = {
   hidden: { opacity: 0, scale: 0.5 },
-  show: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: "backOut" } },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: "backOut" as any } },
 };
 
 export function CommercialTermsModule({ asset }: Props) {

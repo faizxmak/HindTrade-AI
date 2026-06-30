@@ -86,7 +86,7 @@ function ConfidenceMeter({ value, color = "#D4CAA3" }: { value: number; color?: 
         <motion.div
           initial={{ width: 0 }}
           whileInView={{ width: `${value}%` }}
-          transition={{ duration: 1, ease: "easeOut" }}
+          transition={{ duration: 1, ease: "easeOut" as any }}
           className="h-full"
           style={{ backgroundColor: color + "80" }}
         />

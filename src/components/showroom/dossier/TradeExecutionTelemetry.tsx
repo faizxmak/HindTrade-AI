@@ -24,7 +24,7 @@ export function TradeExecutionTelemetry() {
       >
         <motion.div
           animate={{ opacity: [1, 0.3, 1] }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" as any }}
           className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"
         />
         <span className="font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">
@@ -70,7 +70,7 @@ export function TradeExecutionTelemetry() {
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.2 + 0.2, ease: "easeInOut" }}
+                transition={{ duration: 0.5, delay: i * 0.2 + 0.2, ease: "easeInOut" as any }}
                 className="absolute inset-0 bg-white/10 origin-left"
               />
             </div>

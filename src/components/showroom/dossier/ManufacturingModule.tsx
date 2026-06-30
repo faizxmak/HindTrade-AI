@@ -72,7 +72,7 @@ export function ManufacturingModule({ asset }: Props) {
                   <motion.div
                     initial={{ width: "0%" }}
                     whileInView={{ width: "85%" }}
-                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    transition={{ duration: 1.5, ease: "easeOut" as any }}
                     className="h-full bg-emerald-500 shadow-[0_0_10px_#10b981]"
                   />
                 </div>
@@ -90,7 +90,7 @@ export function ManufacturingModule({ asset }: Props) {
                   <motion.div
                     initial={{ width: "0%" }}
                     whileInView={{ width: "92%" }}
-                    transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
+                    transition={{ duration: 1.5, ease: "easeOut" as any, delay: 0.2 }}
                     className="h-full bg-emerald-400 shadow-[0_0_10px_#34d399]"
                   />
                 </div>

@@ -51,7 +51,7 @@ export function TradePassportModule({ asset }: Props) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: "easeOut" as any }}
           viewport={{ once: true, margin: "-100px" }}
           className="flex flex-col gap-6"
         >
@@ -109,7 +109,7 @@ export function TradePassportModule({ asset }: Props) {
                 <motion.div
                   initial={{ width: 0 }}
                   whileInView={{ width: `${tp.exportReadyScore}%` }}
-                  transition={{ duration: 2.5, ease: "easeOut" }}
+                  transition={{ duration: 2.5, ease: "easeOut" as any }}
                   className="h-full bg-gradient-to-r from-[#D4CAA3] to-[#DEFF9A] shadow-[0_0_10px_rgba(222,255,154,0.3)] relative"
                 >
                   <div className="absolute inset-0 bg-white/20 w-full animate-[shimmer_2s_infinite]" style={{ backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)' }} />
@@ -177,7 +177,7 @@ export function TradePassportModule({ asset }: Props) {
                     key={v.version}
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.15, duration: 0.5, ease: "easeOut" }}
+                    transition={{ delay: i * 0.15, duration: 0.5, ease: "easeOut" as any }}
                     viewport={{ once: true }}
                     className="relative"
                   >

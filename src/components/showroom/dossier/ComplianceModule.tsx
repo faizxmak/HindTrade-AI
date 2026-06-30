@@ -14,12 +14,12 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as any } },
 };
 
 export function ComplianceModule({ asset }: Props) {
   // Conditional rendering for Performance certs based on product family safely
-  const isRugby = (asset?.title || "").toLowerCase().includes("rugby");
+  const isRugby = (asset?.name || "").toLowerCase().includes("rugby");
   
   const MATRIX_CATEGORIES = [
     {

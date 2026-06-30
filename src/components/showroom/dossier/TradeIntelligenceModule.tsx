@@ -13,7 +13,7 @@ const containerVariants = {
 
 const cardVariants = {
   hidden: { opacity: 0, y: 15 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as any } },
 };
 
 export function TradeIntelligenceModule({ asset }: Props) {
@@ -61,7 +61,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
               <motion.div
                 initial={{ width: "0%" }}
                 whileInView={{ width: "99.9%" }}
-                transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
+                transition={{ duration: 1.5, ease: "easeOut" as any, delay: 0.2 }}
                 className="h-full bg-gradient-to-r from-emerald-900/50 via-emerald-500 to-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
               />
             </div>
@@ -96,7 +96,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
                 viewBox="0 0 100 100" 
                 className="w-full h-full opacity-80"
                 animate={{ rotate: 360 }}
-                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+                transition={{ duration: 40, repeat: Infinity, ease: "linear" as any }}
               >
                 {/* Radar Web */}
                 <polygon points="50,5 95,27 95,73 50,95 5,73 5,27" fill="none" stroke="#3f3f46" strokeWidth="0.5" />
@@ -140,7 +140,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
             <div className="font-mono text-xs text-emerald-400 flex items-center gap-1.5 mt-1">
               <motion.span
                 animate={{ y: [0, -3, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" as any }}
               >
                 ↑
               </motion.span>
@@ -184,7 +184,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
             <motion.div 
               className="flex items-center gap-4 whitespace-nowrap min-w-max"
               animate={{ x: ["0%", "-50%"] }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              transition={{ duration: 15, repeat: Infinity, ease: "linear" as any }}
             >
               {/* Double the list to create a seamless loop */}
               {[ "REACH", "RoHS", "BSCI", "SMETA", "ISO 9001", "GRI Rule 1", "REACH", "RoHS", "BSCI", "SMETA", "ISO 9001", "GRI Rule 1" ].map((badge, idx) => (
@@ -202,7 +202,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
       <div className="mt-8 flex items-center gap-3 font-mono text-[9px] tracking-widest text-zinc-500 uppercase">
         <motion.div 
           animate={{ opacity: [1, 0.4, 1] }} 
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" as any }}
           className="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]" 
         />
         LIVE TELEMETRY // DATA TIMESTAMP: 2026-06-30

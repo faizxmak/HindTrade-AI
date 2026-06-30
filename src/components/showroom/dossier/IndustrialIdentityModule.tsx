@@ -16,7 +16,7 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as any } },
 };
 
 export function IndustrialIdentityModule({ asset }: Props) {
@@ -114,7 +114,7 @@ export function IndustrialIdentityModule({ asset }: Props) {
               <div className="relative flex items-center justify-center w-8 h-8">
                 <motion.div 
                   animate={{ rotate: 360 }} 
-                  transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                  transition={{ repeat: Infinity, duration: 8, ease: "linear" as any }}
                   className="absolute inset-0 text-emerald-500/20"
                 >
                   <Hexagon className="w-8 h-8" strokeWidth={1} />
