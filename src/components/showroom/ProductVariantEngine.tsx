@@ -77,6 +77,20 @@ export function ProductVariantEngine({
     });
   }, [resolvedVariants]);
 
+  // Auto-change variants every 3.5s if not hovered
+  useEffect(() => {
+    if (isHovered || resolvedVariants.length <= 1) return;
+    
+    const timer = setInterval(() => {
+      setActiveVariant(prev => {
+        const idx = resolvedVariants.findIndex(v => v.id === prev.id);
+        const next = (idx + 1) % resolvedVariants.length;
+        return resolvedVariants[next];
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isHovered, resolvedVariants]);
+
   // ── GPU-ACCELERATED MOUSE/TOUCH (zero React renders) ──────────────────────
   const handlePointerMove = useCallback(
     (clientX: number, clientY: number) => {
@@ -122,13 +136,23 @@ export function ProductVariantEngine({
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={handleMouseLeave}
+        onClick={() => {
+          setActiveVariant(prev => {
+            const idx = resolvedVariants.findIndex(v => v.id === prev.id);
+            const next = (idx + 1) % resolvedVariants.length;
+            return resolvedVariants[next];
+          });
+        }}
         onTouchStart={(e) => {
           setIsHovered(true);
           if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleMouseLeave}
-        className="relative w-full overflow-hidden rounded-2xl bg-[#0A0A0A] border border-white/[0.07] cursor-crosshair touch-pan-y"
+        className={clsx(
+          "relative w-full overflow-hidden rounded-2xl bg-[#0A0A0A] border border-white/[0.07] cursor-crosshair",
+          isHovered ? "touch-none" : "touch-pan-y"
+        )}
         style={
           {
             "--x": "50%",
