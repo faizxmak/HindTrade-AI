@@ -86,16 +86,6 @@ export default async function TradeDossierPage({ params }: PageProps) {
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="font-mono text-xs text-zinc-500 uppercase tracking-widest hidden sm:block">
-            HSN {asset.tradeIntelligence.hsnCode}
-          </div>
-          <ActionButton 
-            label="Request RFQ"
-            actionMessage="I am interested in an RFQ for this product. Could you guide me through the process?"
-            className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.2em] uppercase bg-white text-black px-5 py-2 hover:bg-zinc-200 transition-colors rounded-sm"
-          />
-        </div>
       </nav>
 
       {/* ── DOSSIER LAYOUT ── */}

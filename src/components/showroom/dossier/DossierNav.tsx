@@ -90,7 +90,7 @@ export function DossierNav() {
       <div className="hidden lg:flex flex-col mt-auto pt-6 px-4 gap-4 border-t border-white/[0.04]">
         <button
           onClick={() => useChatStore.getState().setOpen(true, "Hi, I need assistance with this dossier.")}
-          className="w-full flex items-center justify-center gap-2 bg-[#D4CAA3]/10 text-[#D4CAA3] hover:bg-[#D4CAA3]/20 border border-[#D4CAA3]/30 transition-all duration-300 py-3 rounded-md shadow-[0_0_15px_rgba(212,202,163,0.1)]"
+          className="w-full flex items-center justify-center gap-2 bg-zinc-950/80 text-[#D4CAA3] hover:text-[#F9F6EE] hover:bg-[#D4CAA3]/20 border border-[#D4CAA3]/30 hover:border-[#D4CAA3]/50 transition-all duration-300 py-3 rounded-md shadow-[0_0_20px_rgba(212,202,163,0.15)] hover:shadow-[0_0_30px_rgba(212,202,163,0.3)] backdrop-blur-md"
         >
           <Bot size={16} />
           <span className="font-sans text-[11px] font-bold uppercase tracking-widest">Ask Agent Ekayan</span>
