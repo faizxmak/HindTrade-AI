@@ -19,13 +19,21 @@ export function LuxuryAssetViewer({ images, fallbackImage }: LuxuryAssetViewerPr
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!stageRef.current) return;
     
-    // We use a native RAF (requestAnimationFrame) wrapper for even smoother updates if needed,
-    // but direct style injection here is already sub-millisecond fast without React re-renders.
     const rect = stageRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
 
-    // Direct DOM manipulation bypasses the React Lifecycle (No useState lag)
+    stageRef.current.style.setProperty("--x", `${x}%`);
+    stageRef.current.style.setProperty("--y", `${y}%`);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!stageRef.current || !e.touches[0]) return;
+    
+    const rect = stageRef.current.getBoundingClientRect();
+    const x = ((e.touches[0].clientX - rect.left) / rect.width) * 100;
+    const y = ((e.touches[0].clientY - rect.top) / rect.height) * 100;
+
     stageRef.current.style.setProperty("--x", `${x}%`);
     stageRef.current.style.setProperty("--y", `${y}%`);
   };
@@ -38,6 +46,9 @@ export function LuxuryAssetViewer({ images, fallbackImage }: LuxuryAssetViewerPr
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        onTouchStart={(e) => { setIsHovered(true); handleTouchMove(e); }}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={() => setIsHovered(false)}
         className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 cursor-crosshair group flex-shrink-0"
         style={{
           // Set initial transform origin to center
@@ -48,9 +59,9 @@ export function LuxuryAssetViewer({ images, fallbackImage }: LuxuryAssetViewerPr
         <AnimatePresence mode="wait">
           <motion.div
             key={activeImage.id}
-            initial={{ opacity: 0, filter: "blur(10px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, filter: "blur(10px)" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             className="absolute inset-0"
           >
@@ -93,7 +104,7 @@ export function LuxuryAssetViewer({ images, fallbackImage }: LuxuryAssetViewerPr
         >
           <Scan className="w-3.5 h-3.5 text-zinc-400" />
           <span className="font-mono text-[9px] tracking-[0.2em] text-zinc-300 uppercase">
-            Hover to inspect 8K texture
+            <span className="hidden md:inline">Hover</span><span className="md:hidden">Hold</span> to inspect 8K texture
           </span>
         </div>
       </div>
