@@ -182,10 +182,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   const outStream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let fullChunk: AIMessageChunk | null = null;
+      let hasEmittedText = false;
 
       try {
         for await (const chunk of responseStream) {
           if (chunk.content) {
+            hasEmittedText = true;
             const clean = isVoice ? stripMarkdown(chunk.content.toString()) : chunk.content.toString();
             controller.enqueue(encoder.encode(clean));
           }
@@ -198,6 +200,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
         // Detect if the LLM successfully executed the tool at the end of its turn
         if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
+          if (!hasEmittedText) {
+             controller.enqueue(encoder.encode("I have noted that down. Is there anything else you need to specify?"));
+          }
           for (const tc of fullChunk.tool_calls) {
             if (tc.name === "capture_lead") {
                const args = tc.args;
