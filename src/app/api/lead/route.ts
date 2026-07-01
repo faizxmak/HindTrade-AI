@@ -21,7 +21,7 @@ export async function POST(req: Request) {
 
     const data = await resend.emails.send({
       from: 'onboarding@resend.dev',
-      to: ['harshitsinghnitj@gmail.com'],
+      to: ['harshitc.cs.22@nitj.ac.in'],
       subject: '⚡ HINDTRADE: New Dossier Lead',
       html: `
         <div style="font-family: sans-serif; max-w: 600px; padding: 20px; border: 1px solid #eaeaea; border-radius: 8px;">
