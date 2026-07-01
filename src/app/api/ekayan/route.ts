@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
 import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
+import { buildSystemPrompt } from "@/lib/agent/prompts";
 
 // ============================================================================
 // EDGE RUNTIME — bypasses the 10s serverless function ceiling for long-lived
@@ -161,15 +162,6 @@ ${JSON.stringify(dossier, null, 2)}`;
   if (!isVoice) return basePrompt;
 
   return `${basePrompt}
-
-# VOICE MODE OVERRIDE
-- You are in VOICE MODE.
-- Respond in strictly 3-4 short, conversational sentences.
-- No Markdown, no tables, no technical symbols, no bullet points.
-- Use natural spoken fillers sparingly ("I see," "that makes sense").
-- Compress the legal disclaimer into one brief spoken sentence.`;
-}
-
 // ============================================================================
 // HELPERS
 // ============================================================================
@@ -216,9 +208,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     return jsonError("Malformed JSON payload", 400);
   }
 
-  const { messages: rawMessages, dossierData, isVoice: isVoiceRaw, pageContext: pageContextRaw } = parsed as any;
+  const { messages: rawMessages, dossierData, isVoice: isVoiceRaw, pageContext: pageContextRaw, threadId: rawThreadId } = parsed as any;
   const isVoice = Boolean(isVoiceRaw);
   const pageContext = typeof pageContextRaw === 'string' ? pageContextRaw : '';
+  const threadId = typeof rawThreadId === 'string' ? rawThreadId : 'anonymous-session';
   const dossier = normalizeDossier(dossierData);
 
   if (!rawMessages || rawMessages.length === 0) {
@@ -238,6 +231,16 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // --- 2.5 Edge-Safe Synchronous Lead Capture ------------------------------
   // Intercept the email BEFORE streaming to prevent Vercel Zombie execution.
+  
+  // --- 1. PERSIST SESSION (FIRE & FORGET) ---
+  supabase.from('ekayan_sessions').upsert({
+      thread_id: threadId,
+      messages: messages,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'thread_id' }).then(({ error }) => {
+      if (error) console.error("Session persistence failed:", error);
+    });
+
   const lastUserMessage = messages.findLast((m: any) => m.role === "user");
   const emailMatch = lastUserMessage?.content.match(EMAIL_REGEX);
 

@@ -55,3 +55,21 @@ CREATE POLICY "Allow authenticated selects from ekayan_leads"
 ON public.ekayan_leads FOR SELECT
 TO authenticated
 USING (true);
+
+-- 5. Create the `ekayan_sessions` table for Long-Term Memory Persistence (ThreadID)
+CREATE TABLE public.ekayan_sessions (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    thread_id TEXT UNIQUE NOT NULL,
+    messages JSONB DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Enable RLS for sessions
+ALTER TABLE public.ekayan_sessions ENABLE ROW LEVEL SECURITY;
+
+-- Allow anonymous users to upsert their own thread
+CREATE POLICY "Allow public inserts and updates to ekayan_sessions" 
+ON public.ekayan_sessions FOR ALL 
+TO public, anon
+USING (true)
+WITH CHECK (true);

@@ -20,8 +20,7 @@ interface Message {
 }
 
 function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
-  const { isOpen, welcomeMessage, setOpen } = useChatStore();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const { isOpen, welcomeMessage, setOpen, messages, setMessages, clearChat } = useChatStore();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -116,6 +115,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          threadId: useChatStore.getState().threadId,
           messages: currentHistory,
           dossierData: dossierData,
           pageContext: typeof window !== 'undefined' && window.location.pathname === '/' ? 'landing_page' : 'product_dossier'
@@ -196,9 +196,16 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                 />
                 <span className="font-serif text-sm tracking-tight text-[#F9F6EE]">Agent Ekayan</span>
               </div>
-              <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-[#F9F6EE] transition-colors p-2 -mr-2">
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-1">
+                {messages.length > 0 && (
+                  <button onClick={clearChat} className="text-[10px] uppercase tracking-widest text-[#D4AF37]/70 hover:text-[#D4AF37] mr-3 font-mono transition-colors">
+                    Reset
+                  </button>
+                )}
+                <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-[#F9F6EE] transition-colors p-2 -mr-2">
+                  <X size={16} />
+                </button>
+              </div>
             </div>
             
             {/* Chat Area */}
