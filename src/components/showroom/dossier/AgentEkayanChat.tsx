@@ -72,15 +72,12 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
     }
   }, [isOpen, welcomeMessage]);
 
-  // FIX: Contained smooth scroll to bottom without bubbling to window
+  // FIX: Contained scroll to bottom on every chunk and drawer open
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTo({
-        top: chatContainerRef.current.scrollHeight,
-        behavior: 'smooth'
-      });
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
-  }, [messages.length, isTyping]);
+  }, [messages, isTyping, isOpen]);
 
   const sendMessage = async () => {
     if (!input.trim() || !dossierData) return;
