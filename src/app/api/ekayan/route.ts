@@ -57,8 +57,6 @@ const GROQ_MODEL = "llama-3.1-8b-instant";
 const DEGRADED_LINK_MESSAGE =
   "Neural link temporarily degraded. Re-establishing secure trade channel — please resend your last message.";
 const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
-const LEAD_CONFIRMATION_MARKER = "logged your";
-
 // ============================================================================
 // PROMPT ENGINE — V5.0 Executive Concierge
 // ============================================================================
@@ -213,7 +211,7 @@ async function dispatchLead(
   if (!lastUserMessage) return;
 
   const emailMatch = lastUserMessage.content.match(EMAIL_REGEX);
-  if (!emailMatch || !assembledText.includes(LEAD_CONFIRMATION_MARKER)) return;
+  if (!emailMatch) return;
 
   const payload = {
     product: dossier.name || "Landing Page Inquiry",
