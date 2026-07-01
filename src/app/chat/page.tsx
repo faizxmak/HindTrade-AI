@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, Send, Menu, MessageSquare, Paperclip, Upload, PhoneCall } from 'lucide-react';
+import { Menu, Upload, PhoneCall } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import VoiceChat from '@/components/showroom/dossier/VoiceChat';
 import LiveCallUI from '@/components/showroom/dossier/LiveCallUI';
+import ChatSidebar from '@/components/showroom/dossier/ChatSidebar';
+import ChatInput from '@/components/showroom/dossier/ChatInput';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -148,7 +149,6 @@ export default function ChatOS() {
         },
         body: JSON.stringify({
           messages: currentHistory,
-          // Using a generic dossier for the global chat OS
           dossierData: { name: "Global Trade Inquiry", context: "Full Screen Chat OS" },
           pageContext: 'chat_app'
         }),
@@ -187,7 +187,6 @@ export default function ChatOS() {
           return newMessages;
         });
         
-        // Throttle the stream slightly for a smoother, readable "live typing" effect
         await new Promise(resolve => setTimeout(resolve, 30));
       }
     } catch (error) {
@@ -198,7 +197,7 @@ export default function ChatOS() {
 
   return (
     <div 
-      className="flex h-[100dvh] w-full bg-[#050505] text-[#F9F6EE] font-sans antialiased overflow-hidden overscroll-none relative"
+      className="flex h-[100dvh] w-full overflow-hidden bg-black text-white font-sans antialiased relative"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -219,61 +218,22 @@ export default function ChatOS() {
         />
       )}
       
-      {/* SIDEBAR BACKDROP (Mobile) */}
-      {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/50 md:hidden" 
-          onClick={() => setIsSidebarOpen(false)} 
-        />
-      )}
-
-      {/* SIDEBAR (Left) */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-3/4 max-w-sm bg-black/95 backdrop-blur-xl border-r border-zinc-800 transform transition-transform duration-300 ease-in-out md:relative md:transform-none md:flex flex-col md:w-[260px] md:bg-[#0a0a0a] md:border-white/5 p-4 flex-shrink-0 ${isSidebarOpen ? 'translate-x-0 flex' : '-translate-x-full hidden md:flex'}`}>
-        <div 
-          onClick={() => router.push('/')}
-          className="flex items-center gap-3 px-2 py-3 mb-6 cursor-pointer hover:opacity-80 transition-opacity"
-        >
-          <img
-            src="/images/LOGO.png"
-            alt="HindTrade Logo"
-            className="w-5 h-5 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain"
-          />
-          <span className="font-serif tracking-widest text-sm uppercase text-[#D4CAA3]">HindTrade AI</span>
-        </div>
-        
-        <div className="text-[10px] tracking-widest text-zinc-500 uppercase font-semibold mb-3 px-2">
-          Recent Trade Inquiries
-        </div>
-        
-        <div className="space-y-1 overflow-y-auto mb-6 flex-1">
-          {["German Soccer Ball Export", "Dubai Textiles", "US FDA Hand Tools"].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors group">
-              <MessageSquare className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400" />
-              <span className="text-sm font-light text-zinc-400 group-hover:text-zinc-200 truncate">{item}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-auto pt-4 border-t border-white/5">
-          <button 
-            onClick={() => setIsLiveCallActive(true)}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#D4CAA3]/10 hover:bg-[#D4CAA3]/20 border border-[#D4CAA3]/20 text-[#D4CAA3] transition-all group shadow-lg"
-          >
-            <PhoneCall className="w-4 h-4" />
-            <span className="text-sm font-medium">Live Voice Call</span>
-          </button>
-        </div>
-      </aside>
+      {/* SIDEBAR (Desktop hidden on mobile, orchestrated via component) */}
+      <ChatSidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)}
+        onLiveCallClick={() => setIsLiveCallActive(true)}
+      />
 
       {/* MAIN STAGE (Center) */}
-      <main className="flex-1 flex flex-col relative h-full bg-[#050505]">
+      <main className="flex-1 flex flex-col relative min-w-0 h-full bg-[#050505]">
         {/* Header (Mobile only) */}
-        <header className="md:hidden flex items-center justify-between p-4 border-b border-white/5 bg-[#0a0a0a] relative z-20">
+        <header className="md:hidden flex items-center justify-between p-3 border-b border-zinc-800 bg-[#0a0a0a] relative z-20">
           <button onClick={() => setIsSidebarOpen(true)}>
-            <Menu className="w-5 h-5 text-zinc-400" />
+            <Menu className="w-6 h-6 text-zinc-400" />
           </button>
           <span className="font-serif tracking-widest text-sm uppercase text-[#D4CAA3]" onClick={() => router.push('/')}>Agent Ekayan</span>
-          <div className="w-5" />
+          <div className="w-6" />
         </header>
 
         {/* Chat Area */}
@@ -297,15 +257,28 @@ export default function ChatOS() {
                 I'm Ekayan, your intelligence agent for global trade. I analyze compliance, estimate door-to-door freight, and connect you securely with verified Indian manufacturers.
               </p>
               
-              <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-4 pb-4 md:grid md:grid-cols-3 w-full mt-4">
+              {/* ACTION CARDS (Desktop Boxes vs Mobile Pills) */}
+              <div className="w-full mt-4 flex overflow-x-auto hide-scrollbar snap-x gap-2 md:gap-4 px-2 md:px-0 pb-4 md:grid md:grid-cols-3">
                 {SUGGESTED_PROMPTS.map((prompt, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSuggestedPrompt(prompt.title)}
-                    className="flex-shrink-0 w-[85vw] md:w-full text-left p-4 md:p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/20 transition-all duration-300 group flex flex-col justify-between snap-center"
+                    className="flex-shrink-0 snap-center md:snap-align-none
+                      flex items-center md:flex-col md:items-start md:justify-between
+                      px-5 py-3 md:p-5 
+                      rounded-full md:rounded-2xl 
+                      border border-white/10 bg-white/[0.02] 
+                      hover:bg-white/[0.06] hover:border-white/20 
+                      transition-all duration-300 group whitespace-nowrap md:whitespace-normal"
                   >
-                    <h3 className="text-white font-serif mb-2 text-sm md:text-base">{prompt.title}</h3>
-                    <p className="text-xs md:text-[13px] text-zinc-400 group-hover:text-zinc-300 font-light leading-relaxed">{prompt.subtitle}</p>
+                    <div className="flex items-center gap-2">
+                      {idx === 0 && <PhoneCall className="w-4 h-4 text-[#D4CAA3] md:hidden" />}
+                      <h3 className="text-white font-serif md:mb-2 text-sm md:text-base">{prompt.title}</h3>
+                    </div>
+                    {/* Subtitle strictly hidden on mobile to achieve the Pill Button effect */}
+                    <p className="hidden md:block text-[13px] text-zinc-400 group-hover:text-zinc-300 font-light leading-relaxed text-left">
+                      {prompt.subtitle}
+                    </p>
                   </button>
                 ))}
               </div>
@@ -375,58 +348,16 @@ export default function ChatOS() {
           )}
         </div>
 
-        {/* INPUT AREA (Bottom Anchor) */}
-        <div className="absolute bottom-0 left-0 w-full bg-black/90 backdrop-blur-md pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 px-4 md:px-8 z-30 border-t border-zinc-800">
-          <div className="max-w-4xl mx-auto relative group w-full">
-            <div className="absolute inset-0 bg-white/5 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-            
-            <div className="relative flex items-end gap-3 bg-[#111111] border border-white/10 rounded-2xl p-2 shadow-[inset_0_2px_20px_rgba(0,0,0,0.5)] focus-within:border-white/30 transition-colors">
-              
-              <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".pdf,image/*" />
-              
-              <div className="flex items-center gap-2 mb-1.5 ml-1 flex-shrink-0">
-                <button 
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
-                  title="Upload Spec Sheet or Quote"
-                >
-                  <Paperclip className="w-5 h-5" />
-                </button>
-
-                <VoiceChat dossierData={{ context: "Full Screen Chat OS" }} />
-              </div>
-
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
-                  }
-                }}
-                placeholder={isUploading ? "Analyzing document..." : "Message Agent Ekayan..."}
-                disabled={isUploading}
-                className="flex-1 max-h-32 min-h-[60px] bg-transparent resize-none outline-none text-white text-[15px] py-4 placeholder:text-zinc-600 font-light"
-                rows={1}
-              />
-
-              <button
-                onClick={() => handleSend()}
-                disabled={!input.trim() || isTyping}
-                className="flex items-center justify-center flex-shrink-0 w-10 h-10 bg-white text-black rounded-xl hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed mb-1.5 mr-1"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
-            
-            <div className="text-center mt-2">
-              <span className="text-[10px] text-zinc-600 font-sans">
-                Agent Ekayan can make mistakes. Consider verifying critical compliance info.
-              </span>
-            </div>
-          </div>
-        </div>
+        {/* INPUT AREA (Extracted Component) */}
+        <ChatInput 
+          input={input}
+          setInput={setInput}
+          onSend={handleSend}
+          isUploading={isUploading}
+          isTyping={isTyping}
+          fileInputRef={fileInputRef}
+          onFileChange={handleFileChange}
+        />
 
       </main>
     </div>
