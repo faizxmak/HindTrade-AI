@@ -197,7 +197,7 @@ export default function ChatOS() {
 
   return (
     <div 
-      className="flex h-screen bg-[#050505] text-[#F9F6EE] font-sans antialiased overflow-hidden relative"
+      className="flex h-[100dvh] w-full bg-[#050505] text-[#F9F6EE] font-sans antialiased overflow-hidden overscroll-none relative"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -268,7 +268,7 @@ export default function ChatOS() {
         {/* Chat Area */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto pb-40 px-4 md:px-12 lg:px-24 scroll-smooth"
+          className="flex-1 overflow-y-auto scroll-smooth pb-4 px-4 md:px-8 scrollbar-hide"
         >
           {messages.length === 0 ? (
             // EMPTY STATE
@@ -363,9 +363,9 @@ export default function ChatOS() {
           )}
         </div>
 
-        {/* INPUT AREA (Bottom Center) */}
-        <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-[#050505] via-[#050505] to-transparent pt-10 pb-6 px-4 z-30">
-          <div className="max-w-3xl mx-auto relative group">
+        {/* INPUT AREA (Bottom Anchor) */}
+        <div className="flex-shrink-0 bg-black/90 backdrop-blur-md pb-[env(safe-area-inset-bottom,1rem)] pt-4 px-4 md:px-8 w-full max-w-4xl mx-auto z-30">
+          <div className="relative group w-full">
             <div className="absolute inset-0 bg-white/5 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
             
             <div className="relative flex items-end gap-3 bg-[#111111] border border-white/10 rounded-2xl p-2 shadow-[inset_0_2px_20px_rgba(0,0,0,0.5)] focus-within:border-white/30 transition-colors">
