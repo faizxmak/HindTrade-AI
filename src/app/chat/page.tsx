@@ -37,6 +37,7 @@ export default function ChatOS() {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isLiveCallActive, setIsLiveCallActive] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -218,8 +219,16 @@ export default function ChatOS() {
         />
       )}
       
+      {/* SIDEBAR BACKDROP (Mobile) */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/50 md:hidden" 
+          onClick={() => setIsSidebarOpen(false)} 
+        />
+      )}
+
       {/* SIDEBAR (Left) */}
-      <aside className="hidden md:flex flex-col w-[260px] bg-[#0a0a0a] border-r border-white/5 p-4 flex-shrink-0 relative z-20">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-3/4 max-w-sm bg-black/95 backdrop-blur-xl border-r border-zinc-800 transform transition-transform duration-300 ease-in-out md:relative md:transform-none md:flex flex-col md:w-[260px] md:bg-[#0a0a0a] md:border-white/5 p-4 flex-shrink-0 ${isSidebarOpen ? 'translate-x-0 flex' : '-translate-x-full hidden md:flex'}`}>
         <div 
           onClick={() => router.push('/')}
           className="flex items-center gap-3 px-2 py-3 mb-6 cursor-pointer hover:opacity-80 transition-opacity"
@@ -260,7 +269,9 @@ export default function ChatOS() {
       <main className="flex-1 flex flex-col relative h-full bg-[#050505]">
         {/* Header (Mobile only) */}
         <header className="md:hidden flex items-center justify-between p-4 border-b border-white/5 bg-[#0a0a0a] relative z-20">
-          <Menu className="w-5 h-5 text-zinc-400" />
+          <button onClick={() => setIsSidebarOpen(true)}>
+            <Menu className="w-5 h-5 text-zinc-400" />
+          </button>
           <span className="font-serif tracking-widest text-sm uppercase text-[#D4CAA3]" onClick={() => router.push('/')}>Agent Ekayan</span>
           <div className="w-5" />
         </header>
@@ -268,7 +279,7 @@ export default function ChatOS() {
         {/* Chat Area */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto scroll-smooth pb-4 px-4 md:px-8 scrollbar-hide"
+          className="flex-1 overflow-y-auto scroll-smooth pb-36 px-4 md:px-8 scrollbar-hide"
         >
           {messages.length === 0 ? (
             // EMPTY STATE
@@ -280,20 +291,21 @@ export default function ChatOS() {
                   className="w-8 h-8 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain opacity-90"
                 />
               </div>
-              <h1 className="text-3xl md:text-4xl font-serif mb-4 drop-shadow-lg text-white">Hello, welcome to HindTrade AI.</h1>
-              <p className="text-zinc-400 mb-12 font-light text-sm md:text-base max-w-lg">
+              <h1 className="hidden md:block text-3xl md:text-4xl font-serif mb-4 drop-shadow-lg text-white">Hello, welcome to HindTrade AI.</h1>
+              <h1 className="md:hidden text-lg font-serif tracking-widest text-white uppercase drop-shadow-lg mb-4">Agent Ekayan</h1>
+              <p className="hidden md:block text-zinc-400 mb-12 font-light text-sm md:text-base max-w-lg">
                 I'm Ekayan, your intelligence agent for global trade. I analyze compliance, estimate door-to-door freight, and connect you securely with verified Indian manufacturers.
               </p>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mt-4">
+              <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar gap-4 pb-4 md:grid md:grid-cols-3 w-full mt-4">
                 {SUGGESTED_PROMPTS.map((prompt, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSuggestedPrompt(prompt.title)}
-                    className="text-left p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/20 transition-all duration-300 group flex flex-col justify-between"
+                    className="flex-shrink-0 w-[85vw] md:w-full text-left p-4 md:p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/20 transition-all duration-300 group flex flex-col justify-between snap-center"
                   >
-                    <h3 className="text-white font-serif mb-2">{prompt.title}</h3>
-                    <p className="text-[13px] text-zinc-400 group-hover:text-zinc-300 font-light leading-relaxed">{prompt.subtitle}</p>
+                    <h3 className="text-white font-serif mb-2 text-sm md:text-base">{prompt.title}</h3>
+                    <p className="text-xs md:text-[13px] text-zinc-400 group-hover:text-zinc-300 font-light leading-relaxed">{prompt.subtitle}</p>
                   </button>
                 ))}
               </div>
@@ -364,8 +376,8 @@ export default function ChatOS() {
         </div>
 
         {/* INPUT AREA (Bottom Anchor) */}
-        <div className="flex-shrink-0 bg-black/90 backdrop-blur-md pb-[env(safe-area-inset-bottom,1rem)] pt-4 px-4 md:px-8 w-full max-w-4xl mx-auto z-30">
-          <div className="relative group w-full">
+        <div className="fixed bottom-0 left-0 w-full bg-black/90 backdrop-blur-md pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 px-4 md:px-8 z-30 border-t border-zinc-800">
+          <div className="max-w-4xl mx-auto relative group w-full">
             <div className="absolute inset-0 bg-white/5 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
             
             <div className="relative flex items-end gap-3 bg-[#111111] border border-white/10 rounded-2xl p-2 shadow-[inset_0_2px_20px_rgba(0,0,0,0.5)] focus-within:border-white/30 transition-colors">
@@ -408,7 +420,7 @@ export default function ChatOS() {
               </button>
             </div>
             
-            <div className="text-center mt-3">
+            <div className="text-center mt-2">
               <span className="text-[10px] text-zinc-600 font-sans">
                 Agent Ekayan can make mistakes. Consider verifying critical compliance info.
               </span>
