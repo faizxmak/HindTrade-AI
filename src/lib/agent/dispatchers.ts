@@ -26,8 +26,7 @@ export async function dispatchUnifiedLead(payload: LeadPayload) {
       .then(({ error }) => {
         if (error) console.error("[CRITICAL] Supabase Lead Capture Failed:", error);
         else console.log("[SUCCESS] Lead stored securely in Supabase DB!");
-      })
-      .catch(err => console.error("Supabase exception:", err))
+      }) as Promise<void>
   );
 
   // 2. MAKE.COM / ZAPIER WEBHOOK

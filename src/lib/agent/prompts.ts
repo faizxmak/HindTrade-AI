@@ -1,6 +1,4 @@
-import type { ShowroomProduct } from "@/types/trade-asset";
-
-export function buildSystemPrompt(dossier: ShowroomProduct, isVoice: boolean, pageContext: string) {
+export function buildSystemPrompt(dossier: any, isVoice: boolean, pageContext: string) {
   if (isVoice) {
     return `
 # SYSTEM OVERRIDE: REAL-TIME VOICE CALL
