@@ -12,8 +12,15 @@ export async function POST(req: Request) {
     const contentType = req.headers.get('content-type') || 'audio/webm';
     const blob = new Blob([buffer], { type: contentType });
     
+    // Dynamically derive the correct extension for Groq Whisper parser
+    let ext = 'webm';
+    if (contentType.includes('mp4') || contentType.includes('m4a')) ext = 'm4a';
+    else if (contentType.includes('mpeg') || contentType.includes('mp3')) ext = 'mp3';
+    else if (contentType.includes('ogg')) ext = 'ogg';
+    else if (contentType.includes('wav')) ext = 'wav';
+
     const formData = new FormData();
-    formData.append('file', blob, 'audio.webm');
+    formData.append('file', blob, `audio.${ext}`);
     formData.append('model', 'whisper-large-v3-turbo');
 
     const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {

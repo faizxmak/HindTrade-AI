@@ -156,7 +156,11 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
           const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
           
           // STT
-          const sttRes = await fetch('/api/stt', { method: 'POST', body: blob });
+          const sttRes = await fetch('/api/stt', { 
+            method: 'POST', 
+            headers: { 'Content-Type': blob.type },
+            body: blob 
+          });
           const { text } = await sttRes.json();
           if (!text || text.trim() === "") {
             setStatus('idle');
