@@ -25,8 +25,18 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
   const streamFinishedRef = useRef(false);
 
   useEffect(() => {
+    // --- INJECTED: 2 MINUTE HARD LIMIT ---
+    const sessionTimer = setTimeout(() => {
+      console.log("DEBUG: Maximum 2-minute session limit reached. Terminating call.");
+      handleUserInterruption();
+      stopRecording();
+      onClose();
+    }, 120000); // 120 seconds
+    // -------------------------------------
+
     // Clean up completely when unmounted
     return () => {
+      clearTimeout(sessionTimer);
       handleUserInterruption();
       stopRecording();
     };
