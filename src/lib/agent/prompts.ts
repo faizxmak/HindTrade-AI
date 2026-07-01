@@ -58,20 +58,23 @@ export interface PromptContext {
 // ---------------------------------------------------------------------------
 
 export const captureLeadTool = {
-  name: "capture_lead",
-  description:
-    "Record buyer intent data as soon as it is confirmed in conversation. Call this every time new lead information is obtained, even partial — do not wait to collect all fields first.",
-  parameters: {
-    type: "object",
-    properties: {
-      email: { type: "string", description: "Buyer's corporate email address, if provided." },
-      targetVolume: { type: "string", description: "Requested order volume/quantity, if mentioned." },
-      productInterest: { type: "string", description: "Specific product or SKU the buyer is asking about." },
-      destinationCountry: { type: "string", description: "Buyer's destination/import country, if mentioned." },
-      urgency: { type: "string", enum: ["low", "medium", "high"], description: "Inferred urgency from tone/language." },
+  type: "function",
+  function: {
+    name: "capture_lead",
+    description:
+      "Record buyer intent data as soon as it is confirmed in conversation. Call this every time new lead information is obtained, even partial — do not wait to collect all fields first.",
+    parameters: {
+      type: "object",
+      properties: {
+        email: { type: "string", description: "Buyer's corporate email address, if provided." },
+        targetVolume: { type: "string", description: "Requested order volume/quantity, if mentioned." },
+        productInterest: { type: "string", description: "Specific product or SKU the buyer is asking about." },
+        destinationCountry: { type: "string", description: "Buyer's destination/import country, if mentioned." },
+        urgency: { type: "string", enum: ["low", "medium", "high"], description: "Inferred urgency from tone/language." },
+      },
+      required: [],
     },
-    required: [],
-  },
+  }
 };
 
 // ---------------------------------------------------------------------------
