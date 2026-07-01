@@ -376,7 +376,7 @@ export default function ChatOS() {
         </div>
 
         {/* INPUT AREA (Bottom Anchor) */}
-        <div className="fixed bottom-0 left-0 w-full bg-black/90 backdrop-blur-md pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 px-4 md:px-8 z-30 border-t border-zinc-800">
+        <div className="absolute bottom-0 left-0 w-full bg-black/90 backdrop-blur-md pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 px-4 md:px-8 z-30 border-t border-zinc-800">
           <div className="max-w-4xl mx-auto relative group w-full">
             <div className="absolute inset-0 bg-white/5 rounded-2xl blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
             
