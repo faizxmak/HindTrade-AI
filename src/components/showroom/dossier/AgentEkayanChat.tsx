@@ -247,7 +247,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                           td: ({node, ...props}) => <td className="p-3 border-b border-white/5 last:border-0" {...props} />
                         }}
                       >
-                        {m.content}
+                        {m.content.replace(/<function[\s\S]*?(?:<\/function>|$)/gi, '')}
                       </ReactMarkdown>
                     ) : (
                       m.content

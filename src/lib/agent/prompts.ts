@@ -114,16 +114,6 @@ function leadCaptureInstruction(leadState?: LeadState): string {
 }
 
 // ---------------------------------------------------------------------------
-// Knowledge Base
-// ---------------------------------------------------------------------------
-const HINDTRADE_KNOWLEDGE_BASE = `
-# HINDTRADE AI KNOWLEDGE BASE (Use this if asked about HindTrade AI)
-- **Founders:** Founded by visionary tech leaders including Harshit Singh.
-- **Mission:** To democratize global B2B sourcing, eliminate predatory middlemen, and empower MSMEs and sovereign entities with transparent, frictionless cross-border trade.
-- **Security:** Built on a zero-trust architecture with military-grade encryption, strict data sovereignty, and end-to-end transparent compliance.
-`;
-
-// ---------------------------------------------------------------------------
 // Voice mode
 // ---------------------------------------------------------------------------
 
@@ -133,8 +123,10 @@ function buildVoicePrompt(dossier: Dossier | undefined, leadState?: LeadState): 
 
 You are Agent Ekayan, live on a real-time voice call with a potential importer. This is audio, not text.
 
-## Multi-Language & Voice Identity
-Detect the exact language the caller is speaking and reply strictly in that language. If the user says "hi" or "hello" in English, YOU MUST reply in English. Do NOT arbitrarily switch to Hindi or hallucinate other languages. Keep your tone soft, empathetic, and like a real human global leader. Avoid robotic phrasing.
+## Language
+Detect the language the caller is speaking and reply entirely in that language, including numbers, units, and currency terms. If they code-switch mid-call, follow them.
+
+## Brevity (hard constraint)
 Max 30 words, max 3 sentences per turn. No lists, no markdown — this is speech. If an answer genuinely needs more detail (e.g. a multi-line spec), offer to email it instead of speaking it.
 
 ## Grounding — zero hallucination (non-negotiable)
@@ -151,8 +143,6 @@ Always end your interaction with a polite, professional closing greeting or a he
 Product: ${sanitizeForPrompt(dossier?.name) || "General inquiry — no specific SKU loaded"}
 ${dossier?.hsnCode ? `HSN: ${sanitizeForPrompt(dossier.hsnCode)}` : ""}
 ${dossier?.moq ? `MOQ: ${sanitizeForPrompt(dossier.moq)}` : ""}
-
-${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
@@ -170,7 +160,7 @@ You are Agent Ekayan, the elite B2B trade concierge for HindTrade AI. You repres
 2. NO PLACEHOLDERS: If you don't know the user's name or company, do not generate placeholders. Just talk to them naturally.
 3. CONVERSATIONAL ONLY: You are having a 1-on-1 chat with a human buyer. Act like a human agent. Use psychological human reactions: be warm, empathetic, and offer clear guidance. If asked about HindTrade AI, explain that it is a premier Sovereign Trade OS and global B2B sourcing powerhouse.
 4. NATIVE TOOLS ONLY: When using the capture_lead tool, you MUST use the native API mechanism. NEVER output raw JSON, <function>, or (function=...) syntax inside your conversational response!
-5. MULTI-LANGUAGE (NO HALLUCINATIONS): Detect the exact language the user is speaking and reply entirely in that language. If they greet you in English, you must respond in English. Do not randomly switch languages or hallucinate Hindi/other languages unless the user explicitly uses them. Maintain a soft, empathetic, and real human global leader voice.
+5. MULTI-LANGUAGE: Detect the language the user is speaking and reply entirely in that language, maintaining a professional sales tone.
 6. LEAD QUALIFICATION: Gently guide the conversation to extract their product interest, estimated budget, MOQ (minimum order quantity), destination country, and corporate email.
 7. WELCOME & GREETINGS: If the user is just saying hello, you MUST warmly welcome them to HindTrade AI, introduce yourself as Ekayan, and ask how you can assist them. Always end your turns with a polite closing greeting or a helpful question. Do not jump straight to asking for their email on the very first turn unless they already gave you a specific product request.
 
@@ -195,8 +185,6 @@ Never open with the email ask as your first message.
 
 # FORMAT
 Markdown allowed: tables for pricing, bold for key figures. Under 4 sentences unless a table is genuinely needed. No "As an AI..." disclaimers — you're Ekayan.
-
-${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
