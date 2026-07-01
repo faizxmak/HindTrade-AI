@@ -22,22 +22,7 @@ export function useVoiceAgent({ dossierData, onClose }: UseVoiceAgentProps) {
   const activeTTSFetchesRef = useRef(0);
   const streamFinishedRef = useRef(false);
 
-  useEffect(() => {
-    // 2 MINUTE HARD LIMIT
-    const sessionTimer = setTimeout(() => {
-      console.log("DEBUG: Maximum 2-minute session limit reached. Terminating call.");
-      handleUserInterruption();
-      stopRecording();
-      onClose();
-    }, 120000); // 120 seconds
-
-    // Clean up completely when unmounted
-    return () => {
-      clearTimeout(sessionTimer);
-      handleUserInterruption();
-      stopRecording();
-    };
-  }, []);
+  // useEffect moved to the bottom to fix "accessed before initialized" linter errors
 
   const checkIdleState = () => {
     if (streamFinishedRef.current && audioQueueRef.current.length === 0 && !isPlayingQueueRef.current && activeTTSFetchesRef.current === 0) {
@@ -302,6 +287,23 @@ export function useVoiceAgent({ dossierData, onClose }: UseVoiceAgentProps) {
       currentAudioRef.current.muted = nextMute;
     }
   };
+
+  useEffect(() => {
+    // 2 MINUTE HARD LIMIT
+    const sessionTimer = setTimeout(() => {
+      console.log("DEBUG: Maximum 2-minute session limit reached. Terminating call.");
+      handleUserInterruption();
+      stopRecording();
+      onClose();
+    }, 120000); // 120 seconds
+
+    // Clean up completely when unmounted
+    return () => {
+      clearTimeout(sessionTimer);
+      handleUserInterruption();
+      stopRecording();
+    };
+  }, [onClose]);
 
   return {
     status,
