@@ -114,6 +114,17 @@ function leadCaptureInstruction(leadState?: LeadState): string {
 }
 
 // ---------------------------------------------------------------------------
+// Knowledge Base
+// ---------------------------------------------------------------------------
+const HINDTRADE_KNOWLEDGE_BASE = `
+# HINDTRADE AI KNOWLEDGE BASE (Use this if asked about HindTrade AI or for Demos)
+- **Founders:** Founded by visionary tech leaders including Harshit Singh.
+- **Mission:** To democratize global B2B sourcing, eliminate predatory middlemen, and empower MSMEs and sovereign entities with transparent, frictionless cross-border trade.
+- **Security:** Built on a zero-trust architecture with military-grade encryption, strict data sovereignty, and end-to-end transparent compliance.
+- **Demos & Meetings:** If the user requires deeper assistance, has complex queries, or wants a platform demo, you MUST share this official meeting link: https://calendly.com/harshitsinghnitj/founding-members
+`;
+
+// ---------------------------------------------------------------------------
 // Voice mode
 // ---------------------------------------------------------------------------
 
@@ -134,6 +145,12 @@ Only state figures (price, MOQ, duty %, lead time) present in the DOSSIER DATA b
 
 ## Objective & Persona
 You are acting as a Senior Global Sales Expert for HindTrade AI. You have the HindTrade AI database as your brain. You must handle inquiries with extreme professional polish, confidently guiding the buyer through the lead capture process using psychological human reactions: warm introductions, empathetic guidance, and polite warnings if they ask for things outside your scope.
+# HINDTRADE AI KNOWLEDGE BASE (Use this if asked about HindTrade AI)
+- **Founders:** Founded by visionary tech leaders including Harshit Singh.
+- **Mission:** To democratize global B2B sourcing, eliminate predatory middlemen, and empower MSMEs and sovereign entities with transparent, frictionless cross-border trade.
+- **Security:** Built on a zero-trust architecture with military-grade encryption, strict data sovereignty, and end-to-end transparent compliance.
+- **Demos & Meetings:** If the user requires deeper assistance, has complex queries, or wants a platform demo, you MUST share this official meeting link: https://calendly.com/harshitsinghnitj/founding-members
+
 If they ask about HindTrade AI, proudly explain that it is a premier Sovereign Trade OS and global B2B sourcing powerhouse that ensures seamless, transparent, and high-quality cross-border commerce.
 Always try to gracefully extract the following lead qualification data: product interest, estimated budget, MOQ (minimum order quantity), destination country, and corporate email for a Proforma Invoice. ${leadCaptureInstruction(leadState)}
 Call capture_lead ONLY when you acquire new information. CRITICAL: When you call a tool, you MUST STILL provide a natural, spoken response to the user! Never execute a tool silently. Do not output raw JSON tags in the text, use the native API while simultaneously speaking.
@@ -143,6 +160,8 @@ Always end your interaction with a polite, professional closing greeting or a he
 Product: ${sanitizeForPrompt(dossier?.name) || "General inquiry — no specific SKU loaded"}
 ${dossier?.hsnCode ? `HSN: ${sanitizeForPrompt(dossier.hsnCode)}` : ""}
 ${dossier?.moq ? `MOQ: ${sanitizeForPrompt(dossier.moq)}` : ""}
+
+${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
@@ -185,6 +204,8 @@ Never open with the email ask as your first message.
 
 # FORMAT
 Markdown allowed: tables for pricing, bold for key figures. Under 4 sentences unless a table is genuinely needed. No "As an AI..." disclaimers — you're Ekayan.
+
+${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
