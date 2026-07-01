@@ -59,26 +59,39 @@ export function LandingHero() {
           Bridge the gap between global demand and Indian manufacturing. Real-time factory visibility, AI-verified compliance, and direct-to-source procurement.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-6 pt-6 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
+          
+          {/* Button 1 */}
           <button
             onClick={() => router.push('/showroom')}
-            className="w-full sm:w-auto px-8 py-3.5 bg-black text-white border border-white/20 font-sans text-[10px] tracking-[0.25em] font-bold uppercase hover:border-[#D4CAA3] hover:text-[#D4CAA3] transition-all duration-300 rounded-none min-h-[44px] flex items-center justify-center"
+            className="relative group flex items-center justify-center px-8 py-3.5 bg-[#050505] border border-white/10 rounded-none w-full sm:w-auto min-h-[48px] transition-all duration-500 hover:border-[#D4CAA3]/40 shadow-[0_0_20px_rgba(0,0,0,0.9)] hover:shadow-[0_0_30px_rgba(212,202,163,0.15)]"
           >
-            EXPLORE LIQUID BLANKS
+            <div className="absolute inset-0 bg-[#D4CAA3]/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            <span className="relative z-10 text-[10px] tracking-[0.25em] uppercase text-zinc-300 group-hover:text-white transition-colors duration-300 font-bold mt-0.5">
+              EXPLORE LIQUID BLANKS
+            </span>
           </button>
           
-          {/* Ekayan Voice Activation */}
-          <button 
-            onClick={() => setChatOpen(true)}
-            className="flex items-center gap-4 pl-6 pr-2 py-1 bg-black border border-[#D4AF37]/50 rounded-none w-full sm:w-auto min-h-[44px] justify-between transition-all duration-300 hover:border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_25px_rgba(212,175,55,0.5)]"
-          >
-            <span className="text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] font-bold mt-0.5">
-              TALK WITH EKAYAN
-            </span>
-            <div className="scale-75 origin-right" onClick={(e) => e.stopPropagation()}>
-              <VoiceChat dossierData={{ context: "Landing Page Inquiry" }} />
+          {/* Button 2 (Ekayan) */}
+          <div className="relative w-full sm:w-auto flex flex-col items-center">
+            {/* Animated Marketing Message Above Button */}
+            <div className="absolute -top-7 sm:-top-8 w-max">
+              <span className="text-[9px] uppercase tracking-[0.2em] text-[#D4CAA3] animate-pulse drop-shadow-md">
+                Hire Your Chief Sales Officer
+              </span>
             </div>
-          </button>
+            
+            <button 
+              onClick={() => router.push('/chat')}
+              className="relative group flex items-center justify-center px-8 py-3.5 bg-[#050505] border border-white/10 rounded-none w-full sm:w-auto min-h-[48px] transition-all duration-500 hover:border-[#D4CAA3]/40 shadow-[0_0_20px_rgba(0,0,0,0.9)] hover:shadow-[0_0_30px_rgba(212,202,163,0.15)]"
+            >
+              <div className="absolute inset-0 bg-[#D4CAA3]/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+              <span className="relative z-10 text-[10px] tracking-[0.25em] uppercase text-[#D4CAA3] group-hover:text-white transition-colors duration-300 font-bold mt-0.5">
+                TALK WITH EKAYAN
+              </span>
+            </button>
+          </div>
+
         </div>
 
       </div>

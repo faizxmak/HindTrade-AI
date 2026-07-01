@@ -6,6 +6,8 @@ import { useChatStore } from '@/store/chat-store';
 import { useSearchParams } from 'next/navigation';
 import VoiceChat from './VoiceChat';
 import type { ShowroomProduct } from "@/types/trade-asset";
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Props {
   dossierData: ShowroomProduct | null;
@@ -115,14 +117,14 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
         },
         body: JSON.stringify({
           messages: currentHistory,
-          dossierData: dossierData
+          dossierData: dossierData,
+          pageContext: typeof window !== 'undefined' && window.location.pathname === '/' ? 'landing_page' : 'product_dossier'
         }),
       });
 
-      const data = await response.json();
-      setIsTyping(false);
-
       if (!response.ok) {
+        setIsTyping(false);
+        const data = await response.json().catch(() => ({}));
         if (data.error && data.error.includes("GROQ_API_KEY")) {
           setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: GROQ_API_KEY is not configured in `.env.local`. Please add your free Groq API key to activate the neural layer." }]);
         } else {
@@ -131,7 +133,38 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
         return;
       }
 
-      setMessages(prev => [...prev, { role: 'assistant', content: data.content }]);
+      setIsTyping(false); // Stop typing indicator
+      // Add empty message placeholder for the assistant
+      setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) return;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        
+        const chunk = decoder.decode(value, { stream: true });
+        
+        // Append chunk to the last assistant message immutably to prevent React StrictMode double-renders
+        setMessages(prev => {
+          const newMessages = [...prev];
+          const lastIndex = newMessages.length - 1;
+          const lastMsg = newMessages[lastIndex];
+          if (lastMsg.role === 'assistant') {
+            newMessages[lastIndex] = {
+              ...lastMsg,
+              content: lastMsg.content + chunk
+            };
+          }
+          return newMessages;
+        });
+
+        // Throttle the stream slightly for a smoother, readable "live typing" effect
+        await new Promise(resolve => setTimeout(resolve, 30));
+      }
     } catch (error) {
       setIsTyping(false);
       setMessages(prev => [...prev, { role: 'assistant', content: "SYSTEM ERROR: Network failure. Could not reach the Agent Ekayan server." }]);
@@ -171,16 +204,47 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
             {/* Chat Area */}
             <div 
               ref={chatContainerRef}
-              className="flex-1 overflow-y-auto p-4 space-y-4 font-sans scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent scroll-smooth"
+              className="flex-1 overflow-y-auto p-4 space-y-4 font-serif scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent scroll-smooth"
             >
               {messages.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] p-4 text-sm leading-relaxed whitespace-pre-wrap ${
+                  {m.role === 'assistant' && (
+                    <div className="mr-3 mt-1 flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                      <img
+                        src="/images/LOGO.png"
+                        alt="Ekayan"
+                        className="w-5 h-5 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain"
+                      />
+                    </div>
+                  )}
+                  <div className={`max-w-[85%] p-4 leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user' 
-                      ? 'bg-white/[0.04] border border-white/5 text-white rounded-2xl rounded-br-sm' 
-                      : 'bg-transparent text-zinc-300 font-sans tracking-wide'
+                      ? 'bg-white/[0.04] border border-white/5 text-white rounded-2xl rounded-br-sm text-[13px] font-light' 
+                      : 'bg-transparent text-white font-serif tracking-wide text-base markdown-override'
                   }`}>
-                    {m.content}
+                    {m.role === 'assistant' ? (
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={{
+                          strong: ({node, ...props}) => <span className="font-normal" {...props} />,
+                          p: ({node, ...props}) => <p className="mb-4 last:mb-0" {...props} />,
+                          ul: ({node, ...props}) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
+                          ol: ({node, ...props}) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
+                          li: ({node, ...props}) => <li {...props} />,
+                          table: ({node, ...props}) => (
+                            <div className="w-full overflow-x-auto mb-4 border border-white/10 rounded-lg bg-white/[0.02]">
+                              <table className="w-full text-left text-sm border-collapse" {...props} />
+                            </div>
+                          ),
+                          th: ({node, ...props}) => <th className="p-3 border-b border-white/10 bg-white/[0.05] font-serif font-medium text-[#D4CAA3]" {...props} />,
+                          td: ({node, ...props}) => <td className="p-3 border-b border-white/5 last:border-0" {...props} />
+                        }}
+                      >
+                        {m.content}
+                      </ReactMarkdown>
+                    ) : (
+                      m.content
+                    )}
                   </div>
                 </div>
               ))}
@@ -188,7 +252,12 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
               {/* Typing Indicator - Perplexity Style */}
               {isTyping && (
                 <div className="flex justify-start">
-                  <div className="p-4 bg-transparent flex items-center gap-2">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/images/LOGO.png"
+                      alt="Ekayan"
+                      className="w-5 h-5 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain"
+                    />
                     <motion.div animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 1.5 }} className="flex items-center gap-3">
                       <div className="w-1.5 h-1.5 bg-[#D4CAA3] rounded-full shadow-[0_0_8px_#D4CAA3]" />
                       <span className="font-mono text-[10px] uppercase tracking-widest text-[#D4CAA3]">Agent Ekayan is analyzing dossier...</span>
@@ -211,7 +280,7 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                   placeholder="Negotiate terms or ask specs..." 
-                  className="flex-1 bg-transparent font-sans text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
+                  className="flex-1 bg-transparent font-serif text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
                 />
                 <button 
                   onClick={sendMessage}

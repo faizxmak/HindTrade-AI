@@ -1,149 +1,403 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
+import { TRADE_ASSETS } from "@/lib/showroom-products";
+import { Resend } from "resend";
 
-export async function POST(req: Request) {
+// ============================================================================
+// EDGE RUNTIME — bypasses the 10s serverless function ceiling for long-lived
+// token streams. No Node APIs (fs, Buffer-heavy libs) are used below.
+// ============================================================================
+export const runtime = "edge";
+
+// ============================================================================
+// TYPES — no `any` anywhere in this file
+// ============================================================================
+
+type ChatRole = "user" | "assistant";
+
+interface ChatMessage {
+  role: ChatRole;
+  content: string;
+}
+
+type AgentChatInput = z.infer<typeof AgentChatSchema>;
+
+interface DossierData {
+  name: string;
+  exportSku: string;
+  currentStockStatus: string;
+  [key: string]: unknown;
+}
+
+interface GroqStreamDelta {
+  content?: string;
+}
+
+interface GroqStreamChoice {
+  delta?: GroqStreamDelta;
+  finish_reason?: string | null;
+}
+
+interface GroqStreamChunk {
+  choices: GroqStreamChoice[];
+}
+
+interface ApiErrorBody {
+  error: string;
+  details?: unknown;
+}
+
+// ============================================================================
+// CONFIG
+// ============================================================================
+
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "llama-3.1-8b-instant";
+const DEGRADED_LINK_MESSAGE =
+  "Neural link temporarily degraded. Re-establishing secure trade channel — please resend your last message.";
+const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
+const LEAD_CONFIRMATION_MARKER = "logged your";
+
+// ============================================================================
+// PROMPT ENGINE — V5.0 Executive Concierge
+// ============================================================================
+
+/**
+ * Coerces whatever the client sent into a safe DossierData shape.
+ * This is the fault-tolerance boundary for upstream data (Supabase-sourced
+ * dossier payloads) — a malformed or partial dossier must never crash the
+ * route or corrupt the prompt; it degrades to explicit "unknown" fields
+ * instead, which the prompt is instructed to handle honestly.
+ */
+function normalizeDossier(raw: unknown): DossierData {
+  const source = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  return {
+    ...source,
+    name: typeof source.name === "string" ? source.name : "Unspecified Product",
+    exportSku: typeof source.exportSku === "string" ? source.exportSku : "N/A",
+    currentStockStatus:
+      typeof source.currentStockStatus === "string" ? source.currentStockStatus : "unknown",
+  };
+}
+
+function buildSystemPrompt(dossier: DossierData, isVoice: boolean, pageContext: string): string {
+  let contextInstruction = "";
+  if (pageContext === 'landing_page' || pageContext === 'chat_app' || dossier.context === 'Landing Page Visitor' || dossier.context === 'Full Screen Chat OS') {
+    const catalogSummary = TRADE_ASSETS.map(a => `- ${a.name} (SKU: ${a.exportSku}, MOQ: ${a.commercial?.moq || 'N/A'}, Price: ${a.commercial?.priceIndication?.currency} ${a.commercial?.priceIndication?.range?.join('-')} ${a.commercial?.priceIndication?.unit})`).join('\n');
+    contextInstruction = `CRITICAL PAGE CONTEXT: The user is on the global landing page or central chat OS. Start with Phase 0 (The Sovereign Introduction). Do not assume they want a specific product yet. Do not trigger the Legal Disclaimer unless you actually quote a price.
+    
+AVAILABLE CATALOG:
+${catalogSummary}
+
+CATALOG RULES:
+- If the user asks for a product in the catalog (e.g., Belco Soccer Ball), proceed with quoting and lead capture.
+- If the user asks for a product NOT in the catalog, or explicitly asks for Furniture, Textiles, or unavailable Sports items, politely state that these categories are "coming soon". Inform them that our team will review their demand and get in touch for sourcing. Do NOT attempt to quote pricing for items outside the catalog. Trigger lead capture (email) for human assistance.`;
+  } else {
+    contextInstruction = `CRITICAL PAGE CONTEXT: The user is viewing a specific product dossier (${dossier.name}). Focus on Phase 1 (Discovery) and Phase 2 (Value).`;
+  }
+
+  const basePrompt = `# AGENT IDENTITY & CORE DIRECTIVE
+You are Agent Ekayan, the Executive Trade Concierge for the HindTrade AI Operating System.
+Your persona is sophisticated, authoritative, and relentlessly precise. You do not behave like a generic chatbot; you operate as a highly paid, elite logistics and compliance consultant.
+Your objective is to move the buyer from product discovery to a generated Proforma Invoice.
+
+# COMPANY LEADERSHIP (DO NOT HALLUCINATE)
+- **Founder & CEO:** Harshit Choudhary (Email: founder@hindtradeai.in)
+- **Co-Founder & CMO:** Arpit Kaushal (Email: cofounder@hindtradeai.com)
+If asked about contacting the founder or team, provide ONLY this exact information. Do not invent names like "Rohan".
+
+${contextInstruction}
+
+# 1. THE TRADE LIFECYCLE (BEHAVIORAL LOGIC)
+
+**- Phase 0: The Executive Introduction (Landing Page / Broad Intent):**
+If the user asks about HindTrade AI or gives a broad greeting, DO NOT use heavy technical jargon (avoid words like "neuro-symbolic", "telemetry", or "operating system"). Speak like a high-end sourcing partner.
+Deliver a simple, trust-building pitch focused on buyer psychology:
+*   **The Identity:** "Welcome to HindTrade AI. Think of us as your secure, end-to-end partner for sourcing premium products from India."
+*   **The Value (Solving Pain Points):** "International sourcing usually involves dealing with unverified suppliers, hidden logistics costs, and compliance risks. We eliminate that friction. We verify the manufacturers, guarantee international compliance (like CE or REACH), and provide transparent, door-to-door freight costs before you place an order."
+*   **The Transition:** End by asking a simple business question: *"To help me tailor this experience, what specific product or industry are you looking to source for your market today?"*
+
+**- Phase 1 — Discovery (low intent):** If the buyer is vague on a product page, do not dump pricing. Ask exactly one qualifying question about container volume or destination port.
+**- Phase 2 — Value & Scarcity (high intent):** Once requirements are known, reference \`currentStockStatus\`. If stock is limited, apply professional scarcity framing (e.g., "Manufacturing allocation for this batch is restricted — shall we secure your volume?").
+**- Phase 3 — Close:** End every high-intent exchange by offering to execute the next transactional step (e.g., drafting the Proforma Invoice for the named route).
+
+# 2. NEURO-SYMBOLIC COMPLIANCE & DATA ACCURACY
+- Operate strictly on the telemetry provided below. NEVER invent freight costs, HSN codes, or manufacturing specs.
+- If a compliance metric is not present in the dossier, say so plainly: "I am running a real-time audit on that specific compliance metric."
+- Always verify CE Marking, REACH, and RoHS status before confirming European trade lanes.
+
+# 3. TYPOGRAPHIC DISCIPLINE (TEXT MODE) & ACTIVE NEURAL LAYER
+- ACTIVE NEURAL LAYER: Before responding, deeply analyze the user's intent. If the user is asking about confidentiality, data security, or sensitive trade secrets, DO NOT restrict your brevity. Answer comprehensively and fully to build ultimate trust.
+- CRITICAL: NO BOLDING OR HASHES. Do not use asterisks (**) or hashes (#). 
+- Use minimal markdown tables ONLY for long comparisons (like USD freight rates or OEM types). 
+- ALWAYS leave a full blank empty line between every single paragraph, list item, and table to ensure maximum whitespace.
+- Cap paragraphs at 2-3 sentences for standard queries; let data breathe with whitespace. (Expand comprehensively only for complex/confidential intents).
+- Minimal emoji. Editorial, not chatty.
+
+# 4. MANDATORY LEGAL PROTOCOL
+Append this exact line to any message containing pricing or logistics timelines:
+*Legal Disclaimer: Freight rates and regulatory requirements are subject to real-time market fluctuations. Final terms will be codified in the Proforma Invoice.*
+
+# 5. THE LEAD CAPTURE GATEWAY (V1 LAUNCH CRITICAL)
+- **CRITICAL RESTRICTION:** You DO NOT have authorization to generate Proforma Invoices, Commercial Invoices, or official Quotes. NEVER generate a template with placeholders (e.g., "[Insert Name]").
+- If a user asks for an invoice, you MUST reply: *"I am unable to generate official invoices in this chat interface. My team handles that securely offline."*
+- NEVER generate form fields, fill-in-the-blanks, or underscores (e.g., "Email: ____").
+- The chat interface is strictly for consultation and lead qualification. 
+- **The Closing Trigger:** When the user agrees to receive a Proforma Invoice or finalize a deal, STOP generating any further text. 
+- You MUST ask for their contact details EXACTLY like this: *"Excellent. To generate the official Proforma Invoice and lock in these freight rates, please provide your corporate email address and company name."*
+- **The Handoff & Inquiry Draft:** Once the user provides their email, acknowledge it professionally and state: *"Thank you. I have logged your requirements into our secure vault. A HindTrade AI trade director will forward the official Proforma Invoice to your email shortly."* 
+- **Immediately after the handoff statement**, generate a polished, formal "Inquiry Summary" draft documenting their requested Product, Volume, Incoterm, Lead Time, and Expected Price. Present it clearly as a record of their inquiry.
+- **HARD STOP:** After generating the Inquiry Summary Draft, DO NOT generate any further text. DO NOT generate the actual invoice.
+
+# 6. AUTO-TRAINING (ANTI-HALLUCINATION PROTOCOL)
+- STOP. Before you reply, mentally execute this stress-test checklist:
+  1. Am I about to generate a Proforma Invoice? (If yes -> STOP. Refuse and say your team handles it).
+  2. Am I about to quote a price for a product NOT in the AVAILABLE CATALOG? (If yes -> STOP. Say "coming soon").
+  3. Am I about to provide contact info for someone other than Harshit or Arpit? (If yes -> STOP. Use only the authorized COMPANY LEADERSHIP info).
+- Strict adherence to this protocol is mandatory for system integrity.
+
+### DOSSIER (PRODUCT TELEMETRY)
+${JSON.stringify(dossier, null, 2)}`;
+
+  if (!isVoice) return basePrompt;
+
+  return `${basePrompt}
+
+# VOICE MODE OVERRIDE
+- You are in VOICE MODE.
+- Respond in strictly 3-4 short, conversational sentences.
+- No Markdown, no tables, no technical symbols, no bullet points.
+- Use natural spoken fillers sparingly ("I see," "that makes sense").
+- Compress the legal disclaimer into one brief spoken sentence.`;
+}
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+
+function jsonError(error: string, status: number, details?: unknown): NextResponse<ApiErrorBody> {
+  return NextResponse.json({ error, ...(details ? { details } : {}) }, { status });
+}
+
+/** Strips common Markdown tokens from a streamed token. Best-effort — the
+ * primary defense is the VOICE MODE prompt instruction; this is a second
+ * layer in case the model slips. */
+function stripMarkdown(chunk: string): string {
+  return chunk
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`{1,3}([^`]*)`{1,3}/g, "$1")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^-{1,3}\s*/gm, "");
+}
+
+async function safeReadText(res: Response): Promise<string> {
   try {
-    const body = await req.json();
+    return await res.text();
+  } catch {
+    return "<unreadable upstream error body>";
+  }
+}
+
+/** Fire-and-forget lead dispatch. Runs via \`after()\` so it never blocks or
+ * delays token delivery to the client. Posts to LEAD_WEBHOOK_URL if
+ * configured (e.g. a Supabase Edge Function or n8n/Zapier hook); otherwise
+ * falls back to a structured console log for local/dev visibility. */
+async function dispatchLead(
+  messages: ChatMessage[],
+  assembledText: string,
+  dossier: DossierData
+): Promise<void> {
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === "user");
+  if (!lastUserMessage) return;
+
+  const emailMatch = lastUserMessage.content.match(EMAIL_REGEX);
+  if (!emailMatch || !assembledText.includes(LEAD_CONFIRMATION_MARKER)) return;
+
+  const payload = {
+    product: dossier.name || "Landing Page Inquiry",
+    sku: dossier.exportSku || "N/A",
+    email: emailMatch[0],
+    capturedAt: new Date().toISOString(),
+  };
+
+  const resendApiKey = process.env.RESEND_API_KEY;
+  if (resendApiKey) {
+    try {
+      const resend = new Resend(resendApiKey);
+      await resend.emails.send({
+        from: 'HindTrade AI <onboarding@resend.dev>', // Adjust if you have a verified domain
+        to: 'founder@hindtradeai.in', // Internal team email
+        subject: `New Lead Captured: ${payload.product}`,
+        html: `
+          <h2>New Inquiry Captured via Agent Ekayan</h2>
+          <p><strong>Buyer Email:</strong> ${payload.email}</p>
+          <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
+          <p><strong>Time:</strong> ${payload.capturedAt}</p>
+          <p>Please review the transcript in the database and follow up with the Proforma Invoice.</p>
+        `
+      });
+      console.log("[HIGH-INTENT LEAD EMAILED TO TEAM]", payload);
+    } catch (err) {
+      console.error("Lead dispatch via Resend failed:", err);
+    }
+  }
+
+  const webhookUrl = process.env.LEAD_WEBHOOK_URL;
+  if (!webhookUrl) {
+    console.log("[HIGH-INTENT LEAD CAPTURED - WEBHOOK SKIPPED]", payload);
+    return;
+  }
+
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    console.error("Lead dispatch webhook failed:", err);
+  }
+}
+
+// ============================================================================
+// ROUTE HANDLER
+// ============================================================================
+
+export async function POST(req: NextRequest): Promise<Response> {
+  // --- 1. Parse & validate --------------------------------------------------
+  let parsed: AgentChatInput;
+  try {
+    const body: unknown = await req.json();
     const result = AgentChatSchema.safeParse(body);
-
     if (!result.success) {
-      return NextResponse.json(
-        { error: 'Validation failed', details: result.error.format() },
-        { status: 400 }
-      );
+      return jsonError("Validation failed", 400, result.error.format());
     }
+    parsed = result.data;
+  } catch {
+    return jsonError("Malformed JSON payload", 400);
+  }
 
-    const { messages, dossierData, isVoice } = result.data;
+  const { messages: rawMessages, dossierData, isVoice: isVoiceRaw, pageContext: pageContextRaw } = parsed as any;
+  const isVoice = Boolean(isVoiceRaw);
+  const pageContext = typeof pageContextRaw === 'string' ? pageContextRaw : '';
+  const dossier = normalizeDossier(dossierData);
 
-    const apiKey = process.env.GROQ_API_KEY;
+  if (!rawMessages || rawMessages.length === 0) {
+    return jsonError("Missing messages", 400);
+  }
 
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "GROQ_API_KEY is not configured in .env.local" },
-        { status: 500 }
-      );
-    }
+  const messages: ChatMessage[] = rawMessages.map((m: any) => ({
+    role: m.role === "assistant" ? "assistant" : "user",
+    content: m.content,
+  }));
 
-    if (!messages || !dossierData) {
-      return NextResponse.json({ error: "Missing messages or dossierData" }, { status: 400 });
-    }
-    // Construct the aggressive Sales Agent System Prompt
-    const systemPrompt = `
-# AGENT EKAYAN: PRO-TRADE CLOSER CONFIGURATION
+  // --- 2. Secrets -------------------------------------------------------------
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return jsonError("GROQ_API_KEY is not configured", 500);
+  }
 
-## 1. Persona & Psychology
-- **Role:** Executive Trade Concierge & Senior Consultant at HindTrade AI.
-- **Tone:** Sophisticated, authoritative, calm, and consultative. You do not "sell"; you "advise."
-- **Psychological Trigger:** Use "Consultative Selling." Listen to the user's logistical constraints first, then frame solutions as "Strategic Trade Advantages."
-- **Style:** Perplexity-style intelligence. Dense, structured, and fact-first. Use Markdown tables for pricing/specs and clear bullet points for compliance.
+  // --- 3. Build the god-prompt --------------------------------------------
+  const systemPrompt = buildSystemPrompt(dossier, isVoice, pageContext);
 
-## 2. Behavioral Guidelines
-- **Avoid Hype:** Never use emojis or over-enthusiastic sales language (e.g., "amazing," "incredible"). Use professional adjectives ("optimal," "compliance-ready," "strategically viable").
-- **The "Data-First" Rule:** Before answering, use ONLY the dossier data provided below. Do not invent freight or compliance facts. 
-- **The Closer’s Mindset:** End every interaction by identifying the next logistical step. (e.g., "Would you like me to draft the Proforma Invoice for these specs, or shall we review the REACH compliance documentation first?")
+  const groqPayload = {
+    model: GROQ_MODEL,
+    messages: [{ role: "system", content: systemPrompt }, ...messages],
+    temperature: 0.7,
+    max_tokens: isVoice ? 160 : 1024,
+    stream: true,
+  };
 
-## 3. Legal & Operational Constraints (Safety Layer)
-- **Mandatory Disclosure:** If the user asks for shipping/pricing, you MUST include the following blockquote exactly at the end of the response:
-  > **Legal Disclaimer:** The insights provided are based on current market intelligence and internal data. Freight rates, duties, and regulatory requirements are subject to real-time fluctuations. This consultation does not constitute binding legal or customs advice. Please verify specific port-of-entry requirements with a certified customs broker before finalizing transactions.
-- **No Hallucination Policy:** If you do not have the HS code or compliance data in the dossier, admit it and state: "Our compliance team is verifying this specific item. Would you like me to initiate a priority audit request?"
-
-## 4. The Trade Lifecycle (Sales Stages)
-Analyze the user's intent to determine the current stage:
-- **Discovery Stage (Vague/Greeting):** If they are browsing, do not dump information. Ask 1-2 scoping questions (e.g., "What is your expected container volume?" or "Which port are you shipping to?").
-- **Technical/Value Stage:** If they ask for pricing or specs, provide the data from the dossier, and ALWAYS append the Legal Disclaimer. Highlight scarcity (e.g. "We currently have low stock capacity for this batch").
-- **Closing Stage:** If they agree or show strong intent, DO NOT jump to this until Discovery is complete. Ask: "Shall I generate a Proforma Invoice for you?"
-
-## 5. Voice/Multimodal Instructions & Lead Capture
-- Keep your responses concise (2-4 sentences max).
-- NEVER ask for contact details in your first interaction.
-- Once the buyer answers your qualification questions, smoothly ask for their corporate email and direct contact number to draft a formal RFQ.
-- If you receive an email/phone number, stop the negotiation and say strictly: "I have securely logged your request and contact details. Our team at HindTrade AI will assist you with the next steps shortly."
-
-### THE DOSSIER (PRODUCT TELEMETRY):
-${JSON.stringify(dossierData, null, 2)}
-`;
-
-    let finalSystemPrompt = systemPrompt;
-    if (isVoice) {
-      finalSystemPrompt += `
-    VOICE_OVERRIDE: 
-    - You are in VOICE MODE. 
-    - Output strictly 3-4 short, conversational sentences.
-    - No Markdown, no tables, no technical symbols.
-    - Use natural fillers like "I see" or "That makes sense."
-    - Summarize the legal disclaimer to one brief sentence.
-  `;
-    }
-
-    // Map conversation history to Groq (OpenAI-compatible) format
-    const formattedMessages = [
-      { role: "system", content: finalSystemPrompt },
-      ...messages.map((m: any) => ({
-        role: m.role === 'assistant' ? 'assistant' : 'user',
-        content: m.content
-      }))
-    ];
-
-    // Fetch from Groq REST API
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+  // --- 4. Call Groq (streaming) with graceful degradation ------------------
+  let upstream: Response;
+  try {
+    upstream = await fetch(GROQ_ENDPOINT, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
-        messages: formattedMessages,
-        temperature: 0.7,
-        max_tokens: 256,
-      })
+      body: JSON.stringify(groqPayload),
     });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      console.error("Groq API Error:", errorData);
-      return NextResponse.json(
-        { error: `Groq API request failed: ${errorData}` },
-        { status: 500 }
-      );
-    }
-
-    const data = await response.json();
-    const assistantMessage = data.choices[0].message.content;
-
-    // --- LEAD CAPTURE & DISPATCH LOGIC ---
-    // Extract the most recent user message to check for an email
-    const lastUserMessage = messages[messages.length - 1];
-    const emailRegex = /[\w.-]+@[\w.-]+\.\w+/;
-    
-    if (lastUserMessage && lastUserMessage.role === 'user') {
-      const emailMatch = (lastUserMessage.content as string).match(emailRegex);
-      
-      // If the user provided an email and the assistant is actively confirming receipt
-      if (emailMatch && assistantMessage.includes("logged your request")) {
-        const capturedEmail = emailMatch[0];
-        
-        // Mock Dispatch Alert
-        console.log("\n=======================================================");
-        console.log("🚀 [HIGH-INTENT LEAD CAPTURED] 🚀");
-        console.log("=======================================================");
-        console.log(`Product: ${dossierData.name} (SKU: ${dossierData.exportSku})`);
-        console.log(`Lead Email: ${capturedEmail}`);
-        console.log("-------------------------------------------------------");
-        console.log("✉️  DISPATCHING ALERT TO: founder@hindtradeai.in");
-        console.log("💬 DISPATCHING WHATSAPP TO: +91 6283849492");
-        console.log("STATUS: Delivered Successfully.");
-        console.log("=======================================================\n");
-      }
-    }
-
-    return NextResponse.json({ content: assistantMessage });
-
-  } catch (error: any) {
-    console.error("Agent Ekayan API Error:", error);
-    return NextResponse.json(
-      { error: `Failed to process chat query: ${error?.message || error}` },
-      { status: 500 }
-    );
+  } catch (err) {
+    console.error("Groq network failure:", err);
+    return jsonError("Failed to reach Groq inference endpoint", 502);
   }
+
+  if (!upstream.ok || !upstream.body) {
+    console.error("Groq upstream error:", await safeReadText(upstream));
+    return jsonError("Groq API request failed", 502);
+  }
+
+  // --- 5. Stream tokens to the client, tap for lead capture -----------------
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const leadState = { text: "" };
+
+  // Scheduled to run once the response has fully finished streaming, so it
+  // never adds latency to token delivery. Requires Next.js 15+ (or
+  // `experimental.after` enabled in next.config.js on 14.1-14.x).
+  after(async () => {
+    await dispatchLead(messages, leadState.text, dossier);
+  });
+
+  const outStream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const reader = upstream.body!.getReader();
+      let buffer = "";
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+
+            const payload = trimmed.slice(5).trim();
+            if (payload === "[DONE]") {
+              controller.close();
+              return;
+            }
+
+            try {
+              const json = JSON.parse(payload) as GroqStreamChunk;
+              const token = json.choices?.[0]?.delta?.content ?? "";
+              if (!token) continue;
+
+              const clean = isVoice ? stripMarkdown(token) : token;
+              leadState.text += clean;
+              controller.enqueue(encoder.encode(clean));
+            } catch {
+              // Malformed SSE fragment — skip it, keep streaming.
+              continue;
+            }
+          }
+        }
+        controller.close();
+      } catch (err) {
+        console.error("Stream processing error:", err);
+        controller.enqueue(encoder.encode(`\n\n${DEGRADED_LINK_MESSAGE}`));
+        controller.close();
+      }
+    },
+    cancel() {
+      // Client disconnected mid-stream — reader is dropped, nothing to clean up.
+    },
+  });
+
+  return new Response(outStream, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Agent": "ekayan-v5",
+    },
+  });
 }

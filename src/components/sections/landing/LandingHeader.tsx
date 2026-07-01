@@ -30,18 +30,12 @@ export function LandingHeader() {
           <Link href="/#problem" className="hover:text-white transition-colors min-h-[44px] flex items-center">Problem</Link>
           <Link href="/#solution" className="hover:text-white transition-colors min-h-[44px] flex items-center">Solution</Link>
           <Link href="/showroom" className="hover:text-white transition-colors min-h-[44px] flex items-center">Industry</Link>
-          <Link href="/showroom" className="hover:text-white transition-colors font-semibold text-white min-h-[44px] flex items-center">Inventory</Link>
+          <Link href="/chat" className="hover:text-white transition-colors min-h-[44px] flex items-center">Talk with Agent</Link>
           <Link href="/#journey" className="hover:text-white transition-colors min-h-[44px] flex items-center">Our Journey</Link>
         </nav>
-        
-        <div className="hidden md:flex items-center gap-4">
-          <button
-            onClick={() => router.push('/showroom')}
-            className="bg-transparent border border-white/20 text-white font-mono text-xs tracking-[0.2em] uppercase px-6 py-2 rounded-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300 min-h-[44px] flex items-center justify-center"
-          >
-            EXPLORE INVENTORY
-          </button>
-        </div>
+
+        {/* Empty Spacer to Balance Flex justify-between and Keep Nav Centered */}
+        <div className="hidden md:flex items-center w-[150px]"></div>
 
         {/* Mobile Hamburger Button */}
         <button 
@@ -67,17 +61,9 @@ export function LandingHeader() {
               <Link href="/#problem" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Problem</Link>
               <Link href="/#solution" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Solution</Link>
               <Link href="/showroom" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Industry</Link>
-              <Link href="/showroom" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Inventory</Link>
+              <Link href="/chat" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Talk with Agent</Link>
               <Link href="/#journey" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Our Journey</Link>
             </nav>
-            <div className="flex flex-col items-center gap-4 mt-8 px-6 pb-24">
-              <button
-                onClick={() => { setIsMenuOpen(false); router.push('/showroom'); }}
-                className="w-full bg-transparent border border-white/20 text-white font-mono text-xs tracking-[0.2em] uppercase px-5 py-2.5 rounded-sm hover:bg-white/5 hover:border-white/40 transition-all duration-300 min-h-[48px] flex items-center justify-center"
-              >
-                EXPLORE INVENTORY
-              </button>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

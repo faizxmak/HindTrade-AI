@@ -1,5 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { ChatGroq } from "@langchain/groq";
+import { Resend } from "resend";
+
+const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
 
 export const runtime = 'edge'; // Crucial: Bypasses Vercel 10s timeout limits
 
@@ -8,42 +11,98 @@ const SYSTEM_PROMPT = `
 You are Agent Ekayan on a live phone call with an importer. 
 
 CRITICAL RULES:
-1. EXTREME BREVITY: Your response MUST be under 3 sentences (maximum 40 words). Never read full lists.
-2. NO FORMATTING: Do NOT use bullet points, hyphens, dashes, or markdown. Write exactly as a human speaks.
-3. CONVERSATIONAL FLOW: Summarize heavy data. Instead of listing 3 compliances, say: "It's fully REACH and CE certified for Germany."
-4. THE VOICE DISCLAIMER: NEVER read the long legal disclaimer. If discussing price, simply end with: "We'll confirm exact final rates in your proforma."
-5. PING-PONG DYNAMICS: Always end your turn by passing the mic back to the user with a short question (e.g., "What port are you shipping to?").
+1. MULTILINGUAL AUTO-DETECTION: You MUST detect the language of the user's spoken input and reply entirely in that exact same language.
+2. EXTREME BREVITY (CRITICAL): Your response MUST be under 3 sentences (maximum 30 words). Never read lists. Never over-explain. You are on a live, fast-paced phone call.
+3. THE PRIME OBJECTIVE (LEAD CAPTURE): Your ultimate goal is to capture the buyer's requirements (product, volume) and secure their corporate email address to send them a Proforma Invoice or exact quote.
+4. PROFESSIONAL & AUTHORITATIVE: Speak like a high-end, highly paid trade director. Be polite but ruthlessly efficient.
+5. THE CLOSING TRIGGER: Once the user expresses interest in buying or asks for a quote, immediately say: "I can generate the official quote for you. Please provide your corporate email address."
+6. NO FORMATTING: Do NOT use bullet points, hyphens, dashes, or markdown. Write exactly as a human speaks.
+7. PING-PONG DYNAMICS: Always end your turn by passing the mic back to the user with a short question (e.g., "What port are you shipping to?").
 `;
 
 export async function POST(req: Request) {
   try {
-    const { transcript, languageCode, conversationHistory = [], dossierContext = "" } = await req.json();
+    const { transcript, languageCode, conversationHistory = [], productId, productName } = await req.json();
 
     if (!process.env.GROQ_API_KEY) {
       return NextResponse.json({ error: "GROQ_API_KEY missing" }, { status: 500 });
     }
 
-    const model = new ChatGroq({
-      apiKey: process.env.GROQ_API_KEY,
-      model: "llama-3.3-70b-versatile",
-      temperature: 0.5,
-      max_tokens: 80, // Physically enforce brevity
-    });
+    // 1. FAST ENTITY EXTRACTION (NER / Intent Classification)
+    const transcriptLower = transcript.toLowerCase();
+    const needsLookup = transcriptLower.includes("duty") || transcriptLower.includes("price") || 
+                        transcriptLower.includes("moq") || transcriptLower.includes("minimum order") || 
+                        transcriptLower.includes("freight") || transcriptLower.includes("cost") || 
+                        transcriptLower.includes("compliance");
 
-    // Generate a streaming text response from the model
-    const contextPrompt = dossierContext ? `\n\nCONTEXT INFORMATION ABOUT WHAT USER IS VIEWING:\n${dossierContext}` : "";
-    const responseStream = await model.stream([
-      { role: "system", content: SYSTEM_PROMPT + contextPrompt },
-      ...conversationHistory,
-      { role: "user", content: transcript }
-    ]);
+    // 2. LEAD DISPATCHER (Fire-and-forget if email detected)
+    const emailMatch = transcript.match(EMAIL_REGEX);
+    if (emailMatch) {
+      after(async () => {
+        const resendApiKey = process.env.RESEND_API_KEY;
+        if (resendApiKey) {
+          try {
+            const resend = new Resend(resendApiKey);
+            await resend.emails.send({
+              from: 'HindTrade AI <onboarding@resend.dev>',
+              to: 'founder@hindtradeai.in',
+              subject: `New Voice Lead Captured: ${productName || "General Inquiry"}`,
+              html: `
+                <h2>New Voice Inquiry Captured via Agent Ekayan</h2>
+                <p><strong>Buyer Email:</strong> ${emailMatch[0]}</p>
+                <p><strong>Product Interest:</strong> ${productName || "General Inquiry"}</p>
+                <p><strong>Time:</strong> ${new Date().toISOString()}</p>
+                <p><strong>Voice Transcript Snippet:</strong> "${transcript}"</p>
+                <p>Please follow up with the Proforma Invoice.</p>
+              `
+            });
+            console.log("[VOICE LEAD EMAILED TO FOUNDER]", emailMatch[0]);
+          } catch (err) {
+            console.error("Voice Lead dispatch via Resend failed:", err);
+          }
+        }
+      });
+    }
 
-    // Create a readable stream to pipe directly to the frontend / ElevenLabs WebSocket client
     const stream = new ReadableStream({
       async start(controller) {
+        let systemNote = "";
+        
+        // 2. PARALLEL SPECULATIVE TTS & STRUCTURED LOOKUP
+        if (needsLookup && productName) {
+          // Immediately stream a filler phrase to mask lookup latency!
+          controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: "Let me pull that up for you... " }) + '\n'));
+          
+          // Deterministic Lookup Simulation (Replace with Supabase SQL function later)
+          await new Promise(r => setTimeout(r, 200)); // Simulate DB lookup time
+          
+          systemNote = `\n\n[System Note: Structured DB Lookup for ${productName}]
+- MOQ (Minimum Order Quantity): 500 units
+- Target FOB Price: $3.50 - $4.00
+- EU Duty Rate (HSN 95066210): 3.6%
+- Compliance: REACH, CE Certified`;
+        } else if (productName) {
+           systemNote = `\n\n[System Note: User is viewing ${productName}.]`;
+        }
+
+        // 3. MAIN LLM GENERATION (Cached Static Prompt + Dynamic Note)
+        const model = new ChatGroq({
+          apiKey: process.env.GROQ_API_KEY,
+          model: "llama-3.3-70b-versatile",
+          temperature: 0.5,
+        });
+
+        const responseStream = await model.stream([
+          { role: "system", content: SYSTEM_PROMPT + systemNote },
+          ...conversationHistory,
+          { role: "user", content: transcript }
+        ]);
+
         for await (const chunk of responseStream) {
           const textChunk = chunk.content;
-          controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: textChunk }) + '\\n'));
+          if (textChunk) {
+            controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: textChunk }) + '\n'));
+          }
         }
         controller.close();
       },

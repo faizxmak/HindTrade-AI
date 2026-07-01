@@ -223,8 +223,12 @@ export const FeeRateCardSchema = z.object({
 // 8. COMMUNICATION SCHEMAS
 // ─────────────────────────────────────────────────────────────────────────────
 export const AgentChatSchema = z.object({
-  messages: z.array(z.record(z.string(), z.any())),
-  dossierData: z.record(z.string(), z.any())
+  messages: z.array(z.object({
+    role: z.enum(['user', 'assistant', 'system']),
+    content: z.string()
+  })),
+  dossierData: z.record(z.string(), z.any()),
+  isVoice: z.boolean().optional()
 }).passthrough();
 
 export const LeadCaptureSchema = z.object({

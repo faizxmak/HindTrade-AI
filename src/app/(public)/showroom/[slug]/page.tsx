@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchProductById, fetchProductBySlug } from "@/lib/services/inventory.service";
-import { ChevronRight, ArrowRight } from "lucide-react";
+import { LandingHeader } from "@/components/sections/landing/LandingHeader";
 
 // Dossier Modules
 import dynamic from "next/dynamic";
@@ -61,33 +61,7 @@ export default async function TradeDossierPage({ params }: PageProps) {
   return (
     <div className="min-h-screen w-full overflow-clip bg-[#050505] text-white selection:bg-[#D4CAA3]/30 selection:text-white pb-32">
       {/* ── TOP NAV ── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 h-14 border-b border-white/[0.06] bg-black/80 backdrop-blur-xl">
-        <Link href="/showroom" className="flex items-center gap-3 group">
-          <span className="font-serif text-sm tracking-widest text-white/70 uppercase group-hover:text-white transition-colors">
-            HINDTRADE AI
-          </span>
-          <span className="text-white/10">|</span>
-          <span className="font-serif text-sm tracking-widest text-white/50 uppercase hidden sm:inline">
-            Trade Operating System
-          </span>
-        </Link>
-
-        {/* Breadcrumb */}
-        <div className="hidden md:flex items-center gap-2">
-          <Link href="/showroom" className="font-sans text-xs tracking-wider uppercase text-white/40 hover:text-white/80 transition-colors">
-            Showroom
-          </Link>
-          <ChevronRight className="w-3 h-3 text-white/20" />
-          <Link href={`/showroom?hsn=${asset.hsn_code}`} className="font-sans text-xs tracking-wider uppercase text-white/40 hover:text-white/80 transition-colors">
-            {asset.hsn_code ? `HSN ${asset.hsn_code}` : 'Uncategorized'}
-          </Link>
-          <ChevronRight className="w-3 h-3 text-white/20" />
-          <span className="font-sans text-xs tracking-wider uppercase text-white/80">
-            {asset.name}
-          </span>
-        </div>
-
-      </nav>
+      <LandingHeader />
 
       {/* ── DOSSIER LAYOUT ── */}
       <div className="flex flex-col lg:grid lg:grid-cols-12 pt-14 max-w-[1600px] mx-auto">
