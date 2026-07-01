@@ -44,11 +44,14 @@ export async function POST(req: Request) {
         }
 
         // 3. Build Centralized Prompt
+        const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+        const emailAlreadyCaptured = conversationHistory.some((m: any) => m.role === 'user' && emailRegex.test(m.content));
+
         const systemPromptStr = buildSystemPrompt({
           dossier: { name: productName } as any, // Extend with real dossier lookup if needed
           isVoice: true,
           pageContext: 'Voice Call',
-          leadState: { emailAlreadyCaptured: false }
+          leadState: { emailAlreadyCaptured }
         });
 
         // 4. MAIN LLM GENERATION (LangChain Native)

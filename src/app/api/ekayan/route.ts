@@ -147,11 +147,14 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   // --- 3. Build the god-prompt ------------------------------------------------
+  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+  const emailAlreadyCaptured = messages.some(m => m.role === 'user' && emailRegex.test(m.content));
+
   const systemPrompt = buildSystemPrompt({
     dossier: dossier as any,
     isVoice,
     pageContext,
-    leadState: { emailAlreadyCaptured: false }
+    leadState: { emailAlreadyCaptured }
   });
 
   // --- 4. Call Groq (Langchain Streaming + Tools) ---------------------------
