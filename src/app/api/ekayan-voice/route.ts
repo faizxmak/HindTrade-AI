@@ -71,6 +71,27 @@ export async function POST(req: Request) {
           console.error("[CRITICAL] Fetch to Resend failed completely:", err);
         }
       }
+
+      // --- GENERIC WEBHOOK (MAKE.COM / ZAPIER) ---
+      const webhookUrl = process.env.LEAD_WEBHOOK_URL;
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ 
+              product: productName || "General Inquiry",
+              sku: "N/A",
+              email: emailMatch[0],
+              capturedAt: new Date().toISOString(),
+              chatLogText: transcript 
+            }),
+          });
+          console.log("[SUCCESS] Voice Lead routed to Webhook!");
+        } catch (err) {
+          console.error("Webhook Dispatch Failed:", err);
+        }
+      }
     }
 
     const stream = new ReadableStream({

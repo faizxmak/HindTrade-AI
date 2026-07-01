@@ -327,6 +327,21 @@ export async function POST(req: NextRequest): Promise<Response> {
         console.error("WhatsApp Dispatch Failed:", waError);
       }
     }
+
+    // --- GENERIC WEBHOOK (MAKE.COM / ZAPIER) ---
+    const webhookUrl = process.env.LEAD_WEBHOOK_URL;
+    if (webhookUrl) {
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, chatLogText }),
+        });
+        console.log("[SUCCESS] Lead routed to Webhook!");
+      } catch (err) {
+        console.error("Webhook Dispatch Failed:", err);
+      }
+    }
   }
 
   // --- 3. Build the god-prompt --------------------------------------------
