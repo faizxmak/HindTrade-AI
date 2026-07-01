@@ -257,28 +257,22 @@ export default function ChatOS() {
                 I'm Ekayan, your intelligence agent for global trade. I analyze compliance, estimate door-to-door freight, and connect you securely with verified Indian manufacturers.
               </p>
               
-              {/* ACTION CARDS (Desktop Boxes vs Mobile Pills) */}
-              <div className="w-full mt-4 flex overflow-x-auto hide-scrollbar snap-x gap-2 md:gap-4 px-2 md:px-0 pb-4 md:grid md:grid-cols-3">
+              {/* ACTION CARDS (Universal Horizontal Pill Slider) */}
+              <div className="w-full mt-4 flex overflow-x-auto hide-scrollbar snap-x gap-2 md:gap-4 px-2 md:px-0 pb-4 md:justify-center">
                 {SUGGESTED_PROMPTS.map((prompt, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSuggestedPrompt(prompt.title)}
-                    className="flex-shrink-0 snap-center md:snap-align-none
-                      flex items-center md:flex-col md:items-start md:justify-between
-                      px-5 py-3 md:p-5 
-                      rounded-full md:rounded-2xl 
+                    className="flex-shrink-0 snap-center
+                      flex items-center gap-2
+                      px-5 py-3 md:px-6 md:py-4 
+                      rounded-full 
                       border border-white/10 bg-white/[0.02] 
                       hover:bg-white/[0.06] hover:border-white/20 
-                      transition-all duration-300 group whitespace-nowrap md:whitespace-normal"
+                      transition-all duration-300 group whitespace-nowrap"
                   >
-                    <div className="flex items-center gap-2">
-                      {idx === 0 && <PhoneCall className="w-4 h-4 text-[#D4CAA3] md:hidden" />}
-                      <h3 className="text-white font-serif md:mb-2 text-sm md:text-base">{prompt.title}</h3>
-                    </div>
-                    {/* Subtitle strictly hidden on mobile to achieve the Pill Button effect */}
-                    <p className="hidden md:block text-[13px] text-zinc-400 group-hover:text-zinc-300 font-light leading-relaxed text-left">
-                      {prompt.subtitle}
-                    </p>
+                    {idx === 0 && <PhoneCall className="w-4 h-4 text-[#D4CAA3]" />}
+                    <h3 className="text-white font-serif text-sm md:text-base">{prompt.title}</h3>
                   </button>
                 ))}
               </div>
