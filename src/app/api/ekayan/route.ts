@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse, after } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
@@ -198,71 +198,6 @@ async function safeReadText(res: Response): Promise<string> {
   }
 }
 
-/** Fire-and-forget lead dispatch. Runs via \`after()\` so it never blocks or
- * delays token delivery to the client. Posts to LEAD_WEBHOOK_URL if
- * configured (e.g. a Supabase Edge Function or n8n/Zapier hook); otherwise
- * falls back to a structured console log for local/dev visibility. */
-async function dispatchLead(
-  messages: ChatMessage[],
-  assembledText: string,
-  dossier: DossierData
-): Promise<void> {
-  const lastUserMessage = [...messages].reverse().find((m) => m.role === "user");
-  if (!lastUserMessage) return;
-
-  const emailMatch = lastUserMessage.content.match(EMAIL_REGEX);
-  if (!emailMatch) return;
-
-  const payload = {
-    product: dossier.name || "Landing Page Inquiry",
-    sku: dossier.exportSku || "N/A",
-    email: emailMatch[0],
-    capturedAt: new Date().toISOString(),
-  };
-
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (resendApiKey) {
-    try {
-      const resend = new Resend(resendApiKey);
-      const { data, error } = await resend.emails.send({
-        from: 'HindTrade AI <onboarding@resend.dev>', // Adjust if you have a verified domain
-        to: 'harshitsinghnitj@gmail.com', // Internal team email
-        subject: `New Lead Captured: ${payload.product}`,
-        html: `
-          <h2>New Inquiry Captured via Agent Ekayan</h2>
-          <p><strong>Buyer Email:</strong> ${payload.email}</p>
-          <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
-          <p><strong>Time:</strong> ${payload.capturedAt}</p>
-          <p>Please follow up with the Proforma Invoice.</p>
-        `
-      });
-      if (error) {
-        console.error("[RESEND ERROR API RESPONSE]:", error);
-      } else {
-        console.log("[HIGH-INTENT LEAD EMAILED TO TEAM]", payload, data);
-      }
-    } catch (err) {
-      console.error("Lead dispatch via Resend failed:", err);
-    }
-  }
-
-  const webhookUrl = process.env.LEAD_WEBHOOK_URL;
-  if (!webhookUrl) {
-    console.log("[HIGH-INTENT LEAD CAPTURED - WEBHOOK SKIPPED]", payload);
-    return;
-  }
-
-  try {
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch (err) {
-    console.error("Lead dispatch webhook failed:", err);
-  }
-}
-
 // ============================================================================
 // ROUTE HANDLER
 // ============================================================================
@@ -299,6 +234,56 @@ export async function POST(req: NextRequest): Promise<Response> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return jsonError("GROQ_API_KEY is not configured", 500);
+  }
+
+  // --- 2.5 Edge-Safe Synchronous Lead Capture ------------------------------
+  // Intercept the email BEFORE streaming to prevent Vercel Zombie execution.
+  const lastUserMessage = messages.findLast((m: any) => m.role === "user");
+  const emailMatch = lastUserMessage?.content.match(EMAIL_REGEX);
+
+  if (emailMatch) {
+    const payload = {
+      product: dossier.name || "Landing Page Inquiry",
+      sku: dossier.exportSku || "N/A",
+      email: emailMatch[0],
+      capturedAt: new Date().toISOString(),
+    };
+
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (resendApiKey) {
+      console.log(`[SYSTEM] Email detected: ${payload.email}. Triggering secure lead capture...`);
+      try {
+        const resendResponse = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: 'HindTrade AI <onboarding@resend.dev>', 
+            to: 'harshitsinghnitj@gmail.com',
+            subject: `🚨 NEW HIGH-INTENT LEAD: ${payload.email}`,
+            html: `
+              <h3>HindTrade AI Lead Captured</h3>
+              <p><strong>Buyer Email:</strong> ${payload.email}</p>
+              <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
+              <p><strong>Recent Chat Context:</strong> ${lastUserMessage.content}</p>
+              <hr/>
+              <p><em>Agent Ekayan automated dispatch system.</em></p>
+            `
+          }),
+        });
+
+        const resendData = await resendResponse.json();
+        if (!resendResponse.ok) {
+          console.error("[CRITICAL] Resend API rejected the request:", resendData);
+        } else {
+          console.log("[SUCCESS] Lead routed to founder inbox.");
+        }
+      } catch (emailError) {
+        console.error("[CRITICAL] Fetch to Resend failed completely:", emailError);
+      }
+    }
   }
 
   // --- 3. Build the god-prompt --------------------------------------------
@@ -338,12 +323,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const decoder = new TextDecoder();
   const leadState = { text: "" };
 
-  // Scheduled to run once the response has fully finished streaming, so it
-  // never adds latency to token delivery. Requires Next.js 15+ (or
-  // `experimental.after` enabled in next.config.js on 14.1-14.x).
-  after(async () => {
-    await dispatchLead(messages, leadState.text, dossier);
-  });
+  // We already fired the email synchronously before the stream, so no need for `after()`.
 
   const outStream = new ReadableStream<Uint8Array>({
     async start(controller) {

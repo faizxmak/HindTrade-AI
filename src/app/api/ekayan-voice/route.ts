@@ -1,6 +1,5 @@
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 import { ChatGroq } from "@langchain/groq";
-import { Resend } from "resend";
 
 const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
 
@@ -38,34 +37,40 @@ export async function POST(req: Request) {
     // 2. LEAD DISPATCHER (Fire-and-forget if email detected)
     const emailMatch = transcript.match(EMAIL_REGEX);
     if (emailMatch) {
-      after(async () => {
-        const resendApiKey = process.env.RESEND_API_KEY;
-        if (resendApiKey) {
-          try {
-            const resend = new Resend(resendApiKey);
-            const { data, error } = await resend.emails.send({
+      const resendApiKey = process.env.RESEND_API_KEY;
+      if (resendApiKey) {
+        console.log(`[SYSTEM] Voice Email detected: ${emailMatch[0]}. Triggering secure lead capture...`);
+        try {
+          const resendResponse = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
               from: 'HindTrade AI <onboarding@resend.dev>',
               to: 'harshitsinghnitj@gmail.com',
-              subject: `New Voice Lead Captured: ${productName || "General Inquiry"}`,
+              subject: `🚨 NEW VOICE LEAD: ${productName || "General Inquiry"}`,
               html: `
-                <h2>New Voice Inquiry Captured via Agent Ekayan</h2>
+                <h3>HindTrade AI Voice Lead Captured</h3>
                 <p><strong>Buyer Email:</strong> ${emailMatch[0]}</p>
                 <p><strong>Product Interest:</strong> ${productName || "General Inquiry"}</p>
-                <p><strong>Time:</strong> ${new Date().toISOString()}</p>
                 <p><strong>Voice Transcript Snippet:</strong> "${transcript}"</p>
-                <p>Please follow up with the Proforma Invoice.</p>
+                <hr/>
+                <p><em>Agent Ekayan automated dispatch system.</em></p>
               `
-            });
-            if (error) {
-              console.error("[RESEND ERROR API RESPONSE]:", error);
-            } else {
-              console.log("[VOICE LEAD EMAILED TO FOUNDER]", emailMatch[0], data);
-            }
-          } catch (err) {
-            console.error("Voice Lead dispatch via Resend failed:", err);
+            })
+          });
+          const resendData = await resendResponse.json();
+          if (!resendResponse.ok) {
+            console.error("[CRITICAL] Resend API rejected the request:", resendData);
+          } else {
+            console.log("[SUCCESS] Voice Lead routed to founder inbox.", emailMatch[0]);
           }
+        } catch (err) {
+          console.error("[CRITICAL] Fetch to Resend failed completely:", err);
         }
-      });
+      }
     }
 
     const stream = new ReadableStream({
