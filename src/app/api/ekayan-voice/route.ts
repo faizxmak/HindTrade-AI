@@ -76,9 +76,11 @@ export async function POST(req: Request) {
         }
 
         let fullChunk: AIMessageChunk | null = null;
+        let hasEmittedText = false;
 
         for await (const chunk of responseStream) {
           if (chunk.content) {
+            hasEmittedText = true;
             controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: chunk.content.toString() }) + '\n'));
           }
           if (!fullChunk) {
@@ -89,6 +91,9 @@ export async function POST(req: Request) {
         }
 
         if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
+          if (!hasEmittedText) {
+             controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: "Got it. I've noted that down for you. What else would you like to discuss?" }) + '\n'));
+          }
           for (const tc of fullChunk.tool_calls) {
             if (tc.name === "capture_lead") {
                const args = tc.args;
