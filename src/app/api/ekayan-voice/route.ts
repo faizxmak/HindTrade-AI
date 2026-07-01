@@ -102,11 +102,19 @@ export async function POST(req: Request) {
                const args = tc.args;
                if (args.email) {
                   console.log("[AGENT EKAYAN VOICE] Lead Captured via TOOL: " + args.email);
+                  const fullLogText = conversationHistory.map((m: any) => {
+                    const cleanContent = m.content
+                      .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
+                      .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
+                      .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
+                    return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
+                  }).join('\n\n');
+
                   await dispatchUnifiedLead({
                     email: args.email,
                     product: args.productInterest || productName || "Voice Inquiry",
                     sku: "N/A",
-                    chatLogText: transcript,
+                    chatLogText: fullLogText,
                     isVoice: true,
                     capturedAt: new Date().toISOString()
                   });

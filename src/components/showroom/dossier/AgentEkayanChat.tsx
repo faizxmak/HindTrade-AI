@@ -90,7 +90,18 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
       fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailMatch[0] })
+        body: JSON.stringify({ 
+          email: emailMatch[0],
+          product: dossierData.name || "Frontend Inquiry",
+          sku: dossierData.exportSku || "N/A",
+          chatLogText: messages.map((m) => {
+            const cleanContent = m.content
+              .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
+              .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
+              .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
+            return `${m.role.toUpperCase()}: ${cleanContent}`;
+          }).join('\n\n')
+        })
       }).catch(err => console.error("Lead trigger failed:", err));
     }
     // ---------------------------------------

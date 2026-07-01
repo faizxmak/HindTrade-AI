@@ -211,9 +211,13 @@ export async function POST(req: NextRequest): Promise<Response> {
                const args = tc.args;
                if (args.email) {
                   console.log("[AGENT EKAYAN] Lead Captured via TOOL: " + args.email);
-                  const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
-                    (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + m.content
-                  ).join('\n\n');
+                  const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => {
+                    const cleanContent = m.content
+                      .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
+                      .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
+                      .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
+                    return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
+                  }).join('\n\n');
             
                   await dispatchUnifiedLead({
                     email: args.email,
