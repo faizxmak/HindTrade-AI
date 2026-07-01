@@ -56,7 +56,7 @@ interface ApiErrorBody {
 // ============================================================================
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GROQ_MODEL = "llama-3.1-8b-instant";
 const DEGRADED_LINK_MESSAGE =
   "Neural link temporarily degraded. Re-establishing secure trade channel — please resend your last message.";
 // ============================================================================
@@ -174,7 +174,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   let responseStream;
   try {
     responseStream = await model.stream(langchainMessages);
-  } catch (err) {
+  } catch (err: any) {
     console.error("Groq network failure:", err);
     return jsonError("Failed to reach Groq inference endpoint", 502);
   }
