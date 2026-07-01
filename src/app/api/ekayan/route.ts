@@ -56,7 +56,7 @@ interface ApiErrorBody {
 // ============================================================================
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.1-8b-instant";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
 const DEGRADED_LINK_MESSAGE =
   "Neural link temporarily degraded. Re-establishing secure trade channel — please resend your last message.";
 // ============================================================================
