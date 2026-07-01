@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 import { useProductStore } from "@/lib/store";
 import { fetchProductById } from '@/lib/services/inventory.service';
 import { ProductIngestionWizard } from '@/components/dashboard/ProductIngestionWizard';

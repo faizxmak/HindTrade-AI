@@ -1,8 +1,10 @@
 "use client";
 
 import React, { Suspense } from "react";
-import dynamic from "next/dynamic";
+import dynamicImport from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+
+export const dynamic = "force-dynamic";
 import { INDUSTRIES, SECTORS } from "@/lib/industries";
 
 // Static imports for immediate Hero loading
@@ -12,13 +14,13 @@ import { HeroSection } from "@/components/showroom/landing/HeroSection";
 import { Footer } from "@/components/sections/landing/Footer";
 
 // Lazy Loaded Components
-const CinematicBackground = dynamic(() => import("@/components/showroom/landing/CinematicBackground").then(m => m.CinematicBackground), { ssr: false });
-const HeroStats = dynamic(() => import("@/components/showroom/landing/HeroStats").then(m => m.HeroStats), { ssr: false });
-const WorkflowPipeline = dynamic(() => import("@/components/showroom/landing/WorkflowPipeline").then(m => m.WorkflowPipeline), { ssr: false });
-const WhyHindTrade = dynamic(() => import("@/components/showroom/landing/WhyHindTrade").then(m => m.WhyHindTrade), { ssr: false });
-const TradeNetworkMap = dynamic(() => import("@/components/showroom/landing/TradeNetworkMap").then(m => m.TradeNetworkMap), { ssr: false });
-const RegistryGrid = dynamic(() => import("@/components/showroom/registry/RegistryGrid").then(m => m.RegistryGrid), { ssr: false });
-const RfqTerminal = dynamic(() => import("@/components/showroom/landing/RfqTerminal").then(m => m.RfqTerminal), { ssr: false });
+const CinematicBackground = dynamicImport(() => import("@/components/showroom/landing/CinematicBackground").then(m => m.CinematicBackground), { ssr: false });
+const HeroStats = dynamicImport(() => import("@/components/showroom/landing/HeroStats").then(m => m.HeroStats), { ssr: false });
+const WorkflowPipeline = dynamicImport(() => import("@/components/showroom/landing/WorkflowPipeline").then(m => m.WorkflowPipeline), { ssr: false });
+const WhyHindTrade = dynamicImport(() => import("@/components/showroom/landing/WhyHindTrade").then(m => m.WhyHindTrade), { ssr: false });
+const TradeNetworkMap = dynamicImport(() => import("@/components/showroom/landing/TradeNetworkMap").then(m => m.TradeNetworkMap), { ssr: false });
+const RegistryGrid = dynamicImport(() => import("@/components/showroom/registry/RegistryGrid").then(m => m.RegistryGrid), { ssr: false });
+const RfqTerminal = dynamicImport(() => import("@/components/showroom/landing/RfqTerminal").then(m => m.RfqTerminal), { ssr: false });
 
 function ShowroomStateMachine() {
   const router = useRouter();

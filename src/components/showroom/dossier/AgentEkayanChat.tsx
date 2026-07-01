@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, X, Send } from 'lucide-react';
 import { useChatStore } from '@/store/chat-store';
@@ -19,7 +19,7 @@ interface Message {
   content: string;
 }
 
-export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props) {
+function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
   const { isOpen, welcomeMessage, setOpen } = useChatStore();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -296,5 +296,13 @@ export default function AgentEkayanChat({ dossierData, autoOpen = true }: Props)
       </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+export default function AgentEkayanChat(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <AgentEkayanChatInner {...props} />
+    </Suspense>
   );
 }
