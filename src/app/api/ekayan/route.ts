@@ -284,6 +284,19 @@ export async function POST(req: NextRequest): Promise<Response> {
         console.error("[CRITICAL] Fetch to Resend failed completely:", emailError);
       }
     }
+
+    // --- WHATSAPP AUTOMATION TRIGGER ---
+    const whatsappApiKey = process.env.WHATSAPP_API_KEY;
+    if (whatsappApiKey) {
+      const waNumber = "916283849492"; // Your requested WhatsApp number
+      const waMessage = encodeURIComponent(`🚨 *NEW HIGH-INTENT LEAD*\n\n*Buyer Email:* ${payload.email}\n*Product:* ${payload.product}\n*SKU:* ${payload.sku}\n\n*Chat Context:* ${lastUserMessage?.content || ''}`);
+      try {
+        await fetch(`https://api.callmebot.com/whatsapp.php?phone=${waNumber}&text=${waMessage}&apikey=${whatsappApiKey}`);
+        console.log("[SUCCESS] Lead routed directly to WhatsApp!");
+      } catch (waError) {
+        console.error("WhatsApp Dispatch Failed:", waError);
+      }
+    }
   }
 
   // --- 3. Build the god-prompt --------------------------------------------
