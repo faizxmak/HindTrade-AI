@@ -102,10 +102,15 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
     setSubtitle('Listening... Speak now.');
     
     try {
+      // INJECTED: Create AudioContext synchronously BEFORE the await so it binds to the user gesture
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // --- INJECTED: SILENCE DETECTION ---
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      // --- SILENCE DETECTION ---
       const analyser = audioContext.createAnalyser();
       const microphone = audioContext.createMediaStreamSource(stream);
       microphone.connect(analyser);
