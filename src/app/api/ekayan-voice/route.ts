@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ChatGroq } from "@langchain/groq";
+import { supabase } from "@/lib/supabase";
 
 const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
 
@@ -91,6 +92,27 @@ export async function POST(req: Request) {
         } catch (err) {
           console.error("Webhook Dispatch Failed:", err);
         }
+      }
+
+      // --- SUPABASE DATABASE CAPTURE ---
+      try {
+        const { error: dbError } = await supabase
+          .from('ekayan_leads')
+          .insert([{
+            email: emailMatch[0],
+            product: productName || "General Inquiry",
+            sku: "N/A",
+            chat_log: transcript,
+            is_voice: true
+          }]);
+          
+        if (dbError) {
+          console.error("[CRITICAL] Voice Supabase Lead Capture Failed:", dbError);
+        } else {
+          console.log("[SUCCESS] Voice Lead stored securely in Supabase DB!");
+        }
+      } catch (err) {
+        console.error("Supabase exception:", err);
       }
     }
 

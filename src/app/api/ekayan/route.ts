@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
 import { Resend } from "resend";
+import { supabase } from "@/lib/supabase";
 
 // ============================================================================
 // EDGE RUNTIME — bypasses the 10s serverless function ceiling for long-lived
@@ -341,6 +342,27 @@ export async function POST(req: NextRequest): Promise<Response> {
       } catch (err) {
         console.error("Webhook Dispatch Failed:", err);
       }
+    }
+
+    // --- SUPABASE DATABASE CAPTURE ---
+    try {
+      const { error: dbError } = await supabase
+        .from('ekayan_leads')
+        .insert([{
+          email: payload.email,
+          product: payload.product,
+          sku: payload.sku,
+          chat_log: chatLogText,
+          is_voice: false
+        }]);
+        
+      if (dbError) {
+        console.error("[CRITICAL] Supabase Lead Capture Failed:", dbError);
+      } else {
+        console.log("[SUCCESS] Lead stored securely in Supabase DB!");
+      }
+    } catch (err) {
+      console.error("Supabase exception:", err);
     }
   }
 
