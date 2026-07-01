@@ -261,7 +261,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           },
           body: JSON.stringify({
             from: 'HindTrade AI <onboarding@resend.dev>', 
-            to: 'harshitsinghnitj@gmail.com',
+            to: 'harshitc.cs.22@nitj.ac.in',
             subject: `🚨 NEW HIGH-INTENT LEAD: ${payload.email}`,
             html: `
               <h3>HindTrade AI Lead Captured</h3>

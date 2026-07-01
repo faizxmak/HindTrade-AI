@@ -49,7 +49,7 @@ export async function POST(req: Request) {
             },
             body: JSON.stringify({
               from: 'HindTrade AI <onboarding@resend.dev>',
-              to: 'harshitsinghnitj@gmail.com',
+              to: 'harshitc.cs.22@nitj.ac.in',
               subject: `🚨 NEW VOICE LEAD: ${productName || "General Inquiry"}`,
               html: `
                 <h3>HindTrade AI Voice Lead Captured</h3>
