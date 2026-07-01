@@ -280,9 +280,9 @@ export default function ChatOS() {
                   className="w-8 h-8 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain opacity-90"
                 />
               </div>
-              <h1 className="text-3xl md:text-4xl font-serif mb-4 drop-shadow-lg text-white">How can I assist your global sourcing today?</h1>
+              <h1 className="text-3xl md:text-4xl font-serif mb-4 drop-shadow-lg text-white">Hello, welcome to HindTrade AI.</h1>
               <p className="text-zinc-400 mb-12 font-light text-sm md:text-base max-w-lg">
-                I am Agent Ekayan. I analyze compliance, estimate door-to-door freight, and connect you securely with verified Indian manufacturers.
+                I'm Ekayan, your intelligence agent for global trade. I analyze compliance, estimate door-to-door freight, and connect you securely with verified Indian manufacturers.
               </p>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mt-4">
