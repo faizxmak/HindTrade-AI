@@ -25,7 +25,7 @@ export default function ChatSidebar({ isOpen, onClose, onLiveCallClick }: ChatSi
       <aside 
         className={`${isOpen ? 'translate-x-0' : '-translate-x-full'} 
           fixed inset-y-0 left-0 z-50 w-[80vw] max-w-sm 
-          md:relative md:transform-none md:flex flex-col md:w-64 lg:w-72 md:flex-shrink-0 
+          md:relative md:translate-x-0 md:flex flex-col md:w-64 lg:w-72 md:flex-shrink-0 
           bg-[#0a0a0a] border-r border-zinc-800 p-4 transition-transform duration-300 ease-in-out`}
       >
         <div 
