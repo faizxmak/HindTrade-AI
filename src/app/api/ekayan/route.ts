@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
-import { TRADE_ASSETS } from "@/lib/showroom-products";
 import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
-import { buildSystemPrompt } from "@/lib/agent/prompts";
+import { buildSystemPrompt, captureLeadTool } from "@/lib/agent/prompts";
 import { supabase } from "@/lib/supabase";
+import { ChatGroq } from "@langchain/groq";
+import { AIMessageChunk, SystemMessage, HumanMessage, AIMessage, BaseMessage } from "@langchain/core/messages";
 
 // ============================================================================
 // EDGE RUNTIME — bypasses the 10s serverless function ceiling for long-lived
@@ -58,7 +59,6 @@ const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL = "llama-3.1-8b-instant";
 const DEGRADED_LINK_MESSAGE =
   "Neural link temporarily degraded. Re-establishing secure trade channel — please resend your last message.";
-const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
 // ============================================================================
 // PROMPT ENGINE — V5.0 Executive Concierge
 // ============================================================================
@@ -146,10 +146,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     return jsonError("GROQ_API_KEY is not configured", 500);
   }
 
-  // --- 2.5 Edge-Safe Synchronous Lead Capture ------------------------------
-  // Intercept the email BEFORE streaming to prevent Vercel Zombie execution.
-  
-  // --- 1. PERSIST SESSION (FIRE & FORGET) ---
+  // --- 2.5 Session Persistence ----------------------------------------------
   supabase.from('ekayan_sessions').upsert({
       thread_id: threadId,
       messages: messages,
@@ -158,112 +155,89 @@ export async function POST(req: NextRequest): Promise<Response> {
       if (error) console.error("Session persistence failed:", error);
     });
 
-  const lastUserMessage = messages.findLast((m: any) => m.role === "user");
-  const emailMatch = lastUserMessage?.content.match(EMAIL_REGEX);
+  // --- 3. Build the god-prompt ------------------------------------------------
+  const systemPrompt = buildSystemPrompt({
+    dossier: dossier as any,
+    isVoice,
+    pageContext,
+    leadState: { emailAlreadyCaptured: false }
+  });
 
-    if (emailMatch && emailMatch[0]) {
-      console.log(`[AGENT EKAYAN] Lead Captured: ${emailMatch[0]}`);
-
-      const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
-        `${m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan'}: ${m.content}`
-      ).join('\n\n');
-
-      await dispatchUnifiedLead({
-        email: emailMatch[0],
-        product: dossier.name || "Landing Page Inquiry",
-        sku: dossier.exportSku || "N/A",
-        chatLogText,
-        isVoice: false,
-        capturedAt: new Date().toISOString()
-      });
-    }
-
-    // --- 3. Build the god-prompt ------------------------------------------------------------------------------------
-  const systemPrompt = buildSystemPrompt(dossier, isVoice, pageContext);
-
-  const groqPayload = {
+  // --- 4. Call Groq (Langchain Streaming + Tools) ---------------------------
+  const model = new ChatGroq({
+    apiKey: apiKey,
     model: GROQ_MODEL,
-    messages: [{ role: "system", content: systemPrompt }, ...messages],
     temperature: 0.7,
-    max_tokens: isVoice ? 160 : 1024,
-    stream: true,
-  };
+  }).bindTools([captureLeadTool]);
 
-  // --- 4. Call Groq (streaming) with graceful degradation ------------------
-  let upstream: Response;
+  const langchainMessages: BaseMessage[] = [
+    new SystemMessage(systemPrompt),
+    ...messages.map((m: any) => 
+      m.role === "user" ? new HumanMessage(m.content) : new AIMessage(m.content)
+    )
+  ];
+
+  let responseStream;
   try {
-    upstream = await fetch(GROQ_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(groqPayload),
-    });
+    responseStream = await model.stream(langchainMessages);
   } catch (err) {
     console.error("Groq network failure:", err);
     return jsonError("Failed to reach Groq inference endpoint", 502);
   }
 
-  if (!upstream.ok || !upstream.body) {
-    console.error("Groq upstream error:", await safeReadText(upstream));
-    return jsonError("Groq API request failed", 502);
-  }
-
-  // --- 5. Stream tokens to the client, tap for lead capture -----------------
+  // --- 5. Stream tokens to the client, aggregate for tool capture -----------
   const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const leadState = { text: "" };
-
-  // We already fired the email synchronously before the stream, so no need for `after()`.
 
   const outStream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const reader = upstream.body!.getReader();
-      let buffer = "";
+      let fullChunk: AIMessageChunk | null = null;
 
       try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
+        for await (const chunk of responseStream) {
+          if (chunk.content) {
+            const clean = isVoice ? stripMarkdown(chunk.content.toString()) : chunk.content.toString();
+            controller.enqueue(encoder.encode(clean));
+          }
+          if (!fullChunk) {
+            fullChunk = chunk;
+          } else {
+            fullChunk = fullChunk.concat(chunk);
+          }
+        }
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-
-            const payload = trimmed.slice(5).trim();
-            if (payload === "[DONE]") {
-              controller.close();
-              return;
-            }
-
-            try {
-              const json = JSON.parse(payload) as GroqStreamChunk;
-              const token = json.choices?.[0]?.delta?.content ?? "";
-              if (!token) continue;
-
-              const clean = isVoice ? stripMarkdown(token) : token;
-              leadState.text += clean;
-              controller.enqueue(encoder.encode(clean));
-            } catch {
-              // Malformed SSE fragment — skip it, keep streaming.
-              continue;
+        // Detect if the LLM successfully executed the tool at the end of its turn
+        if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
+          for (const tc of fullChunk.tool_calls) {
+            if (tc.name === "capture_lead") {
+               const args = tc.args;
+               if (args.email) {
+                  console.log("[AGENT EKAYAN] Lead Captured via TOOL: " + args.email);
+                  const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
+                    (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + m.content
+                  ).join('\n\n');
+            
+                  await dispatchUnifiedLead({
+                    email: args.email,
+                    product: args.productInterest || dossier.name || "Landing Page Inquiry",
+                    sku: dossier.exportSku || "N/A",
+                    chatLogText,
+                    isVoice: false,
+                    capturedAt: new Date().toISOString()
+                  });
+               }
             }
           }
         }
+        
         controller.close();
       } catch (err) {
         console.error("Stream processing error:", err);
-        controller.enqueue(encoder.encode(`\n\n${DEGRADED_LINK_MESSAGE}`));
+        controller.enqueue(encoder.encode("\n\n" + DEGRADED_LINK_MESSAGE));
         controller.close();
       }
     },
     cancel() {
-      // Client disconnected mid-stream — reader is dropped, nothing to clean up.
+      // Client disconnected mid-stream
     },
   });
 

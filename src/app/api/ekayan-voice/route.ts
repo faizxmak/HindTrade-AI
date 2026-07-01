@@ -1,24 +1,10 @@
 import { NextResponse } from 'next/server';
 import { ChatGroq } from "@langchain/groq";
 import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
-
-const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
+import { buildSystemPrompt, captureLeadTool } from "@/lib/agent/prompts";
+import { AIMessageChunk, SystemMessage, HumanMessage, AIMessage, BaseMessage } from "@langchain/core/messages";
 
 export const runtime = 'edge'; // Crucial: Bypasses Vercel 10s timeout limits
-
-const SYSTEM_PROMPT = `
-# SYSTEM OVERRIDE: REAL-TIME VOICE CALL
-You are Agent Ekayan on a live phone call with an importer. 
-
-CRITICAL RULES:
-1. MULTILINGUAL AUTO-DETECTION: You MUST detect the language of the user's spoken input and reply entirely in that exact same language.
-2. EXTREME BREVITY (CRITICAL): Your response MUST be under 3 sentences (maximum 30 words). Never read lists. Never over-explain. You are on a live, fast-paced phone call.
-3. THE PRIME OBJECTIVE (LEAD CAPTURE): Your ultimate goal is to capture the buyer's requirements (product, volume) and secure their corporate email address to send them a Proforma Invoice or exact quote.
-4. PROFESSIONAL & AUTHORITATIVE: Speak like a high-end, highly paid trade director. Be polite but ruthlessly efficient.
-5. THE CLOSING TRIGGER: Once the user expresses interest in buying or asks for a quote, immediately say: "I can generate the official quote for you. Please provide your corporate email address."
-6. NO FORMATTING: Do NOT use bullet points, hyphens, dashes, or markdown. Write exactly as a human speaks.
-7. PING-PONG DYNAMICS: Always end your turn by passing the mic back to the user with a short question (e.g., "What port are you shipping to?").
-`;
 
 export async function POST(req: Request) {
   try {
@@ -35,18 +21,6 @@ export async function POST(req: Request) {
                         transcriptLower.includes("freight") || transcriptLower.includes("cost") || 
                         transcriptLower.includes("compliance");
 
-    // 2. LEAD DISPATCHER (Fire-and-forget if email detected)
-    const emailMatch = transcript.match(EMAIL_REGEX);
-    if (emailMatch) {
-      await dispatchUnifiedLead({
-        email: emailMatch[0],
-        product: productName || "General Inquiry",
-        sku: "N/A",
-        chatLogText: transcript,
-        isVoice: true,
-        capturedAt: new Date().toISOString()
-      });
-    }
 
     const stream = new ReadableStream({
       async start(controller) {
@@ -69,25 +43,70 @@ export async function POST(req: Request) {
            systemNote = `\n\n[System Note: User is viewing ${productName}.]`;
         }
 
-        // 3. MAIN LLM GENERATION (Cached Static Prompt + Dynamic Note)
+        // 3. Build Centralized Prompt
+        const systemPromptStr = buildSystemPrompt({
+          dossier: { name: productName } as any, // Extend with real dossier lookup if needed
+          isVoice: true,
+          pageContext: 'Voice Call',
+          leadState: { emailAlreadyCaptured: false }
+        });
+
+        // 4. MAIN LLM GENERATION (LangChain Native)
         const model = new ChatGroq({
           apiKey: process.env.GROQ_API_KEY,
           model: "llama-3.3-70b-versatile",
           temperature: 0.5,
-        });
+        }).bindTools([captureLeadTool]);
 
-        const responseStream = await model.stream([
-          { role: "system", content: SYSTEM_PROMPT + systemNote },
-          ...conversationHistory,
-          { role: "user", content: transcript }
-        ]);
+        const langchainMessages: BaseMessage[] = [
+          new SystemMessage(systemPromptStr + systemNote),
+          ...conversationHistory.map((m: any) => 
+            m.role === "user" ? new HumanMessage(m.content) : new AIMessage(m.content)
+          ),
+          new HumanMessage(transcript)
+        ];
+
+        let responseStream;
+        try {
+           responseStream = await model.stream(langchainMessages);
+        } catch (err) {
+           console.error("Groq network failure:", err);
+           controller.close();
+           return;
+        }
+
+        let fullChunk: AIMessageChunk | null = null;
 
         for await (const chunk of responseStream) {
-          const textChunk = chunk.content;
-          if (textChunk) {
-            controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: textChunk }) + '\n'));
+          if (chunk.content) {
+            controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: chunk.content.toString() }) + '\n'));
+          }
+          if (!fullChunk) {
+            fullChunk = chunk;
+          } else {
+            fullChunk = fullChunk.concat(chunk);
           }
         }
+
+        if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
+          for (const tc of fullChunk.tool_calls) {
+            if (tc.name === "capture_lead") {
+               const args = tc.args;
+               if (args.email) {
+                  console.log("[AGENT EKAYAN VOICE] Lead Captured via TOOL: " + args.email);
+                  await dispatchUnifiedLead({
+                    email: args.email,
+                    product: args.productInterest || productName || "Voice Inquiry",
+                    sku: "N/A",
+                    chatLogText: transcript,
+                    isVoice: true,
+                    capturedAt: new Date().toISOString()
+                  });
+               }
+            }
+          }
+        }
+
         controller.close();
       },
     });
