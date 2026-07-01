@@ -33,7 +33,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
     if (dossierData && messages.length === 0) {
       const initializeChat = () => {
         let initialMessage = `I am Agent Ekayan, your dedicated trade concierge. Welcome. I see you are exploring the ${dossierData.name} dossier. How can I assist you today—would you like to discuss manufacturing specs, compliance, or global logistics?`;
-        
+
         if (actionParam === 'sample' || actionParam === 'sample_request') {
           initialMessage = `I am Agent Ekayan. Welcome. Excellent choice evaluating the ${dossierData.name} for a sample. It is engineered specifically for high-performance markets. Before we arrange the dispatch, would you like to review the custom branding options or dive straight into freight timelines?`;
         } else if (actionParam === 'rfq' || actionParam === 'rfq_request') {
@@ -64,7 +64,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
       const dispatchWelcome = async () => {
         setMessages(prev => [...prev, { role: 'user', content: welcomeMessage }]);
         setOpen(true, ''); // Clear the trigger to prevent infinite loop
-        
+
         // Auto-reply context
         await processMessage(welcomeMessage, [...messages, { role: 'user', content: welcomeMessage }]);
       };
@@ -81,21 +81,16 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
 
   const sendMessage = async () => {
     if (!input.trim() || !dossierData) return;
-    
+
     const userMessage = input.trim();
-    
+
     // --- Frontend Detection (Regex Hook) ---
     const emailMatch = userMessage.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
     if (emailMatch) {
       fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          email: emailMatch[0],
-          product: dossierData.name || "Frontend Inquiry",
-          sku: dossierData.exportSku || "N/A",
-          chatLogText: messages.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join('\n\n')
-        })
+        body: JSON.stringify({ email: emailMatch[0] })
       }).catch(err => console.error("Lead trigger failed:", err));
     }
     // ---------------------------------------
@@ -141,15 +136,15 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      
+
       if (!reader) return;
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        
+
         const chunk = decoder.decode(value, { stream: true });
-        
+
         // Append chunk to the last assistant message immutably to prevent React StrictMode double-renders
         setMessages(prev => {
           const newMessages = [...prev];
@@ -180,8 +175,8 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
       {/* The Chat Drawer */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div 
-            initial={{ x: '100%' }} 
+          <motion.div
+            initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 200 }}
@@ -208,9 +203,9 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                 </button>
               </div>
             </div>
-            
+
             {/* Chat Area */}
-            <div 
+            <div
               ref={chatContainerRef}
               className="flex-1 overflow-y-auto p-4 space-y-4 font-serif scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent scroll-smooth"
             >
@@ -225,27 +220,26 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                       />
                     </div>
                   )}
-                  <div className={`max-w-[85%] p-4 leading-relaxed whitespace-pre-wrap ${
-                    m.role === 'user' 
-                      ? 'bg-white/[0.04] border border-white/5 text-white rounded-2xl rounded-br-sm text-[13px] font-light' 
+                  <div className={`max-w-[85%] p-4 leading-relaxed whitespace-pre-wrap ${m.role === 'user'
+                      ? 'bg-white/[0.04] border border-white/5 text-white rounded-2xl rounded-br-sm text-[13px] font-light'
                       : 'bg-transparent text-white font-serif tracking-wide text-base markdown-override'
-                  }`}>
+                    }`}>
                     {m.role === 'assistant' ? (
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         components={{
-                          strong: ({node, ...props}) => <span className="font-normal" {...props} />,
-                          p: ({node, ...props}) => <p className="mb-4 last:mb-0" {...props} />,
-                          ul: ({node, ...props}) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
-                          ol: ({node, ...props}) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
-                          li: ({node, ...props}) => <li {...props} />,
-                          table: ({node, ...props}) => (
+                          strong: ({ node, ...props }) => <span className="font-normal" {...props} />,
+                          p: ({ node, ...props }) => <p className="mb-4 last:mb-0" {...props} />,
+                          ul: ({ node, ...props }) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
+                          ol: ({ node, ...props }) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
+                          li: ({ node, ...props }) => <li {...props} />,
+                          table: ({ node, ...props }) => (
                             <div className="w-full overflow-x-auto mb-4 border border-white/10 rounded-lg bg-white/[0.02]">
                               <table className="w-full text-left text-sm border-collapse" {...props} />
                             </div>
                           ),
-                          th: ({node, ...props}) => <th className="p-3 border-b border-white/10 bg-white/[0.05] font-serif font-medium text-[#D4CAA3]" {...props} />,
-                          td: ({node, ...props}) => <td className="p-3 border-b border-white/5 last:border-0" {...props} />
+                          th: ({ node, ...props }) => <th className="p-3 border-b border-white/10 bg-white/[0.05] font-serif font-medium text-[#D4CAA3]" {...props} />,
+                          td: ({ node, ...props }) => <td className="p-3 border-b border-white/5 last:border-0" {...props} />
                         }}
                       >
                         {m.content
@@ -260,7 +254,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                   </div>
                 </div>
               ))}
-              
+
               {/* Typing Indicator - Perplexity Style */}
               {isTyping && (
                 <div className="flex justify-start">
@@ -282,19 +276,19 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
             {/* Input Area */}
             <div className="flex-none p-3 sm:p-4 pb-6 sm:pb-6 border-t border-white/[0.05] bg-black">
               <div className="flex gap-2 sm:gap-3 items-center bg-zinc-900 border border-white/10 rounded-xl px-2 py-2 focus-within:border-[#D4CAA3]/50 transition-colors">
-                <VoiceChat 
+                <VoiceChat
                   dossierData={dossierData}
                   onTranscript={(text) => setMessages(prev => [...prev, { role: 'user', content: text }])}
                   onAIResponse={(text) => setMessages(prev => [...prev, { role: 'assistant', content: text }])}
                 />
-                <input 
-                  value={input} 
+                <input
+                  value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-                  placeholder="Negotiate terms or ask specs..." 
+                  placeholder="Negotiate terms or ask specs..."
                   className="flex-1 bg-transparent font-serif text-base md:text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
                 />
-                <button 
+                <button
                   onClick={sendMessage}
                   disabled={!input.trim() || isTyping}
                   className="text-[#D4CAA3] hover:text-white disabled:opacity-50 transition-colors"
