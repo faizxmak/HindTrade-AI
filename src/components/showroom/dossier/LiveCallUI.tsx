@@ -141,7 +141,17 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
       checkSilence();
       // -----------------------------------
 
-      const mediaRecorder = new MediaRecorder(stream);
+      const getSupportedMimeType = () => {
+        if (typeof MediaRecorder === 'undefined') return 'audio/webm';
+        const types = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/aac'];
+        for (const t of types) {
+          if (MediaRecorder.isTypeSupported(t)) return t;
+        }
+        return 'audio/webm';
+      };
+      const activeMimeType = getSupportedMimeType();
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: activeMimeType });
       mediaRecorderRef.current = mediaRecorder;
 
       const chunks: Blob[] = [];
@@ -153,7 +163,7 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
         activeTTSFetchesRef.current = 0;
         try {
           // iOS Safari defaults to audio/mp4 (m4a), not webm. Dynamic extraction fixes parsing crash.
-          const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+          const blob = new Blob(chunks, { type: activeMimeType });
           
           // STT
           const sttRes = await fetch('/api/stt', { 

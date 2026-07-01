@@ -85,7 +85,18 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
+      
+      const getSupportedMimeType = () => {
+        if (typeof MediaRecorder === 'undefined') return 'audio/webm';
+        const types = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/aac'];
+        for (const t of types) {
+          if (MediaRecorder.isTypeSupported(t)) return t;
+        }
+        return 'audio/webm'; // absolute fallback
+      };
+      const activeMimeType = getSupportedMimeType();
+      
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: activeMimeType });
       mediaRecorderRef.current = mediaRecorder;
 
       const chunks: Blob[] = [];
@@ -96,7 +107,7 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
         activeTTSFetchesRef.current = 0;
         try {
           // iOS Safari defaults to audio/mp4 (m4a), not webm. Dynamic extraction fixes parsing crash.
-          const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+          const blob = new Blob(chunks, { type: activeMimeType });
           
           // 1. Send to STT (Deepgram Proxy / Groq)
           const sttRes = await fetch('/api/stt', { 
