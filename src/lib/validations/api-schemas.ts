@@ -227,7 +227,7 @@ export const AgentChatSchema = z.object({
     role: z.enum(['user', 'assistant', 'system']),
     content: z.string()
   })),
-  dossierData: z.record(z.string(), z.any()),
+  dossierData: z.record(z.string(), z.any()).nullable().optional(),
   isVoice: z.boolean().optional()
 }).passthrough();
 

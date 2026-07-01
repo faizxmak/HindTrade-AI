@@ -226,19 +226,23 @@ async function dispatchLead(
   if (resendApiKey) {
     try {
       const resend = new Resend(resendApiKey);
-      await resend.emails.send({
+      const { data, error } = await resend.emails.send({
         from: 'HindTrade AI <onboarding@resend.dev>', // Adjust if you have a verified domain
-        to: 'founder@hindtradeai.in', // Internal team email
+        to: 'harshitsinghnitj@gmail.com', // Internal team email
         subject: `New Lead Captured: ${payload.product}`,
         html: `
           <h2>New Inquiry Captured via Agent Ekayan</h2>
           <p><strong>Buyer Email:</strong> ${payload.email}</p>
           <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
           <p><strong>Time:</strong> ${payload.capturedAt}</p>
-          <p>Please review the transcript in the database and follow up with the Proforma Invoice.</p>
+          <p>Please follow up with the Proforma Invoice.</p>
         `
       });
-      console.log("[HIGH-INTENT LEAD EMAILED TO TEAM]", payload);
+      if (error) {
+        console.error("[RESEND ERROR API RESPONSE]:", error);
+      } else {
+        console.log("[HIGH-INTENT LEAD EMAILED TO TEAM]", payload, data);
+      }
     } catch (err) {
       console.error("Lead dispatch via Resend failed:", err);
     }

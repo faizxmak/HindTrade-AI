@@ -43,9 +43,9 @@ export async function POST(req: Request) {
         if (resendApiKey) {
           try {
             const resend = new Resend(resendApiKey);
-            await resend.emails.send({
+            const { data, error } = await resend.emails.send({
               from: 'HindTrade AI <onboarding@resend.dev>',
-              to: 'founder@hindtradeai.in',
+              to: 'harshitsinghnitj@gmail.com',
               subject: `New Voice Lead Captured: ${productName || "General Inquiry"}`,
               html: `
                 <h2>New Voice Inquiry Captured via Agent Ekayan</h2>
@@ -56,7 +56,11 @@ export async function POST(req: Request) {
                 <p>Please follow up with the Proforma Invoice.</p>
               `
             });
-            console.log("[VOICE LEAD EMAILED TO FOUNDER]", emailMatch[0]);
+            if (error) {
+              console.error("[RESEND ERROR API RESPONSE]:", error);
+            } else {
+              console.log("[VOICE LEAD EMAILED TO FOUNDER]", emailMatch[0], data);
+            }
           } catch (err) {
             console.error("Voice Lead dispatch via Resend failed:", err);
           }
