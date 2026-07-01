@@ -286,7 +286,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                   placeholder="Negotiate terms or ask specs..." 
-                  className="flex-1 bg-transparent font-serif text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
+                  className="flex-1 bg-transparent font-serif text-base md:text-sm text-zinc-100 placeholder:text-zinc-600 outline-none"
                 />
                 <button 
                   onClick={sendMessage}

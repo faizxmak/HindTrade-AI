@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Inter, Playfair_Display, Cormorant_Garamond, Urbanist, Space_Mono } from "next/font/google";
 import "./globals.css";
@@ -46,6 +46,13 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "HindTrade AI",
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false, // This kills the pinch-to-zoom shift
 };
 
 export default function RootLayout({

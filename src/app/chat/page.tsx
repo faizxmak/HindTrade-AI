@@ -42,6 +42,14 @@ export default function ChatOS() {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Absolute Root Body Lock for iOS Safari Keyboard Issue
+  useEffect(() => {
+    document.body.classList.add('fixed', 'inset-0', 'overflow-hidden', 'w-full', 'h-full', 'overscroll-none', 'touch-none');
+    return () => {
+      document.body.classList.remove('fixed', 'inset-0', 'overflow-hidden', 'w-full', 'h-full', 'overscroll-none', 'touch-none');
+    };
+  }, []);
+
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
@@ -239,7 +247,7 @@ export default function ChatOS() {
         {/* Chat Area */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto scroll-smooth px-4 pt-16 pb-6 hide-scrollbar md:px-8"
+          className="flex-1 overflow-y-auto scroll-smooth px-4 pt-16 pb-6 hide-scrollbar md:px-8 touch-auto"
         >
           {messages.length === 0 ? (
             // EMPTY STATE

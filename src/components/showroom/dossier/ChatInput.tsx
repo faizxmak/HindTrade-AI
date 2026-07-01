@@ -47,7 +47,7 @@ export default function ChatInput({
             }}
             placeholder={isUploading ? "Analyzing document..." : "Message Agent Ekayan..."}
             disabled={isUploading}
-            className="flex-1 max-h-32 min-h-[60px] bg-transparent resize-none outline-none text-white text-[15px] py-4 placeholder:text-zinc-600 font-light"
+            className="flex-1 max-h-32 min-h-[60px] bg-transparent resize-none outline-none text-white text-base md:text-[15px] py-4 placeholder:text-zinc-600 font-light"
             rows={1}
           />
 
