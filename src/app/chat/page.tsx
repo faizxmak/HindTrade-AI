@@ -197,7 +197,7 @@ export default function ChatOS() {
 
   return (
     <div 
-      className="flex h-[100dvh] w-full overflow-hidden bg-black text-white font-sans antialiased relative"
+      className="absolute inset-0 flex h-[100dvh] w-full overflow-hidden bg-black text-white font-sans antialiased"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -226,7 +226,7 @@ export default function ChatOS() {
       />
 
       {/* MAIN STAGE (Center) */}
-      <main className="flex-1 flex flex-col relative min-w-0 h-full bg-[#050505]">
+      <main className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative bg-[#050505]">
         {/* Header (Mobile only) */}
         <header className="md:hidden flex items-center justify-between p-3 border-b border-zinc-800 bg-[#0a0a0a] relative z-20">
           <button onClick={() => setIsSidebarOpen(true)}>
@@ -239,7 +239,7 @@ export default function ChatOS() {
         {/* Chat Area */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto scroll-smooth pb-36 px-4 md:px-8 scrollbar-hide"
+          className="flex-1 overflow-y-auto scroll-smooth px-4 pt-16 pb-6 hide-scrollbar md:px-8"
         >
           {messages.length === 0 ? (
             // EMPTY STATE
