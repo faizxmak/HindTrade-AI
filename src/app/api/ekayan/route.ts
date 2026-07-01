@@ -250,6 +250,20 @@ export async function POST(req: NextRequest): Promise<Response> {
     };
 
     const resendApiKey = process.env.RESEND_API_KEY;
+    
+    // Format full chat history for A-Z intent clarity
+    const chatLogHtml = messages.filter((m: any) => m.role !== 'system').map((m: any) => {
+      const isUser = m.role === 'user';
+      return `<div style="margin-bottom: 12px; padding: 10px; background-color: ${isUser ? '#f3f4f6' : '#ffffff'}; border-left: 4px solid ${isUser ? '#2563eb' : '#10b981'}; border-radius: 4px;">
+        <strong>${isUser ? 'Buyer' : 'Agent Ekayan'}:</strong><br/>
+        <span style="color: #374151; white-space: pre-wrap;">${m.content}</span>
+      </div>`;
+    }).join('');
+
+    const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
+      `${m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan'}: ${m.content}`
+    ).join('\n\n');
+
     if (resendApiKey) {
       console.log(`[SYSTEM] Email detected: ${payload.email}. Triggering secure lead capture...`);
       try {
@@ -264,12 +278,23 @@ export async function POST(req: NextRequest): Promise<Response> {
             to: 'harshitc.cs.22@nitj.ac.in',
             subject: `🚨 NEW HIGH-INTENT LEAD: ${payload.email}`,
             html: `
-              <h3>HindTrade AI Lead Captured</h3>
-              <p><strong>Buyer Email:</strong> ${payload.email}</p>
-              <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
-              <p><strong>Recent Chat Context:</strong> ${lastUserMessage?.content || ''}</p>
-              <hr/>
-              <p><em>Agent Ekayan automated dispatch system.</em></p>
+              <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">HindTrade AI Lead Captured</h2>
+                
+                <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                  <p style="margin: 5px 0;"><strong>📧 Buyer Email:</strong> <a href="mailto:${payload.email}">${payload.email}</a></p>
+                  <p style="margin: 5px 0;"><strong>📦 Origin Context:</strong> ${payload.product} (${payload.sku})</p>
+                  <p style="margin: 5px 0;"><strong>⏰ Captured At:</strong> ${new Date(payload.capturedAt).toLocaleString()}</p>
+                </div>
+
+                <h3 style="color: #374151; margin-bottom: 15px;">Full Conversation Intent (A to Z)</h3>
+                <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 15px; border-radius: 8px;">
+                  ${chatLogHtml}
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
+                <p style="color: #6b7280; font-size: 12px; text-align: center;"><em>Agent Ekayan Automated Dispatch System</em></p>
+              </div>
             `
           }),
         });
@@ -288,8 +313,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     // --- WHATSAPP AUTOMATION TRIGGER ---
     const whatsappApiKey = process.env.WHATSAPP_API_KEY;
     if (whatsappApiKey) {
-      const waNumber = "916283849492"; // Your requested WhatsApp number
-      const waMessage = encodeURIComponent(`🚨 *NEW HIGH-INTENT LEAD*\n\n*Buyer Email:* ${payload.email}\n*Product:* ${payload.product}\n*SKU:* ${payload.sku}\n\n*Chat Context:* ${lastUserMessage?.content || ''}`);
+      const waNumber = "916283849492"; 
+      const waMessage = encodeURIComponent(
+        `🚨 *NEW HIGH-INTENT LEAD*\n\n` +
+        `*Buyer Email:* ${payload.email}\n` +
+        `*Origin Context:* ${payload.product}\n\n` +
+        `*--- FULL CONVERSATION ---*\n\n${chatLogText}`
+      );
       try {
         await fetch(`https://api.callmebot.com/whatsapp.php?phone=${waNumber}&text=${waMessage}&apikey=${whatsappApiKey}`);
         console.log("[SUCCESS] Lead routed directly to WhatsApp!");
