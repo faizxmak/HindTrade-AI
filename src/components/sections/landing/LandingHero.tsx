@@ -74,13 +74,7 @@ export function LandingHero() {
           
           {/* Button 2 (Ekayan) */}
           <div className="relative w-full sm:w-auto flex flex-col items-center">
-            {/* Animated Marketing Message Above Button */}
-            <div className="absolute -top-7 sm:-top-8 w-max">
-              <span className="text-[9px] uppercase tracking-[0.2em] text-[#D4CAA3] animate-pulse drop-shadow-md">
-                Hire Your Chief Sales Officer
-              </span>
-            </div>
-            
+            {/* Animated Marketing Message Above Button removed as per request */}
             <button 
               onClick={() => router.push('/chat')}
               className="relative group flex items-center justify-center px-8 py-3.5 bg-[#050505] border border-white/10 rounded-none w-full sm:w-auto min-h-[48px] transition-all duration-500 hover:border-[#D4CAA3]/40 shadow-[0_0_20px_rgba(0,0,0,0.9)] hover:shadow-[0_0_30px_rgba(212,202,163,0.15)]"
