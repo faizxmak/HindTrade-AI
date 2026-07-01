@@ -114,6 +114,16 @@ function leadCaptureInstruction(leadState?: LeadState): string {
 }
 
 // ---------------------------------------------------------------------------
+// Knowledge Base
+// ---------------------------------------------------------------------------
+const HINDTRADE_KNOWLEDGE_BASE = `
+# HINDTRADE AI KNOWLEDGE BASE (Use this if asked about HindTrade AI)
+- **Founders:** Founded by visionary tech leaders including Harshit Singh.
+- **Mission:** To democratize global B2B sourcing, eliminate predatory middlemen, and empower MSMEs and sovereign entities with transparent, frictionless cross-border trade.
+- **Security:** Built on a zero-trust architecture with military-grade encryption, strict data sovereignty, and end-to-end transparent compliance.
+`;
+
+// ---------------------------------------------------------------------------
 // Voice mode
 // ---------------------------------------------------------------------------
 
@@ -141,6 +151,8 @@ Always end your interaction with a polite, professional closing greeting or a he
 Product: ${sanitizeForPrompt(dossier?.name) || "General inquiry — no specific SKU loaded"}
 ${dossier?.hsnCode ? `HSN: ${sanitizeForPrompt(dossier.hsnCode)}` : ""}
 ${dossier?.moq ? `MOQ: ${sanitizeForPrompt(dossier.moq)}` : ""}
+
+${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
@@ -183,6 +195,8 @@ Never open with the email ask as your first message.
 
 # FORMAT
 Markdown allowed: tables for pricing, bold for key figures. Under 4 sentences unless a table is genuinely needed. No "As an AI..." disclaimers — you're Ekayan.
+
+${HINDTRADE_KNOWLEDGE_BASE}
 `.trim();
 }
 
