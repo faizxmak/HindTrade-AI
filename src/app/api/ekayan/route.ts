@@ -146,15 +146,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     return jsonError("GROQ_API_KEY is not configured", 500);
   }
 
-  // --- 2.5 Session Persistence ----------------------------------------------
-  supabase.from('ekayan_sessions').upsert({
-      thread_id: threadId,
-      messages: messages,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'thread_id' }).then(({ error }) => {
-      if (error) console.error("Session persistence failed:", error);
-    });
-
   // --- 3. Build the god-prompt ------------------------------------------------
   const systemPrompt = buildSystemPrompt({
     dossier: dossier as any,

@@ -70,7 +70,7 @@ export const captureLeadTool = {
         targetVolume: { type: "string", description: "Requested order volume/quantity, if mentioned." },
         productInterest: { type: "string", description: "Specific product or SKU the buyer is asking about." },
         destinationCountry: { type: "string", description: "Buyer's destination/import country, if mentioned." },
-        urgency: { type: "string", enum: ["low", "medium", "high"], description: "Inferred urgency from tone/language." },
+        urgency: { type: "string", description: "Inferred urgency from tone/language: 'low', 'medium', 'high', or empty string if unknown." },
       },
       required: [],
     },
