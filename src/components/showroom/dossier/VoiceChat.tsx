@@ -95,7 +95,8 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
         streamFinishedRef.current = false;
         activeTTSFetchesRef.current = 0;
         try {
-          const blob = new Blob(chunks, { type: 'audio/webm' });
+          // iOS Safari defaults to audio/mp4 (m4a), not webm. Dynamic extraction fixes parsing crash.
+          const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
           
           // 1. Send to STT (Deepgram Proxy)
           const sttRes = await fetch('/api/stt', { method: 'POST', body: blob });
