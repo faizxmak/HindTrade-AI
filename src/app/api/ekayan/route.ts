@@ -267,7 +267,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               <h3>HindTrade AI Lead Captured</h3>
               <p><strong>Buyer Email:</strong> ${payload.email}</p>
               <p><strong>Product Interest:</strong> ${payload.product} (${payload.sku})</p>
-              <p><strong>Recent Chat Context:</strong> ${lastUserMessage.content}</p>
+              <p><strong>Recent Chat Context:</strong> ${lastUserMessage?.content || ''}</p>
               <hr/>
               <p><em>Agent Ekayan automated dispatch system.</em></p>
             `
