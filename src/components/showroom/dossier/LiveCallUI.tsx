@@ -143,7 +143,7 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
         }
         requestAnimationFrame(checkSilence);
       };
-      checkSilence();
+      };
       // -----------------------------------
 
       const getSupportedMimeType = () => {
@@ -280,6 +280,9 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
 
       mediaRecorder.start();
       setStatus('recording');
+      
+      // Start checking silence ONLY AFTER recorder is actually running
+      checkSilence();
     } catch (error) {
       console.error("Microphone access denied:", error);
       setStatus('idle');
