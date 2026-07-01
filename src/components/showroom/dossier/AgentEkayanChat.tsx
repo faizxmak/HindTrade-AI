@@ -85,12 +85,12 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
     const userMessage = input.trim();
     
     // --- Frontend Detection (Regex Hook) ---
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (emailRegex.test(userMessage)) {
+    const emailMatch = userMessage.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    if (emailMatch) {
       fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userMessage })
+        body: JSON.stringify({ email: emailMatch[0] })
       }).catch(err => console.error("Lead trigger failed:", err));
     }
     // ---------------------------------------
