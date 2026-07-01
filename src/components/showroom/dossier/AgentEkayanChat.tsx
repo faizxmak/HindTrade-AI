@@ -174,8 +174,8 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
   if (!dossierData) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 h-[100dvh] w-full max-w-[380px] z-[99999] pointer-events-none flex flex-col">
-      <div className="pointer-events-auto w-full h-full">
+    <div className="fixed inset-y-0 right-0 h-[100dvh] w-full sm:max-w-[380px] z-[99999] pointer-events-none flex flex-col">
+      <div className="pointer-events-auto w-full h-full relative">
       {/* The Chat Drawer */}
       <AnimatePresence>
         {isOpen && (
@@ -183,8 +183,8 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
             initial={{ x: '100%' }} 
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="h-full w-full bg-zinc-950/95 border-l border-[#D4AF37]/20 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] backdrop-blur-3xl flex flex-col overflow-hidden"
+            transition={{ type: 'spring', damping: 30, stiffness: 200 }}
+            className="h-full w-full sm:max-w-[380px] bg-zinc-950 sm:border-l sm:border-[#D4AF37]/20 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden fixed sm:absolute inset-0 sm:left-auto"
           >
             {/* Header with HindTrade Gold Glow */}
             <div className="flex-none p-5 border-b border-white/[0.05] flex justify-between items-center bg-gradient-to-r from-[#D4CAA3]/10 to-transparent">
@@ -268,8 +268,8 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
             </div>
 
             {/* Input Area */}
-            <div className="flex-none p-4 pb-6 border-t border-white/[0.05] bg-black/50">
-              <div className="flex gap-3 items-center bg-zinc-900/50 border border-white/5 rounded-xl px-2 py-2 focus-within:border-[#D4CAA3]/30 transition-colors">
+            <div className="flex-none p-3 sm:p-4 pb-6 sm:pb-6 border-t border-white/[0.05] bg-black">
+              <div className="flex gap-2 sm:gap-3 items-center bg-zinc-900 border border-white/10 rounded-xl px-2 py-2 focus-within:border-[#D4CAA3]/50 transition-colors">
                 <VoiceChat 
                   dossierData={dossierData}
                   onTranscript={(text) => setMessages(prev => [...prev, { role: 'user', content: text }])}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ChatGroq } from "@langchain/groq";
-import { supabase } from "@/lib/supabase";
+import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
 
 const EMAIL_REGEX = /[\w.-]+@[\w.-]+\.\w+/;
 
@@ -38,82 +38,14 @@ export async function POST(req: Request) {
     // 2. LEAD DISPATCHER (Fire-and-forget if email detected)
     const emailMatch = transcript.match(EMAIL_REGEX);
     if (emailMatch) {
-      const resendApiKey = process.env.RESEND_API_KEY;
-      if (resendApiKey) {
-        console.log(`[SYSTEM] Voice Email detected: ${emailMatch[0]}. Triggering secure lead capture...`);
-        try {
-          const resendResponse = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${resendApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: 'HindTrade AI <onboarding@resend.dev>',
-              to: 'harshitc.cs.22@nitj.ac.in',
-              subject: `🚨 NEW VOICE LEAD: ${productName || "General Inquiry"}`,
-              html: `
-                <h3>HindTrade AI Voice Lead Captured</h3>
-                <p><strong>Buyer Email:</strong> ${emailMatch[0]}</p>
-                <p><strong>Product Interest:</strong> ${productName || "General Inquiry"}</p>
-                <p><strong>Voice Transcript Snippet:</strong> "${transcript}"</p>
-                <hr/>
-                <p><em>Agent Ekayan automated dispatch system.</em></p>
-              `
-            })
-          });
-          const resendData = await resendResponse.json();
-          if (!resendResponse.ok) {
-            console.error("[CRITICAL] Resend API rejected the request:", resendData);
-          } else {
-            console.log("[SUCCESS] Voice Lead routed to founder inbox.", emailMatch[0]);
-          }
-        } catch (err) {
-          console.error("[CRITICAL] Fetch to Resend failed completely:", err);
-        }
-      }
-
-      // --- GENERIC WEBHOOK (MAKE.COM / ZAPIER) ---
-      const webhookUrl = process.env.LEAD_WEBHOOK_URL;
-      if (webhookUrl) {
-        try {
-          await fetch(webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ 
-              product: productName || "General Inquiry",
-              sku: "N/A",
-              email: emailMatch[0],
-              capturedAt: new Date().toISOString(),
-              chatLogText: transcript 
-            }),
-          });
-          console.log("[SUCCESS] Voice Lead routed to Webhook!");
-        } catch (err) {
-          console.error("Webhook Dispatch Failed:", err);
-        }
-      }
-
-      // --- SUPABASE DATABASE CAPTURE ---
-      try {
-        const { error: dbError } = await supabase
-          .from('ekayan_leads')
-          .insert([{
-            email: emailMatch[0],
-            product: productName || "General Inquiry",
-            sku: "N/A",
-            chat_log: transcript,
-            is_voice: true
-          }]);
-          
-        if (dbError) {
-          console.error("[CRITICAL] Voice Supabase Lead Capture Failed:", dbError);
-        } else {
-          console.log("[SUCCESS] Voice Lead stored securely in Supabase DB!");
-        }
-      } catch (err) {
-        console.error("Supabase exception:", err);
-      }
+      await dispatchUnifiedLead({
+        email: emailMatch[0],
+        product: productName || "General Inquiry",
+        sku: "N/A",
+        chatLogText: transcript,
+        isVoice: true,
+        capturedAt: new Date().toISOString()
+      });
     }
 
     const stream = new ReadableStream({

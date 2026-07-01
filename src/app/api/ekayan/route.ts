@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AgentChatSchema } from "@/lib/validations/api-schemas";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
-import { Resend } from "resend";
-import { supabase } from "@/lib/supabase";
+import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
 
 // ============================================================================
 // EDGE RUNTIME — bypasses the 10s serverless function ceiling for long-lived
@@ -242,131 +241,24 @@ export async function POST(req: NextRequest): Promise<Response> {
   const lastUserMessage = messages.findLast((m: any) => m.role === "user");
   const emailMatch = lastUserMessage?.content.match(EMAIL_REGEX);
 
-  if (emailMatch) {
-    const payload = {
-      product: dossier.name || "Landing Page Inquiry",
-      sku: dossier.exportSku || "N/A",
-      email: emailMatch[0],
-      capturedAt: new Date().toISOString(),
-    };
+    if (emailMatch && emailMatch[0]) {
+      console.log(`[AGENT EKAYAN] Lead Captured: ${emailMatch[0]}`);
 
-    const resendApiKey = process.env.RESEND_API_KEY;
-    
-    // Format full chat history for A-Z intent clarity
-    const chatLogHtml = messages.filter((m: any) => m.role !== 'system').map((m: any) => {
-      const isUser = m.role === 'user';
-      return `<div style="margin-bottom: 12px; padding: 10px; background-color: ${isUser ? '#f3f4f6' : '#ffffff'}; border-left: 4px solid ${isUser ? '#2563eb' : '#10b981'}; border-radius: 4px;">
-        <strong>${isUser ? 'Buyer' : 'Agent Ekayan'}:</strong><br/>
-        <span style="color: #374151; white-space: pre-wrap;">${m.content}</span>
-      </div>`;
-    }).join('');
+      const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
+        `${m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan'}: ${m.content}`
+      ).join('\n\n');
 
-    const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => 
-      `${m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan'}: ${m.content}`
-    ).join('\n\n');
-
-    if (resendApiKey) {
-      console.log(`[SYSTEM] Email detected: ${payload.email}. Triggering secure lead capture...`);
-      try {
-        const resendResponse = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: 'HindTrade AI <onboarding@resend.dev>', 
-            to: 'harshitc.cs.22@nitj.ac.in',
-            subject: `🚨 NEW HIGH-INTENT LEAD: ${payload.email}`,
-            html: `
-              <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2 style="color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">HindTrade AI Lead Captured</h2>
-                
-                <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                  <p style="margin: 5px 0;"><strong>📧 Buyer Email:</strong> <a href="mailto:${payload.email}">${payload.email}</a></p>
-                  <p style="margin: 5px 0;"><strong>📦 Origin Context:</strong> ${payload.product} (${payload.sku})</p>
-                  <p style="margin: 5px 0;"><strong>⏰ Captured At:</strong> ${new Date(payload.capturedAt).toLocaleString()}</p>
-                </div>
-
-                <h3 style="color: #374151; margin-bottom: 15px;">Full Conversation Intent (A to Z)</h3>
-                <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 15px; border-radius: 8px;">
-                  ${chatLogHtml}
-                </div>
-                
-                <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
-                <p style="color: #6b7280; font-size: 12px; text-align: center;"><em>Agent Ekayan Automated Dispatch System</em></p>
-              </div>
-            `
-          }),
-        });
-
-        const resendData = await resendResponse.json();
-        if (!resendResponse.ok) {
-          console.error("[CRITICAL] Resend API rejected the request:", resendData);
-        } else {
-          console.log("[SUCCESS] Lead routed to founder inbox.");
-        }
-      } catch (emailError) {
-        console.error("[CRITICAL] Fetch to Resend failed completely:", emailError);
-      }
+      await dispatchUnifiedLead({
+        email: emailMatch[0],
+        product: dossier.name || "Landing Page Inquiry",
+        sku: dossier.exportSku || "N/A",
+        chatLogText,
+        isVoice: false,
+        capturedAt: new Date().toISOString()
+      });
     }
 
-    // --- WHATSAPP AUTOMATION TRIGGER ---
-    const whatsappApiKey = process.env.WHATSAPP_API_KEY;
-    if (whatsappApiKey) {
-      const waNumber = "916283849492"; 
-      const waMessage = encodeURIComponent(
-        `🚨 *NEW HIGH-INTENT LEAD*\n\n` +
-        `*Buyer Email:* ${payload.email}\n` +
-        `*Origin Context:* ${payload.product}\n\n` +
-        `*--- FULL CONVERSATION ---*\n\n${chatLogText}`
-      );
-      try {
-        await fetch(`https://api.callmebot.com/whatsapp.php?phone=${waNumber}&text=${waMessage}&apikey=${whatsappApiKey}`);
-        console.log("[SUCCESS] Lead routed directly to WhatsApp!");
-      } catch (waError) {
-        console.error("WhatsApp Dispatch Failed:", waError);
-      }
-    }
-
-    // --- GENERIC WEBHOOK (MAKE.COM / ZAPIER) ---
-    const webhookUrl = process.env.LEAD_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...payload, chatLogText }),
-        });
-        console.log("[SUCCESS] Lead routed to Webhook!");
-      } catch (err) {
-        console.error("Webhook Dispatch Failed:", err);
-      }
-    }
-
-    // --- SUPABASE DATABASE CAPTURE ---
-    try {
-      const { error: dbError } = await supabase
-        .from('ekayan_leads')
-        .insert([{
-          email: payload.email,
-          product: payload.product,
-          sku: payload.sku,
-          chat_log: chatLogText,
-          is_voice: false
-        }]);
-        
-      if (dbError) {
-        console.error("[CRITICAL] Supabase Lead Capture Failed:", dbError);
-      } else {
-        console.log("[SUCCESS] Lead stored securely in Supabase DB!");
-      }
-    } catch (err) {
-      console.error("Supabase exception:", err);
-    }
-  }
-
-  // --- 3. Build the god-prompt --------------------------------------------
+    // --- 3. Build the god-prompt ------------------------------------------------------------------------------------
   const systemPrompt = buildSystemPrompt(dossier, isVoice, pageContext);
 
   const groqPayload = {
