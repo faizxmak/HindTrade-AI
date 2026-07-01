@@ -174,8 +174,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
   if (!dossierData) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 h-[100dvh] w-full sm:max-w-[380px] z-[99999] pointer-events-none flex flex-col">
-      <div className="w-full h-full relative">
+    <>
       {/* The Chat Drawer */}
       <AnimatePresence>
         {isOpen && (
@@ -184,7 +183,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 200 }}
-            className="pointer-events-auto h-full w-full sm:max-w-[380px] bg-zinc-950 sm:border-l sm:border-[#D4AF37]/20 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden fixed sm:absolute inset-0 sm:left-auto"
+            className="fixed inset-y-0 right-0 h-[100dvh] w-full sm:max-w-[380px] z-[99999] pointer-events-auto bg-zinc-950 sm:border-l sm:border-[#D4AF37]/20 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden"
           >
             {/* Header with HindTrade Gold Glow */}
             <div className="flex-none p-5 border-b border-white/[0.05] flex justify-between items-center bg-gradient-to-r from-[#D4CAA3]/10 to-transparent">
@@ -301,8 +300,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-      </div>
-    </div>
+    </>
   );
 }
 
