@@ -11,6 +11,9 @@ interface Props {
 export default function LiveCallUI({ dossierData, onClose }: Props) {
   const [status, setStatus] = useState<'idle' | 'recording' | 'processing' | 'playing'>('idle');
   const [subtitle, setSubtitle] = useState('Tap the glowing orb to begin.');
+  // --- INJECTED: MUTE CONTROL STATE ---
+  const [isMuted, setIsMuted] = useState(false);
+  // ------------------------------------
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const historyRef = useRef<{ role: string; content: string }[]>([]);
@@ -49,6 +52,9 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
     
     const audioUrl = audioQueueRef.current.shift()!;
     const audio = new Audio(audioUrl);
+    // --- INJECTED: MUTE CONTROL LOGIC ---
+    audio.muted = isMuted;
+    // ------------------------------------
     currentAudioRef.current = audio;
     
     audio.onplay = () => setStatus('playing');
@@ -87,6 +93,44 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
     
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // --- INJECTED: SILENCE DETECTION ---
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const analyser = audioContext.createAnalyser();
+      const microphone = audioContext.createMediaStreamSource(stream);
+      microphone.connect(analyser);
+      analyser.fftSize = 256;
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      
+      let silenceStart = Date.now();
+      const SILENCE_THRESHOLD = 10;
+      const SILENCE_DURATION = 2500;
+      
+      const checkSilence = () => {
+        if (mediaRecorderRef.current?.state !== 'recording') {
+          if (audioContext.state !== 'closed') audioContext.close().catch(() => {});
+          return;
+        }
+        
+        analyser.getByteFrequencyData(dataArray);
+        const volume = dataArray.reduce((a, b) => a + b, 0) / bufferLength;
+        
+        if (volume > SILENCE_THRESHOLD) {
+          silenceStart = Date.now();
+        } else {
+          if (Date.now() - silenceStart > SILENCE_DURATION) {
+            console.log("DEBUG: Silence detected. Auto-stopping recording.");
+            stopRecording();
+            if (audioContext.state !== 'closed') audioContext.close().catch(() => {});
+            return;
+          }
+        }
+        requestAnimationFrame(checkSilence);
+      };
+      checkSilence();
+      // -----------------------------------
+
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
 
@@ -262,6 +306,13 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
           </div>
         </div>
 
+        {/* --- INJECTED: TYPOGRAPHY --- */}
+        <div className="relative z-10 text-center space-y-3 max-w-lg mx-auto mb-16">
+          <h2 className="font-serif text-white tracking-widest text-3xl md:text-4xl uppercase drop-shadow-xl">Commence Neural Sourcing</h2>
+          <p className="font-sans text-zinc-400 font-light text-base md:text-lg">Speak directly to Agent Ekayan. State the exact commodity, destination port, or compliance standard you wish to audit.</p>
+        </div>
+        {/* ---------------------------- */}
+
         {/* The Gemini-Style Orb */}
         <div className="relative flex flex-col items-center justify-center z-10 w-full max-w-md mx-auto">
           <motion.button
@@ -276,14 +327,27 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
               'bg-white'
             }`}
           >
-            {/* Recording Rings */}
+            {/* --- INJECTED: GOLDEN UNIVERSE ORB (Recording Rings) --- */}
             {status === 'recording' && (
-              <motion.div
-                className="absolute inset-0 rounded-full border border-red-400"
-                animate={{ scale: [1, 1.5, 1], opacity: [1, 0, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
+              <>
+                <motion.div
+                  className="absolute inset-0 rounded-full border border-[#D4AF37]"
+                  animate={{ scale: [1, 1.8], opacity: [0.8, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+                />
+                <motion.div
+                  className="absolute inset-0 rounded-full border border-[#D4AF37]"
+                  animate={{ scale: [1, 2.5], opacity: [0.5, 0] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
+                />
+                <motion.div
+                  className="absolute inset-0 rounded-full border border-[#D4AF37]"
+                  animate={{ scale: [1, 1.2, 1], opacity: [1, 0, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                />
+              </>
             )}
+            {/* ------------------------------------------------------- */}
 
             {/* Playing Rings (Siri/Gemini style) */}
             {status === 'playing' && (
@@ -328,7 +392,7 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
         </div>
 
         {/* Bottom Controls */}
-        <div className="absolute bottom-12 left-0 w-full flex justify-center z-10">
+        <div className="absolute bottom-12 left-0 w-full flex justify-center items-center gap-6 z-10">
           <button
             onClick={onClose}
             className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#1a1a1a] border border-white/10 hover:bg-[#222] text-zinc-300 hover:text-white transition-all shadow-xl"
@@ -336,6 +400,22 @@ export default function LiveCallUI({ dossierData, onClose }: Props) {
             <PhoneOff className="w-4 h-4 text-red-400" />
             <span className="text-sm font-medium">End Call</span>
           </button>
+          
+          {/* --- INJECTED: MUTE CONTROL --- */}
+          <button 
+            onClick={() => {
+              const nextMute = !isMuted;
+              setIsMuted(nextMute);
+              if (currentAudioRef.current) currentAudioRef.current.muted = nextMute;
+            }}
+            className={`flex items-center gap-2 px-6 py-3 rounded-full border transition-all shadow-xl ${
+              isMuted ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37]' : 'bg-[#1a1a1a] border-white/10 hover:bg-[#222] text-zinc-300 hover:text-white'
+            }`}
+          >
+            <Volume2 className={`w-4 h-4 ${isMuted ? 'text-[#D4AF37]' : 'text-zinc-400'}`} />
+            <span className="text-sm font-medium">{isMuted ? 'Unmute Agent' : 'Mute Agent'}</span>
+          </button>
+          {/* ------------------------------ */}
         </div>
       </motion.div>
     </AnimatePresence>

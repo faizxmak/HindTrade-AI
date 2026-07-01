@@ -16,8 +16,8 @@ interface Message {
 
 const SUGGESTED_PROMPTS = [
   {
-    title: "Match a Spec Sheet",
-    subtitle: "Upload your technical specs or product photos. I will find verified manufacturers and calculate the MOQ pricing."
+    title: "Call Agent Ekayan",
+    subtitle: "Initiate a live voice link with Agent Ekayan. Speak naturally to negotiate terms, ask compliance questions, or request sourcing."
   },
   {
     title: "Request Sourcing",
@@ -47,8 +47,8 @@ export default function ChatOS() {
   }, [messages, isTyping]);
 
   const handleSuggestedPrompt = (prompt: string) => {
-    if (prompt === "Match a Spec Sheet") {
-      fileInputRef.current?.click();
+    if (prompt === "Call Agent Ekayan") {
+      setIsLiveCallActive(true);
     } else {
       setInput(prompt);
       handleSend(prompt);

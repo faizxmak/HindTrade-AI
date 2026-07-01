@@ -11,9 +11,6 @@ interface Props {
 
 export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: Props) {
   const [status, setStatus] = useState<'idle' | 'recording' | 'processing' | 'playing'>('idle');
-  // --- INJECTED: MUTE CONTROL STATE ---
-  const [isMuted, setIsMuted] = useState(false);
-  // ------------------------------------
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const historyRef = useRef<{ role: string; content: string }[]>([]);
@@ -41,9 +38,6 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
     setStatus('playing');
     const audioUrl = audioQueueRef.current.shift()!;
     const audio = new Audio(audioUrl);
-    // --- INJECTED: MUTE CONTROL LOGIC ---
-    audio.muted = isMuted;
-    // ------------------------------------
     currentAudioRef.current = audio;
     
     audio.onplay = () => setStatus('playing');
@@ -91,44 +85,6 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      // --- INJECTED: SILENCE DETECTION ---
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const analyser = audioContext.createAnalyser();
-      const microphone = audioContext.createMediaStreamSource(stream);
-      microphone.connect(analyser);
-      analyser.fftSize = 256;
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-      
-      let silenceStart = Date.now();
-      const SILENCE_THRESHOLD = 10;
-      const SILENCE_DURATION = 2500;
-      
-      const checkSilence = () => {
-        if (mediaRecorderRef.current?.state !== 'recording') {
-          if (audioContext.state !== 'closed') audioContext.close().catch(() => {});
-          return;
-        }
-        
-        analyser.getByteFrequencyData(dataArray);
-        const volume = dataArray.reduce((a, b) => a + b, 0) / bufferLength;
-        
-        if (volume > SILENCE_THRESHOLD) {
-          silenceStart = Date.now();
-        } else {
-          if (Date.now() - silenceStart > SILENCE_DURATION) {
-            console.log("DEBUG: Silence detected. Auto-stopping recording.");
-            stopRecording();
-            if (audioContext.state !== 'closed') audioContext.close().catch(() => {});
-            return;
-          }
-        }
-        requestAnimationFrame(checkSilence);
-      };
-      checkSilence();
-      // -----------------------------------
-
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
 
@@ -272,90 +228,49 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-8">
-      {/* --- INJECTED: TYPOGRAPHY --- */}
-      <div className="text-center space-y-2 max-w-md mx-auto mb-10">
-        <h2 className="font-serif text-white tracking-widest text-xl uppercase">Commence Neural Sourcing</h2>
-        <p className="font-sans text-zinc-400 font-light text-sm leading-relaxed">Speak directly to Agent Ekayan. State the exact commodity, destination port, or compliance standard you wish to audit.</p>
-      </div>
-      {/* ---------------------------- */}
-
-      <div className="relative flex items-center justify-center">
-        {/* --- INJECTED: GOLDEN UNIVERSE ORB --- */}
+    <div className="flex items-center justify-center">
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={handleButtonClick}
+        disabled={status === 'processing'}
+        className={`relative flex items-center justify-center w-10 h-10 rounded-full shadow-lg transition-colors ${
+          status === 'idle' ? 'bg-[#D4CAA3] hover:bg-[#bdae76] text-black' :
+          status === 'playing' ? 'bg-[#D4AF37] hover:bg-[#D4CAA3] text-black shadow-[0_0_20px_rgba(212,175,55,0.4)]' :
+          status === 'recording' ? 'bg-[#D4AF37] text-black shadow-[0_0_20px_rgba(212,175,55,0.6)]' :
+          'bg-zinc-800 text-[#D4CAA3] cursor-not-allowed'
+        }`}
+      >
         {status === 'recording' && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <motion.div
-              className="absolute w-10 h-10 rounded-full border border-[#D4AF37]"
-              animate={{ scale: [1, 2.5], opacity: [0.8, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-            />
-            <motion.div
-              className="absolute w-10 h-10 rounded-full border border-[#D4AF37]"
-              animate={{ scale: [1, 3.5], opacity: [0.5, 0] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut", delay: 0.5 }}
-            />
-          </div>
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-[#D4AF37]"
+            animate={{ scale: [1, 1.2, 1], opacity: [1, 0, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity }}
+          />
         )}
-        {/* ------------------------------------- */}
         
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleButtonClick}
-          disabled={status === 'processing'}
-          className={`relative flex items-center justify-center w-10 h-10 rounded-full shadow-lg transition-colors ${
-            status === 'idle' ? 'bg-[#D4CAA3] hover:bg-[#bdae76] text-black' :
-            status === 'playing' ? 'bg-[#D4AF37] hover:bg-[#D4CAA3] text-black shadow-[0_0_20px_rgba(212,175,55,0.4)]' :
-            status === 'recording' ? 'bg-[#D4AF37] text-black shadow-[0_0_20px_rgba(212,175,55,0.6)]' :
-            'bg-zinc-800 text-[#D4CAA3] cursor-not-allowed'
-          }`}
-        >
-          {status === 'recording' && (
-            <motion.div
-              className="absolute inset-0 rounded-full border-2 border-[#D4AF37]"
-              animate={{ scale: [1, 1.2, 1], opacity: [1, 0, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
-          )}
-          
-          {status === 'playing' && (
-            <motion.div
-              className="absolute inset-0 rounded-full border-2 border-[#D4AF37]"
-              animate={{ scale: [1, 1.3, 1], opacity: [0.8, 0, 0.8] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-          )}
-          
-          {status === 'idle' && <Mic className="w-5 h-5" />}
-          {status === 'recording' && <Square className="w-4 h-4 fill-current" />}
-          {status === 'processing' && <Loader2 className="w-5 h-5 animate-spin" />}
-          {status === 'playing' && <Volume2 className="w-5 h-5" />}
-        </motion.button>
-      </div>
+        {status === 'playing' && (
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-[#D4AF37]"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.8, 0, 0.8] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+        )}
+        
+        {status === 'idle' && <Mic className="w-5 h-5" />}
+        {status === 'recording' && <Square className="w-4 h-4 fill-current" />}
+        {status === 'processing' && <Loader2 className="w-5 h-5 animate-spin" />}
+        {status === 'playing' && <Volume2 className="w-5 h-5" />}
+      </motion.button>
 
-      <div className="flex items-center space-x-6 mt-8">
-        {historyRef.current.length > 0 && (
-          <button 
-            onClick={forceReset}
-            className="text-zinc-500 hover:text-white transition-colors text-[10px] uppercase font-mono tracking-widest"
-          >
-            End Call
-          </button>
-        )}
-        
-        {/* --- INJECTED: MUTE CONTROL --- */}
+      {historyRef.current.length > 0 && (
         <button 
-          onClick={() => {
-            const nextMute = !isMuted;
-            setIsMuted(nextMute);
-            if (currentAudioRef.current) currentAudioRef.current.muted = nextMute;
-          }}
-          className={`text-[10px] uppercase font-mono tracking-widest transition-colors ${isMuted ? 'text-[#D4AF37]' : 'text-zinc-500 hover:text-white'}`}
+          onClick={forceReset}
+          className="ml-2 text-zinc-500 hover:text-white transition-colors text-[10px] uppercase font-mono tracking-widest"
         >
-          {isMuted ? 'Unmute Agent' : 'Mute Agent'}
+          Reset
         </button>
-        {/* ------------------------------ */}
-      </div>
+      )}
     </div>
   );
 }
