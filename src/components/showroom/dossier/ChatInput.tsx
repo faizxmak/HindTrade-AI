@@ -8,7 +8,7 @@ interface ChatInputProps {
   onSend: () => void;
   isUploading: boolean;
   isTyping: boolean;
-  fileInputRef: React.RefObject<HTMLInputElement>;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
