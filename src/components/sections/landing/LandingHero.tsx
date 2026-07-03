@@ -44,7 +44,7 @@ export function LandingHero() {
 
         {/* Single Line Luxury Title Heading - Optimized Spacing */}
         <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] [text-wrap:balance]">
-          Sovereign Trade Infrastructure.
+          Source Directly From Verified Indian Manufacturers.
         </h1>
 
         {/* Premium Thin Axis Vector Accent Split Line */}
@@ -56,7 +56,7 @@ export function LandingHero() {
       <div className="relative z-20 flex flex-col items-center text-center max-w-5xl mx-auto space-y-6 w-full mt-auto">
 
         <p className="font-sans text-xs md:text-sm tracking-[0.1em] md:tracking-[0.2em] text-zinc-200 max-w-4xl mx-auto leading-[2.2] uppercase font-light drop-shadow-[0_2px_14px_rgba(0,0,0,1)] [text-wrap:balance]">
-          Bridge the gap between global demand and Indian manufacturing. Real-time factory visibility, AI-verified compliance, and direct-to-source procurement.
+          Zero Hidden Fees. 100% Verified Compliance. Calculate landed costs, audit supplier quotes, and secure direct-from-factory pricing automatically.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-6 pt-6 drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] w-full sm:w-auto">
