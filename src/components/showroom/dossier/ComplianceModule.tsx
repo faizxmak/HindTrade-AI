@@ -44,7 +44,7 @@ export function ComplianceModule({ asset }: Props) {
       id: "export",
       title: "Export Readiness",
       subtitle: "Trade Compliance",
-      items: exportCerts.length > 0 ? exportCerts.map((c: string) => ({ name: c, status: "ACTIVE", agency: "Customs", valid: "Active" })) : [
+      items: exportCerts.length > 0 ? exportCerts.map((c: any) => ({ name: c.name || c, status: "ACTIVE", agency: "Customs", valid: "Active" })) : [
         { name: "Global Trade Ready", status: "VERIFIED", agency: "HindTrade Network", valid: "Live" }
       ]
     }
