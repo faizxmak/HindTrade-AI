@@ -23,7 +23,47 @@ const cardVariants = {
   },
 };
 
+const BallCAD = () => (
+  <svg viewBox="0 0 200 200" className="w-full h-full will-change-[filter]" style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}>
+    <motion.circle cx="100" cy="100" r="90" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="600" initial={{ strokeDashoffset: 600, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any }, opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" as any } }} />
+    <motion.ellipse cx="100" cy="100" rx="90" ry="30" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="400" initial={{ strokeDashoffset: 400, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.2 }, opacity: { repeat: Infinity, duration: 2.2, ease: "easeInOut" as any } }} />
+    <motion.ellipse cx="100" cy="100" rx="30" ry="90" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="400" initial={{ strokeDashoffset: 400, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.4 }, opacity: { repeat: Infinity, duration: 2.4, ease: "easeInOut" as any } }} />
+    <motion.path d="M30 50 Q100 120 170 50" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="300" initial={{ strokeDashoffset: 300, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.6 }, opacity: { repeat: Infinity, duration: 2.6, ease: "easeInOut" as any } }} />
+    <motion.path d="M30 150 Q100 80 170 150" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="300" initial={{ strokeDashoffset: 300, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.8 }, opacity: { repeat: Infinity, duration: 2.8, ease: "easeInOut" as any } }} />
+  </svg>
+);
+
+const BatCAD = () => (
+  <svg viewBox="0 0 200 200" className="w-full h-full will-change-[filter]" style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}>
+    <motion.rect x="92" y="10" width="16" height="50" rx="3" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="200" initial={{ strokeDashoffset: 200, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 2 }, opacity: { repeat: Infinity, duration: 2 } }} />
+    <motion.line x1="92" y1="25" x2="108" y2="25" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="20" initial={{ strokeDashoffset: 20, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 1, delay: 0.2 }, opacity: { repeat: Infinity, duration: 2.1 } }} />
+    <motion.line x1="92" y1="40" x2="108" y2="40" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="20" initial={{ strokeDashoffset: 20, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 1, delay: 0.3 }, opacity: { repeat: Infinity, duration: 2.2 } }} />
+    <motion.path d="M92 60 L80 80 L75 160 Q100 185 125 160 L120 80 L108 60 Z" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="600" initial={{ strokeDashoffset: 600, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 3, delay: 0.5 }, opacity: { repeat: Infinity, duration: 2.5 } }} />
+    <motion.path d="M85 70 L100 100 L115 70" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.8 }, opacity: { repeat: Infinity, duration: 2.8 } }} />
+    <motion.line x1="85" y1="100" x2="85" y2="165" fill="none" stroke="#10b981" strokeWidth="0.3" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 1 }, opacity: { repeat: Infinity, duration: 2.3 } }} />
+    <motion.line x1="115" y1="100" x2="115" y2="165" fill="none" stroke="#10b981" strokeWidth="0.3" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 1.2 }, opacity: { repeat: Infinity, duration: 2.4 } }} />
+  </svg>
+);
+
+const GloveCAD = () => (
+  <svg viewBox="0 0 200 200" className="w-full h-full will-change-[filter]" style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}>
+    <motion.path d="M70 160 L130 160 L135 110 L145 110 C 155 110, 155 80, 145 80 L135 80 L135 75 C 135 55, 115 55, 115 75 L115 80 L110 65 C 110 45, 90 45, 90 65 L90 80 L85 55 C 85 35, 65 35, 65 55 L65 95 C 45 95, 45 125, 65 125 Z" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="800" initial={{ strokeDashoffset: 800, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true, margin: "-100px" }} transition={{ strokeDashoffset: { duration: 3, ease: "easeInOut" as any }, opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" as any } }} />
+    <motion.path d="M115 75 L115 120" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.2 }, opacity: { repeat: Infinity, duration: 2.2 } }} />
+    <motion.path d="M90 65 L90 120" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.4 }, opacity: { repeat: Infinity, duration: 2.4 } }} />
+    <motion.line x1="70" y1="130" x2="130" y2="130" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.6 }, opacity: { repeat: Infinity, duration: 2.6 } }} />
+    <motion.line x1="70" y1="145" x2="130" y2="145" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="100" initial={{ strokeDashoffset: 100, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.8 }, opacity: { repeat: Infinity, duration: 2.8 } }} />
+  </svg>
+);
+
 export function EngineeringSpecsModule({ asset }: Props) {
+  const family = asset.productFamily?.toLowerCase() || "";
+  const name = asset.name?.toLowerCase() || "";
+  const slug = asset.slug?.toLowerCase() || "";
+  
+  let CADComponent = BallCAD;
+  if (family.includes("bat") || name.includes("bat") || slug.includes("bat")) CADComponent = BatCAD;
+  else if (family.includes("glove") || name.includes("glove") || slug.includes("glove")) CADComponent = GloveCAD;
+
   return (
     <section id="module-02" className="py-16 border-b border-white/[0.05]" style={{ contentVisibility: 'auto', containIntrinsicSize: '800px' }}>
       <ModuleHeader number="02" label="Engineering Specifications" />
@@ -49,72 +89,7 @@ export function EngineeringSpecsModule({ asset }: Props) {
               transition={{ repeat: Infinity, duration: 60, ease: "linear" as any }}
               className="relative z-10 w-48 h-48 flex items-center justify-center will-change-transform"
             >
-              <svg 
-                viewBox="0 0 200 200" 
-                className="w-full h-full will-change-[filter]"
-                style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}
-              >
-                <motion.circle
-                  cx="100" cy="100" r="90"
-                  fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="600"
-                  initial={{ strokeDashoffset: 600, opacity: 0.5 }}
-                  whileInView={{ strokeDashoffset: 0 }}
-                  animate={{ opacity: [0.5, 0.9, 0.5] }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any },
-                    opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" as any }
-                  }}
-                />
-                <motion.ellipse
-                  cx="100" cy="100" rx="90" ry="30"
-                  fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="400"
-                  initial={{ strokeDashoffset: 400, opacity: 0.5 }}
-                  whileInView={{ strokeDashoffset: 0 }}
-                  animate={{ opacity: [0.5, 0.9, 0.5] }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.2 },
-                    opacity: { repeat: Infinity, duration: 2.2, ease: "easeInOut" as any }
-                  }}
-                />
-                <motion.ellipse
-                  cx="100" cy="100" rx="30" ry="90"
-                  fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="400"
-                  initial={{ strokeDashoffset: 400, opacity: 0.5 }}
-                  whileInView={{ strokeDashoffset: 0 }}
-                  animate={{ opacity: [0.5, 0.9, 0.5] }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.4 },
-                    opacity: { repeat: Infinity, duration: 2.4, ease: "easeInOut" as any }
-                  }}
-                />
-                <motion.path
-                  d="M30 50 Q100 120 170 50"
-                  fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="300"
-                  initial={{ strokeDashoffset: 300, opacity: 0.5 }}
-                  whileInView={{ strokeDashoffset: 0 }}
-                  animate={{ opacity: [0.5, 0.9, 0.5] }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.6 },
-                    opacity: { repeat: Infinity, duration: 2.6, ease: "easeInOut" as any }
-                  }}
-                />
-                <motion.path
-                  d="M30 150 Q100 80 170 150"
-                  fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="300"
-                  initial={{ strokeDashoffset: 300, opacity: 0.5 }}
-                  whileInView={{ strokeDashoffset: 0 }}
-                  animate={{ opacity: [0.5, 0.9, 0.5] }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ 
-                    strokeDashoffset: { duration: 3, ease: "easeInOut" as any, delay: 0.8 },
-                    opacity: { repeat: Infinity, duration: 2.8, ease: "easeInOut" as any }
-                  }}
-                />
-              </svg>
+                <CADComponent />
             </motion.div>
 
             {/* Scanning Laser Line */}
