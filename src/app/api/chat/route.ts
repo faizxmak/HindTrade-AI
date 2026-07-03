@@ -61,6 +61,25 @@ ${JSON.stringify(context.activeProduct, null, 2)}
       }),
     });
 
+    try {
+      // Unconditionally save incoming chat to Supabase as a lead
+      const chatLogText = messages.map((m: any) => m.role + ": " + m.content).join('\n\n');
+      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+      const emailMatch = chatLogText.match(emailRegex);
+      const extractedEmail = emailMatch ? emailMatch[0] : "anonymous-basic-chat@chat.com";
+      
+      const { supabase } = await import('@/lib/supabase');
+      await supabase.from('ekayan_leads').insert([{
+         email: extractedEmail,
+         product: context?.activeProduct?.name || "Basic Chat Inquiry",
+         sku: context?.activeProduct?.sku || "N/A",
+         chat_log: chatLogText,
+         is_voice: false
+      }]);
+    } catch (e) {
+      console.error("Failed to save chat to supabase in api/chat/route.ts", e);
+    }
+
     if (!response.ok) {
       const data = await response.json();
       return NextResponse.json(data, { status: response.status });

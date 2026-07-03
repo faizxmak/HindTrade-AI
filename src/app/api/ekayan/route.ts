@@ -201,6 +201,33 @@ export async function POST(req: NextRequest): Promise<Response> {
           }
         }
 
+        // Extract email if present
+        const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => {
+          const cleanContent = m.content
+            .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
+            .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
+            .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
+          return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
+        }).join('\n\n') + '\n\n🤖 Ekayan: ' + (fullChunk?.content || "");
+
+        // emailRegex is already declared above
+        const emailMatch = chatLogText.match(emailRegex);
+        const extractedEmail = emailMatch ? emailMatch[0] : "anonymous-typed@chat.com";
+
+        // Unconditionally save every chat to Supabase as requested by user
+        const { error: dbError } = await supabase.from('ekayan_leads').insert([{
+           email: extractedEmail,
+           product: dossier.name || "Typed Inquiry",
+           sku: dossier.exportSku || "N/A",
+           chat_log: chatLogText,
+           is_voice: false
+        }]);
+        if (dbError) {
+           console.error("[CRITICAL] Unconditional Supabase Lead Capture Failed:", dbError);
+        } else {
+           console.log("[SUCCESS] Chat saved to Supabase ekayan_leads.");
+        }
+
         // Detect if the LLM successfully executed the tool at the end of its turn
         if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
           if (!hasEmittedText) {
@@ -211,13 +238,6 @@ export async function POST(req: NextRequest): Promise<Response> {
                const args = tc.args;
                if (args.email) {
                   console.log("[AGENT EKAYAN] Lead Captured via TOOL: " + args.email);
-                  const chatLogText = messages.filter((m: any) => m.role !== 'system').map((m: any) => {
-                    const cleanContent = m.content
-                      .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
-                      .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
-                      .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
-                    return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
-                  }).join('\n\n');
             
                   await dispatchUnifiedLead({
                     email: args.email,

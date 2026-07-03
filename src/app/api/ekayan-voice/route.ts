@@ -3,6 +3,7 @@ import { ChatGroq } from "@langchain/groq";
 import { dispatchUnifiedLead } from "@/lib/agent/dispatchers";
 import { buildSystemPrompt, captureLeadTool } from "@/lib/agent/prompts";
 import { AIMessageChunk, SystemMessage, HumanMessage, AIMessage, BaseMessage } from "@langchain/core/messages";
+import { supabase } from "@/lib/supabase";
 
 export const runtime = 'edge'; // Crucial: Bypasses Vercel 10s timeout limits
 
@@ -93,6 +94,34 @@ export async function POST(req: Request) {
           }
         }
 
+        // Extract email if present from the entire log
+        const fullLogText = conversationHistory.map((m: any) => {
+          const cleanContent = m.content
+            .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
+            .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
+            .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
+          return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
+        }).join('\n\n') + '\n\n🧑 Buyer: ' + transcript + '\n\n🤖 Ekayan: ' + (fullChunk?.content || "");
+
+        // emailRegex is already declared above
+        const emailMatch = fullLogText.match(emailRegex);
+        const extractedEmail = emailMatch ? emailMatch[0] : "anonymous-voice@chat.com";
+
+        // Unconditionally save every voice chat to Supabase
+        const { error: dbError } = await supabase.from('ekayan_leads').insert([{
+           email: extractedEmail,
+           product: productName || "Voice Inquiry",
+           sku: "N/A",
+           chat_log: fullLogText,
+           is_voice: true
+        }]);
+        
+        if (dbError) {
+           console.error("[CRITICAL] Unconditional Supabase Voice Lead Capture Failed:", dbError);
+        } else {
+           console.log("[SUCCESS] Voice chat saved to Supabase ekayan_leads.");
+        }
+
         if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {
           if (!hasEmittedText) {
              controller.enqueue(new TextEncoder().encode(JSON.stringify({ text: "Got it. I've noted that down for you. What else would you like to discuss?" }) + '\n'));
@@ -102,14 +131,7 @@ export async function POST(req: Request) {
                const args = tc.args;
                if (args.email) {
                   console.log("[AGENT EKAYAN VOICE] Lead Captured via TOOL: " + args.email);
-                  const fullLogText = conversationHistory.map((m: any) => {
-                    const cleanContent = m.content
-                      .replace(/<(?:function|tool_call)[\s\S]*?(?:<\/(?:function|tool_call)>|$)/gi, '')
-                      .replace(/```(?:json)?\s*\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}\s*```/gi, '')
-                      .replace(/\{[\s\S]*?"name"\s*:\s*"capture_lead"[\s\S]*?\}/gi, '');
-                    return (m.role === 'user' ? '🧑 Buyer' : '🤖 Ekayan') + ": " + cleanContent;
-                  }).join('\n\n');
-
+                  
                   await dispatchUnifiedLead({
                     email: args.email,
                     product: args.productInterest || productName || "Voice Inquiry",
