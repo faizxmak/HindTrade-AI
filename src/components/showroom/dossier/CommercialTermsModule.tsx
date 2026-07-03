@@ -165,7 +165,7 @@ export function CommercialTermsModule({ asset }: Props) {
                 Sample Policy
               </div>
               <div className="font-mono text-xl text-zinc-100 tracking-tight">
-                USD ${formatPrice(com.samplePolicy.cost || 50)} <span className="text-sm text-zinc-500 font-sans tracking-normal">/ Unit</span>
+                {typeof com.samplePolicy.cost === 'string' ? com.samplePolicy.cost : `USD $${formatPrice(com.samplePolicy.cost || 50)}`}
               </div>
             </div>
             <ActionButton 

@@ -63,7 +63,7 @@ export function HeroRightPanel({ asset }: HeroRightPanelProps) {
           </span>
         </div>
         <p className="font-sans text-sm text-zinc-400 leading-relaxed">
-          FIFA-grade thermo-bonded match football. Factory-direct with full OEM/ODM support, Pantone color matching, and private branding. Export-ready for EU/US markets with verified Trade Passport.
+          Premium {asset.productFamily?.toLowerCase() || 'product'} featuring {asset.engineering?.primaryMaterial || 'high-quality materials'} construction. Factory-direct with full OEM/ODM support and private branding. Export-ready for global markets with verified Trade Passport.
         </p>
       </motion.div>
 
@@ -74,15 +74,15 @@ export function HeroRightPanel({ asset }: HeroRightPanelProps) {
       <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-3 gap-6">
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">MOQ</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">100 Units</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.moq || 100} {asset.commercial?.moqUnit || 'Units'}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">FOB Price</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">USD $14.50</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.priceIndication?.currency || 'USD'} ${asset.commercial?.priceIndication?.range?.[0] || '14.50'}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">Lead Time</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">30 Days</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{asset.manufacturing?.leadTimeDays?.standard || 30} Days</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">OEM / ODM</p>

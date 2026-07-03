@@ -16,12 +16,7 @@ const AWARDS = [
   { id: 4, img: "/images/thumb_680a25461edf1815382385.jpg", title: "National Sports Award" },
 ];
 
-const CERTIFICATIONS = [
-  "SMETA (Sedex Members Ethical Trade Audit)",
-  "SEDEX (Supplier Ethical Data Exchange)",
-  "ISO 9001:2015 Quality Management",
-  "ZED Gold (Zero Defect Zero Effect)"
-];
+
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -63,8 +58,8 @@ export function ManufacturerCapabilityModule({ asset }: Props) {
               <History className="w-3 h-3" /> Corporate Heritage
             </div>
             <div className="font-sans text-sm text-zinc-400 leading-relaxed">
-              <span className="text-zinc-200 font-bold block mb-2">67+ Years of Industry Expertise</span>
-              Established in 1957, bringing decades of precision craftsmanship to modern sovereign supply chains. Trusted by leading brands across 30+ countries worldwide.
+              <span className="text-zinc-200 font-bold block mb-2">{mc.yearsInOperation}+ Years of Industry Expertise</span>
+              Established in {new Date().getFullYear() - mc.yearsInOperation}, bringing decades of precision craftsmanship to modern sovereign supply chains. Trusted by leading brands across 30+ countries worldwide.
             </div>
           </div>
 
@@ -74,7 +69,7 @@ export function ManufacturerCapabilityModule({ asset }: Props) {
               <Shield className="w-3.5 h-3.5" /> Compliance Ledger
             </div>
             <div className="flex flex-col">
-              {CERTIFICATIONS.map((cert, idx) => (
+              {(mc.certifications || []).map((cert, idx) => (
                 <div key={idx} className="flex items-start gap-3 py-3 border-b border-white/[0.05] last:border-0">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <span className="font-sans text-xs text-zinc-300 leading-snug">{cert}</span>
@@ -91,7 +86,7 @@ export function ManufacturerCapabilityModule({ asset }: Props) {
           {/* Key Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "Operation", value: "67", suffix: "Yrs" },
+              { label: "Operation", value: mc.yearsInOperation, suffix: "Yrs" },
               { label: "Machines", value: mc.machineCount, suffix: "+" },
               { label: "Workforce", value: mc.workerCount, suffix: "+" },
               { label: "Facility", value: (mc.factoryAreaSqft / 1000).toFixed(0) + "K", suffix: "sq.ft" },

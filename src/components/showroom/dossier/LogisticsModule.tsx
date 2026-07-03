@@ -17,12 +17,12 @@ const FREIGHT_MATRIX = [
 ];
 
 const CONTAINER_TYPES = ["20' FCL", "40' FCL", "40' HC", "LCL"];
-const INCOTERMS = ["FOB", "CIF", "EXW"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
 
 export function LogisticsModule({ asset }: Props) {
   const [containerType, setContainerType] = useState("40' FCL");
-  const [incoterm, setIncoterm] = useState("FOB");
+  const INCOTERMS = asset.commercial?.incoterms?.length ? asset.commercial.incoterms : ["FOB", "CIF", "EXW"];
+  const [incoterm, setIncoterm] = useState(INCOTERMS[0]);
   const [currency, setCurrency] = useState("USD");
   const [selectedDest, setSelectedDest] = useState(FREIGHT_MATRIX[0]);
   

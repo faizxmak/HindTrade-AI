@@ -50,13 +50,20 @@ export default async function TradeDossierPage({ params }: PageProps) {
   };
 
   const assetVariants: ProductVariant[] = (
-    asset.images?.length ? asset.images : [asset.image_url || "/matte_black_football.png"]
-  ).map((url: string, i: number) => ({
-    id: `variant-${i}`,
-    name: VARIANT_HEX[i]?.name ?? `Variant ${i + 1}`,
-    hex: VARIANT_HEX[i]?.hex ?? "#444",
-    url,
-  }));
+    asset.images?.length ? asset.images : [asset.heroImage || "/matte_black_football.png"]
+  ).map((url: string, i: number) => {
+    // If it's the first variant, use the asset's name. Otherwise, generic variant.
+    const isSoccerBall = asset.id === "belco-soccer-ball";
+    const name = isSoccerBall ? (VARIANT_HEX[i]?.name ?? `Variant ${i + 1}`) : (i === 0 ? "Standard Edition" : `Variant ${i + 1}`);
+    const hex = isSoccerBall ? (VARIANT_HEX[i]?.hex ?? "#444") : (i === 0 ? "#121212" : "#444");
+    
+    return {
+      id: `variant-${i}`,
+      name,
+      hex,
+      url,
+    };
+  });
 
   return (
     <div className="min-h-screen w-full overflow-clip bg-[#050505] text-white selection:bg-[#D4CAA3]/30 selection:text-white pb-32">

@@ -130,14 +130,14 @@ export function EngineeringSpecsModule({ asset }: Props) {
             </div>
             <div className="absolute top-[20%] right-[10%] flex items-center gap-2">
               <div className="w-8 h-[1px] bg-emerald-500/50" />
-              <span className="font-mono text-[9px] tracking-widest text-zinc-400">Ø 22cm</span>
+              <span className="font-mono text-[9px] tracking-widest text-zinc-400">Ø {asset.engineering?.dimensions?.w || 'N/A'}{asset.engineering?.dimensions?.unit}</span>
             </div>
             <div className="absolute bottom-[30%] left-[5%] flex items-center gap-2">
-              <span className="font-mono text-[9px] tracking-widest text-zinc-400">32 Panels</span>
+              <span className="font-mono text-[9px] tracking-widest text-zinc-400">{asset.engineering?.manufacturingProcess?.[0] || 'Standard Form'}</span>
               <div className="w-8 h-[1px] bg-emerald-500/50" />
             </div>
             <div className="absolute bottom-4 right-4 font-mono text-[9px] tracking-widest text-zinc-500 uppercase">
-              Circumference: 68.5-69.5 cm
+              Dim: {asset.engineering?.dimensions ? `${asset.engineering.dimensions.l}x${asset.engineering.dimensions.w}x${asset.engineering.dimensions.h} ${asset.engineering.dimensions.unit}` : 'N/A'}
             </div>
           </div>
 
@@ -147,7 +147,7 @@ export function EngineeringSpecsModule({ asset }: Props) {
               Primary Material Anchor
             </span>
             <span className="font-sans text-sm font-medium text-white tracking-wide">
-              Nanya Pearl White 1.00 mm Dimple Emboss PU
+              {asset.engineering?.primaryMaterial || 'Standard Spec'}
             </span>
           </div>
         </div>
@@ -167,19 +167,19 @@ export function EngineeringSpecsModule({ asset }: Props) {
             </h3>
             <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
               <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Weight</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">420g - 445g</span>
+              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.weight ? `${asset.engineering.weight.value} ${asset.engineering.weight.unit}` : 'N/A'}</span>
             </div>
             <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Circumference</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">68.5 - 69.5 cm</span>
+              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Dimensions</span>
+              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.dimensions ? `${asset.engineering.dimensions.l}x${asset.engineering.dimensions.w}x${asset.engineering.dimensions.h} ${asset.engineering.dimensions.unit}` : 'N/A'}</span>
             </div>
             <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Panel Const.</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">32 Panel Thermo Bonded</span>
+              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Process</span>
+              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.manufacturingProcess?.join(', ') || 'Standard'}</span>
             </div>
             <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
               <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Standard</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">FIFA Quality PRO Level</span>
+              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.tolerance || 'N/A'}</span>
             </div>
           </motion.div>
 
@@ -188,22 +188,16 @@ export function EngineeringSpecsModule({ asset }: Props) {
             <h3 className="font-serif text-lg text-zinc-200 tracking-wide mb-3">
               Internal Architecture
             </h3>
-            <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Cover Material</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">Nanya Pearl White 1.00 mm Dimple Emboss PU</span>
-            </div>
-            <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Backing</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">High rebound FOAM 4.00 mm</span>
-            </div>
-            <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Bladder</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">Thread Wounded Rubber</span>
-            </div>
-            <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
-              <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Bonding Tech</span>
-              <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">Seamless Thermo Bonded</span>
-            </div>
+            {asset.engineering?.secondaryMaterials && asset.engineering.secondaryMaterials.length > 0 ? (
+              asset.engineering.secondaryMaterials.map((mat: string, idx: number) => (
+                <div key={idx} className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
+                  <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Component {idx + 1}</span>
+                  <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{mat}</span>
+                </div>
+              ))
+            ) : (
+              <div className="text-sm text-zinc-500 py-2">No additional architecture data</div>
+            )}
           </motion.div>
 
           {/* Card 3: Export Packaging Telemetry */}
@@ -214,19 +208,19 @@ export function EngineeringSpecsModule({ asset }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-0">
               <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0 md:border-b-0">
                 <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Packaging</span>
-                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">Deflated in Polybag</span>
+                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.packagingType || 'Standard'}</span>
               </div>
               <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
                 <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Carton Size</span>
-                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">60 x 40 x 40 cm (Est.)</span>
+                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">Standard Est.</span>
               </div>
               <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0 md:border-b-0">
                 <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Master Carton</span>
-                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">50 Units</span>
+                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">{asset.engineering?.unitsPerCarton || 0} Units</span>
               </div>
               <div className="flex justify-between items-start gap-4 py-2 border-b border-white/[0.02] last:border-0">
                 <span className="font-sans text-[10px] uppercase tracking-widest text-zinc-500 shrink-0 mt-0.5">Gross Wgt.</span>
-                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">~23 kg</span>
+                <span className="font-sans text-sm font-medium text-zinc-100 text-right break-words max-w-[60%]">~{asset.engineering?.cartonWeight || 0} kg</span>
               </div>
             </div>
           </motion.div>

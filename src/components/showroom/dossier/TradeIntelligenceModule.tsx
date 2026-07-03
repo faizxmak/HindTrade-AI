@@ -156,18 +156,15 @@ export function TradeIntelligenceModule({ asset }: Props) {
           </div>
           
           <div className="space-y-3 z-10 relative">
-            <div className="flex items-center gap-3">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981] animate-pulse" />
-              <span className="font-mono text-[11px] text-zinc-200">EU (Germany)</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981] animate-pulse" style={{ animationDelay: "300ms" }} />
-              <span className="font-mono text-[11px] text-zinc-200">North America (USA)</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981] animate-pulse" style={{ animationDelay: "600ms" }} />
-              <span className="font-mono text-[11px] text-zinc-200">Middle East (UAE)</span>
-            </div>
+            {(ti?.targetMarkets || []).slice(0, 3).map((market: string, idx: number) => (
+              <div key={idx} className="flex items-center gap-3">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981] animate-pulse" style={{ animationDelay: `${idx * 300}ms` }} />
+                <span className="font-mono text-[11px] text-zinc-200">{market}</span>
+              </div>
+            ))}
+            {(!ti?.targetMarkets || ti.targetMarkets.length === 0) && (
+              <span className="font-mono text-[11px] text-zinc-500">Global Data Unavailable</span>
+            )}
           </div>
           
           {/* Subtle Glow Map Background */}
@@ -187,7 +184,7 @@ export function TradeIntelligenceModule({ asset }: Props) {
               transition={{ duration: 15, repeat: Infinity, ease: "linear" as any }}
             >
               {/* Double the list to create a seamless loop */}
-              {[ "REACH", "RoHS", "BSCI", "SMETA", "ISO 9001", "GRI Rule 1", "REACH", "RoHS", "BSCI", "SMETA", "ISO 9001", "GRI Rule 1" ].map((badge, idx) => (
+              {[ ...(asset.compliance?.testingStandards || []), ...(ti?.griRulesApplied || []), ...(asset.compliance?.testingStandards || []), ...(ti?.griRulesApplied || []) ].map((badge, idx) => (
                 <div key={idx} className="font-mono text-[11px] px-3 py-1.5 border border-white/10 rounded text-zinc-300 bg-white/[0.02]">
                   [ {badge} ]
                 </div>

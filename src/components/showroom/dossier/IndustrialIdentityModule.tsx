@@ -131,7 +131,7 @@ export function IndustrialIdentityModule({ asset }: Props) {
               </div>
             </div>
             <p className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest pl-11">
-              (Powered by Himrock Telemetry)
+              (Powered by HindTrade Telemetry)
             </p>
           </motion.div>
 

@@ -144,7 +144,7 @@ export function ManufacturingModule({ asset }: Props) {
                 </div>
 
                 <div className="font-serif text-lg text-zinc-100 leading-tight">
-                  JALANDHAR PRODUCTION HUB // NODE 01
+                  {mfg?.factoryNode?.toUpperCase() || 'PRIMARY PRODUCTION NODE'}
                 </div>
               </div>
 
@@ -155,7 +155,7 @@ export function ManufacturingModule({ asset }: Props) {
                   <span className="font-sans text-[8px] text-zinc-500 uppercase tracking-widest flex items-center gap-1 whitespace-nowrap">
                     <Activity className="w-2.5 h-2.5 text-zinc-400 shrink-0" /> Efficiency
                   </span>
-                  <span className="font-sans text-[11px] font-semibold text-zinc-200 whitespace-nowrap">98.2%</span>
+                  <span className="font-sans text-[11px] font-semibold text-zinc-200 whitespace-nowrap">{asset.manufacturerCapability?.qualityYield || '98.2%'}</span>
                 </div>
 
                 <div className="flex flex-col gap-1">

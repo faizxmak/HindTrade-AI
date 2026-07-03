@@ -18,38 +18,35 @@ const itemVariants = {
 };
 
 export function ComplianceModule({ asset }: Props) {
-  // Conditional rendering for Performance certs based on product family safely
-  const isRugby = (asset?.name || "").toLowerCase().includes("rugby");
-  
+  // Merge factory and product certs dynamically
+  const factoryCerts = asset.manufacturerCapability?.certifications || [];
+  const productCerts = asset.compliance?.testingStandards || [];
+  const exportCerts = asset.compliance?.certificates || [];
+
   const MATRIX_CATEGORIES = [
     {
       id: "operational",
       title: "Operational Excellence",
       subtitle: "Factory Level Systems",
-      items: [
-        { name: "ISO 9001:2015", status: "VERIFIED", agency: "TÜV SÜD", valid: "2026" },
-        { name: "ZED Gold", status: "ACTIVE", agency: "QCI India", valid: "2027" },
-        { name: "Sedex", status: "VERIFIED", agency: "SGS", valid: "2027" },
-        { name: "30+ Countries Export", status: "ACTIVE", agency: "HindTrade Analytics", valid: "Live" }
-      ]
-    },
-    {
-      id: "ethics",
-      title: "Ethics & Social",
-      subtitle: "Labor & Environmental",
-      items: [
-        { name: "No Child Labour", status: "VERIFIED", agency: "ILO Standards", valid: "2028" },
-        { name: "Plant-Based Material", status: "ACTIVE", agency: "Global Recycled Standard", valid: "2026" }
+      items: factoryCerts.length > 0 ? factoryCerts.map((c: string) => ({ name: c, status: "VERIFIED", agency: "Accredited Body", valid: "Active" })) : [
+        { name: "Factory Audited", status: "VERIFIED", agency: "HindTrade Analytics", valid: "Active" }
       ]
     },
     {
       id: "performance",
       title: "Performance Certification",
       subtitle: "Product Level Standards",
-      items: [
-        { name: "FIFA Quality Pro", status: "VERIFIED", agency: "FIFA Lab", valid: "2026", show: !isRugby },
-        { name: "World Rugby Approved", status: "ACTIVE", agency: "World Rugby", valid: "2027", show: isRugby }
-      ].filter(item => item.show !== false)
+      items: productCerts.length > 0 ? productCerts.map((c: string) => ({ name: c, status: "VERIFIED", agency: "Testing Lab", valid: "Active" })) : [
+        { name: "Standard Quality Check", status: "VERIFIED", agency: "Internal QC", valid: "Active" }
+      ]
+    },
+    {
+      id: "export",
+      title: "Export Readiness",
+      subtitle: "Trade Compliance",
+      items: exportCerts.length > 0 ? exportCerts.map((c: string) => ({ name: c, status: "ACTIVE", agency: "Customs", valid: "Active" })) : [
+        { name: "Global Trade Ready", status: "VERIFIED", agency: "HindTrade Network", valid: "Live" }
+      ]
     }
   ];
 
@@ -79,7 +76,7 @@ export function ComplianceModule({ asset }: Props) {
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
             <span className="font-sans text-[10px] tracking-[0.1em] text-zinc-500 uppercase mb-1">Last Audit</span>
-            <span className="font-mono text-sm text-zinc-300">{asset.compliance.lastAuditDate}</span>
+            <span className="font-mono text-sm text-zinc-300">{asset.compliance?.lastAuditDate || "Recent"}</span>
           </div>
           <div className="w-px h-8 bg-white/10" />
           <div className="flex flex-col">
