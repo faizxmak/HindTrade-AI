@@ -133,6 +133,13 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
             }),
           });
 
+          if (!response.ok) {
+            const errText = await response.text();
+            console.error("Voice Pipeline Error:", errText);
+            setStatus('idle');
+            return;
+          }
+
           if (!response.body) {
             setStatus('idle');
             return;
@@ -142,15 +149,19 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
           const decoder = new TextDecoder();
           let fullAiText = "";
           let sentenceBuffer = "";
+          let streamBuffer = ""; // Buffer for incomplete chunks
 
           // Read the chunks dynamically
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
             
-            const chunkStr = decoder.decode(value);
-            const lines = chunkStr.split('\n').filter(line => line.trim() !== "");
+            streamBuffer += decoder.decode(value, { stream: true });
+            const lines = streamBuffer.split('\n');
+            streamBuffer = lines.pop() || "";
+            
             for (const line of lines) {
+              if (line.trim() === "") continue;
               try {
                 const parsed = JSON.parse(line);
                 if (parsed.text) {
@@ -169,6 +180,10 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ text: currentSentence }) 
                     }).then(async (res) => {
+                       if (!res.ok) {
+                         console.warn("TTS API Error: API returned non-200 status. Check ElevenLabs quota.");
+                         return;
+                       }
                        const audioBlob = await res.blob();
                        const audioUrl = URL.createObjectURL(audioBlob);
                        enqueueAudio(audioUrl);
@@ -200,6 +215,10 @@ export default function VoiceChat({ dossierData, onTranscript, onAIResponse }: P
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ text: sentenceBuffer }) 
             }).then(async (res) => {
+               if (!res.ok) {
+                 console.warn("TTS Fallback API Error: API returned non-200 status. Check ElevenLabs quota.");
+                 return;
+               }
                const audioBlob = await res.blob();
                const audioUrl = URL.createObjectURL(audioBlob);
                enqueueAudio(audioUrl);
