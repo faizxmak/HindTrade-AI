@@ -55,13 +55,33 @@ const GloveCAD = () => (
   </svg>
 );
 
+const CubeCAD = () => (
+  <svg viewBox="0 0 200 200" className="w-full h-full will-change-[filter]" style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}>
+    <motion.rect x="50" y="70" width="100" height="60" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="320" initial={{ strokeDashoffset: 320, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2 }, opacity: { repeat: Infinity, duration: 2 } }} />
+    <motion.path d="M50 70 L80 40 L180 40 L150 70 Z" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="300" initial={{ strokeDashoffset: 300, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.5 }, opacity: { repeat: Infinity, duration: 2.5 } }} />
+    <motion.path d="M150 70 L180 40 L180 100 L150 130 Z" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="300" initial={{ strokeDashoffset: 300, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 1 }, opacity: { repeat: Infinity, duration: 2.5 } }} />
+  </svg>
+);
+
+const TextileCAD = () => (
+  <svg viewBox="0 0 200 200" className="w-full h-full will-change-[filter]" style={{ filter: "drop-shadow(0 0 8px rgba(16, 185, 129, 0.4))" }}>
+    <motion.path d="M40 100 Q 70 50, 100 100 T 160 100" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="200" initial={{ strokeDashoffset: 200, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2 }, opacity: { repeat: Infinity, duration: 2 } }} />
+    <motion.path d="M40 120 Q 70 70, 100 120 T 160 120" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="200" initial={{ strokeDashoffset: 200, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.2 }, opacity: { repeat: Infinity, duration: 2.2 } }} />
+    <motion.path d="M40 140 Q 70 90, 100 140 T 160 140" fill="none" stroke="#10b981" strokeWidth="1" strokeDasharray="200" initial={{ strokeDashoffset: 200, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 2, delay: 0.4 }, opacity: { repeat: Infinity, duration: 2.4 } }} />
+    <motion.line x1="40" y1="100" x2="40" y2="140" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="50" initial={{ strokeDashoffset: 50, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 1, delay: 0.6 }, opacity: { repeat: Infinity, duration: 2.6 } }} />
+    <motion.line x1="160" y1="100" x2="160" y2="140" fill="none" stroke="#10b981" strokeWidth="0.5" strokeDasharray="50" initial={{ strokeDashoffset: 50, opacity: 0.5 }} whileInView={{ strokeDashoffset: 0 }} animate={{ opacity: [0.5, 0.9, 0.5] }} viewport={{ once: true }} transition={{ strokeDashoffset: { duration: 1, delay: 0.6 }, opacity: { repeat: Infinity, duration: 2.6 } }} />
+  </svg>
+);
+
 export function EngineeringSpecsModule({ asset }: Props) {
   const family = asset.productFamily?.toLowerCase() || "";
   const name = asset.name?.toLowerCase() || "";
   const slug = asset.slug?.toLowerCase() || "";
   
   let CADComponent = BallCAD;
-  if (family.includes("bat") || name.includes("bat") || slug.includes("bat")) CADComponent = BatCAD;
+  if (asset.industryId === 'wood-handcraft') CADComponent = CubeCAD;
+  else if (asset.industryId === 'textiles-apparel') CADComponent = TextileCAD;
+  else if (family.includes("bat") || name.includes("bat") || slug.includes("bat")) CADComponent = BatCAD;
   else if (family.includes("glove") || name.includes("glove") || slug.includes("glove")) CADComponent = GloveCAD;
 
   return (

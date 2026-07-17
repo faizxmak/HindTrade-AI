@@ -35,7 +35,7 @@ export const INDUSTRIES: Industry[] = [
   {
     id: "wood-handcraft",
     label: "Wood Handcraft & Home Decor",
-    tagline: "Village Mohiwal — Premium Heritage Craft exported globally",
+    tagline: "Jodhpur, Saharanpur & Kartarpur Manufacturing Cluster — Global Export Leader",
     icon: "◫",
     sectorIds: ["carved-furniture", "wooden-artifacts", "luxury-decor"],
     exportValueBnUsd: 1.2,

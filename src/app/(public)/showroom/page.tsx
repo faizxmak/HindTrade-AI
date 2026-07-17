@@ -52,35 +52,43 @@ function ShowroomStateMachine() {
 
   return (
     <>
-      <CinematicBackground />
       <LandingHeader />
-      <PageContainer>
-        
-        {/* Hero Section containing the Moving Assets Track */}
-        {showStorytelling && (
-          <HeroSection />
-        )}
+      {["sports-goods", "textiles-apparel", "wood-handcraft"].includes(industryParam || "") ? (
+        <div className="pt-8 pb-24 min-h-screen">
+          <RegistryGrid 
+            industryParam={industryParam}
+            sectorParam={sectorParam}
+            onSelectIndustry={handleSelectIndustry}
+            onSelectSector={handleSelectSector}
+            onBackToIndustries={handleBackToIndustries}
+            onBackToSectors={handleBackToSectors}
+          />
+        </div>
+      ) : (
+        <PageContainer>
+          {showStorytelling && (
+            <HeroSection />
+          )}
 
-        {/* The Asymmetric Cinematic Registry Grid now sits directly below the Moving Assets */}
-        <RegistryGrid 
-          industryParam={industryParam}
-          sectorParam={sectorParam}
-          onSelectIndustry={handleSelectIndustry}
-          onSelectSector={handleSelectSector}
-          onBackToIndustries={handleBackToIndustries}
-          onBackToSectors={handleBackToSectors}
-        />
+          <RegistryGrid 
+            industryParam={industryParam}
+            sectorParam={sectorParam}
+            onSelectIndustry={handleSelectIndustry}
+            onSelectSector={handleSelectSector}
+            onBackToIndustries={handleBackToIndustries}
+            onBackToSectors={handleBackToSectors}
+          />
 
-        {/* The rest of the Storytelling components (Stats Bento Grid, Pipeline, etc.) sit below the Registry */}
-        {showStorytelling && (
-          <div className="space-y-32 mt-32">
-            <HeroStats />
-            <WorkflowPipeline />
-            <WhyHindTrade />
-            <RfqTerminal />
-          </div>
-        )}
-      </PageContainer>
+          {showStorytelling && (
+            <div className="space-y-32 mt-32">
+              <HeroStats />
+              <WorkflowPipeline />
+              <WhyHindTrade />
+              <RfqTerminal />
+            </div>
+          )}
+        </PageContainer>
+      )}
       
       <Footer />
     </>

@@ -44,46 +44,25 @@ export function AnimatedCounter({
   // Round the value for display
   const displayValue = useTransform(springValue, (current) => Math.round(current));
 
-  if (asymmetric) {
-    return (
-      <div ref={ref} className="relative flex flex-col h-full w-full justify-between items-start text-left bg-transparent">
-        {showLiveIndicator && (
-          <div className="absolute top-6 right-6 w-1 h-1 rounded-full bg-[#22D3EE] animate-pulse" />
-        )}
-        <div className="w-full text-left pt-6 pl-6 pr-6">
-          <span className="font-serif text-6xl md:text-7xl text-white font-light tracking-tight">
-            {prefix}
-            <motion.span>{displayValue}</motion.span>
-            {suffix}
-          </span>
-        </div>
-        <div className="w-full text-right pb-6 pl-6 pr-6 mt-6 flex justify-end">
-          <div className="font-mono text-xs tracking-widest text-zinc-400 uppercase">
-            {label}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div ref={ref} className="relative flex flex-col h-full w-full justify-between items-start text-left bg-transparent">
-      {showLiveIndicator && (
-        <div className="absolute top-6 right-6 w-1 h-1 rounded-full bg-[#22D3EE] animate-pulse" />
-      )}
-      <div className="w-full text-left pt-6 pl-6 pr-6">
-        <div className="font-mono text-[10px] tracking-widest text-zinc-400 uppercase w-full">
+    <div ref={ref} className="relative flex flex-col h-full w-full justify-between items-start text-left p-6">
+      {/* Top Row: Label and Live Indicator */}
+      <div className="flex justify-between items-start w-full">
+        <div className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-medium font-mono">
           {label}
         </div>
+        {showLiveIndicator && (
+          <div className="w-1.5 h-1.5 rounded-full bg-[#D4CAA3]/70 animate-pulse mt-1" />
+        )}
       </div>
-      <div className="flex items-baseline gap-1 w-full text-left pl-6 pb-6 pr-6 mt-6">
-        <div className="border-b border-white/5 pb-2 w-full">
-          <span className="font-serif text-4xl text-white font-light tracking-tight">
-            {prefix}
-            <motion.span>{displayValue}</motion.span>
-            {suffix}
-          </span>
-        </div>
+
+      {/* Bottom Row: Massive Value */}
+      <div className="w-full text-left mt-auto">
+        <span className="font-serif text-5xl lg:text-6xl text-white font-light tracking-tight">
+          {prefix}
+          <motion.span>{displayValue}</motion.span>
+          {suffix}
+        </span>
       </div>
     </div>
   );

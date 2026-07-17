@@ -2,9 +2,9 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, X, Send } from 'lucide-react';
+import { Bot, X, Send, Phone } from 'lucide-react';
 import { useChatStore } from '@/store/chat-store';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import VoiceChat from './VoiceChat';
 import type { ShowroomProduct } from "@/types/trade-asset";
 import ReactMarkdown from 'react-markdown';
@@ -32,6 +32,7 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
   }, []);
 
   const searchParams = useSearchParams();
+  const router = useRouter();
   const actionParam = searchParams.get('action');
 
   // Auto-open and welcome sequence
@@ -210,8 +211,14 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
                 <span className="font-serif text-sm tracking-tight text-[#F9F6EE]">Agent Ekayan</span>
               </div>
               <div className="flex items-center gap-1">
+                <button 
+                  onClick={() => { setOpen(false); router.push('/chat'); }} 
+                  className="text-[10px] uppercase tracking-widest text-zinc-400 hover:text-[#F9F6EE] mr-3 font-mono transition-colors flex items-center gap-1.5"
+                >
+                  <Phone size={12} /> Call Agent
+                </button>
                 {messages.length > 0 && (
-                  <button onClick={clearChat} className="text-[10px] uppercase tracking-widest text-[#D4AF37]/70 hover:text-[#D4AF37] mr-3 font-mono transition-colors">
+                  <button onClick={clearChat} className="text-[10px] uppercase tracking-widest text-zinc-500 hover:text-[#F9F6EE] mr-3 font-mono transition-colors">
                     Reset
                   </button>
                 )}

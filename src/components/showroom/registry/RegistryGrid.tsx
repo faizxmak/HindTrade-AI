@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { INDUSTRIES, SECTORS, getSectorsByIndustry } from "@/lib/industries";
 import { TRADE_ASSETS } from "@/lib/showroom-products";
+import { fetchAllProducts } from "@/lib/services/inventory.service";
 import { staggerContainer } from "../animations/stagger";
 import Image from "next/image";
 import { IndustryCard } from "./IndustryCard";
 import { SectorCard } from "./SectorCard";
 import { AssetCard } from "./AssetCard";
 import { RegistryHeader } from "./RegistryHeader";
+import { B2BMarketplaceGrid } from "./B2BMarketplaceGrid";
 
 interface RegistryGridProps {
   industryParam: string | null;
@@ -166,130 +168,134 @@ export function RegistryGrid({
   const [sectorHsn, setSectorHsn] = useState("");
   const [assetQuery, setAssetQuery] = useState("");
   const [assetHsn, setAssetHsn] = useState("");
+  
+  const [dbAssets, setDbAssets] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchAllProducts().then(setDbAssets);
+  }, []);
+
+  const allAssets = useMemo(() => {
+    const combined = [...TRADE_ASSETS, ...dbAssets];
+    return Array.from(new Map(combined.map(a => [a.slug, a])).values());
+  }, [dbAssets]);
+
+  // Intercept the render for the new B2B Layout for targeted industries
+  if (["sports-goods", "textiles-apparel", "wood-handcraft"].includes(industryParam || "")) {
+    return (
+      <B2BMarketplaceGrid
+        industryParam={industryParam!}
+        sectorParam={sectorParam}
+        allAssets={allAssets}
+        onSelectSector={onSelectSector}
+        onBackToIndustries={onBackToIndustries}
+      />
+    );
+  }
 
   return (
-    <div className="w-full relative z-10 py-24 border-b border-zinc-800/50" id="registry-grid">
+    <div className="w-full relative z-10 py-24" id="registry-grid">
       <AnimatePresence mode="wait">
         {level === "industries" && (
-          <motion.div key="industries">
-            <RegistryHeader
-              title="Explore the Registry"
-              subtitle="Verified Network"
-              contextLabel="Select an industrial node to begin"
-            />
-            <motion.div variants={staggerContainer} initial="initial" animate="animate" className="grid grid-cols-1 md:grid-cols-12 gap-6 px-6 max-w-7xl mx-auto">
+          <motion.div key="industries" className="w-full">
+            <div className="px-6 lg:px-12 max-w-[1600px] mx-auto text-center md:text-left">
+              <RegistryHeader
+                title="Explore the Registry"
+                subtitle="Verified Network"
+                contextLabel="Select an industrial node to begin"
+              />
+            </div>
+            
+            <motion.div variants={staggerContainer} initial="initial" animate="animate" className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full mt-12 px-6 lg:px-12 max-w-[1600px] mx-auto">
               
               {/* Card 1: Wood Handcraft */}
               <motion.div 
-                className="col-span-1 md:col-span-12 relative overflow-hidden rounded-2xl border border-white/5 group h-96 cursor-pointer transition-all duration-700 hover:border-white/20 hover:shadow-[0_0_60px_rgba(255,255,255,0.12)]"
+                className="col-span-1 md:col-span-2 lg:col-span-1 relative overflow-hidden rounded-2xl border border-white/10 group aspect-[4/3] md:aspect-[21/9] lg:aspect-video cursor-pointer transition-all duration-700 hover:border-white/30"
                 onClick={() => onSelectIndustry("wood-handcraft")}
-                whileHover={{ y: -5 }}
               >
                 <div 
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
                   style={{ backgroundImage: `url('https://www.legrandsiecle.com/img/cms/683ee4f6938a9.jpg')` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
                 
-                <div className="absolute top-6 right-6 md:top-10 md:right-10 z-20 pointer-events-none flex items-center gap-1 md:gap-3">
-                  <div className="hidden md:flex items-center">
-                    <div className="w-8 h-[1px] bg-white/30" />
-                    <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/60 px-3">ARCHIVE 1931</span>
-                    <div className="w-16 h-[1px] bg-gradient-to-r from-white/30 to-transparent" />
-                  </div>
-                  <div className="relative flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-white/20 blur-3xl" />
-                    <div className="relative w-28 h-28 md:w-48 md:h-48 rounded-full p-[2px] bg-gradient-to-bl from-white/40 via-white/5 to-transparent shadow-[0_0_50px_rgba(255,255,255,0.15)]">
-                      <div className="w-full h-full rounded-full overflow-hidden border border-[#050505]/60 relative">
-                        <Image 
-                          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRu2opm1THaPK85B1vrJ4SiSHx3LABKjsQX822Vbqw7TXlZKvr-kVzLqbjU&s=10"
-                          alt="Heritage 1931"
-                          fill
-                          loading="lazy"
-                          className="object-cover mix-blend-luminosity opacity-80"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 w-full h-full flex flex-col justify-between p-8 md:p-12">
-                  <div className="flex justify-between items-start">
-                    <div className="font-mono text-[10px] tracking-widest uppercase text-zinc-400">NODE: VILLAGE MOHIWAL</div>
-                    <div className="font-mono text-[10px] tracking-widest uppercase text-zinc-400">DIR: KRISHAN KAUR</div>
-                  </div>
-                  <div>
-                    <h3 className="text-3xl md:text-5xl text-white font-serif font-light mb-3">Wood Handcraft & Home Decor</h3>
-                    <p className="text-sm text-zinc-400 font-sans max-w-2xl leading-relaxed">
-                      Heritage woodwork and premium home decor exported globally. Verifiable traceability from timber to final product. Hand-carved by multi-generational artisans.
-                    </p>
+                <div className="relative z-10 w-full h-full flex flex-col justify-end p-8 md:p-12">
+                  <h3 className="text-3xl lg:text-4xl text-white font-serif mb-3">Wood Handcraft & Home Decor</h3>
+                  <p className="text-sm lg:text-base text-zinc-300 max-w-2xl line-clamp-2 mb-4">
+                    Heritage woodwork and premium home decor exported globally. Verifiable traceability from timber to final product. Hand-carved by multi-generational artisans.
+                  </p>
+                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-emerald-400 font-mono text-xs uppercase tracking-widest">
+                    <span>Explore Category</span>
+                    <span>→</span>
                   </div>
                 </div>
               </motion.div>
 
               {/* Card 2: Sports Goods */}
               <motion.div 
-                className="col-span-1 md:col-span-6 relative overflow-hidden rounded-2xl border border-white/5 group h-80 cursor-pointer transition-all duration-700 hover:border-white/20 hover:shadow-[0_0_60px_rgba(255,255,255,0.12)]"
+                className="col-span-1 relative overflow-hidden rounded-2xl border border-white/10 group aspect-[4/3] md:aspect-[21/9] lg:aspect-video cursor-pointer transition-all duration-700 hover:border-white/30"
                 onClick={() => onSelectIndustry("sports-goods")}
-                whileHover={{ y: -5 }}
               >
                 <div 
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
                   style={{ backgroundImage: `url('/showroom/assets/sports_goods.png')` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
                 
-                <div className="absolute top-6 right-6 z-20 pointer-events-none flex items-center gap-1 md:gap-3">
-                  <div className="hidden md:flex items-center">
-                    <div className="w-8 h-[1px] bg-white/30" />
-                    <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/60 px-3">LEGACY 1905</span>
-                    <div className="w-16 h-[1px] bg-gradient-to-r from-white/30 to-transparent" />
-                  </div>
-                  <div className="relative flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full bg-white/20 blur-3xl" />
-                    <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-full p-[2px] bg-gradient-to-bl from-white/40 via-white/5 to-transparent shadow-[0_0_40px_rgba(255,255,255,0.15)]">
-                      <div className="w-full h-full rounded-full overflow-hidden border border-[#050505]/60 relative">
-                        <Image 
-                          src="https://give.do/blog/wp-content/uploads/2026/08/Dhyan-Chand.jpg"
-                          alt="Legacy 1905"
-                          fill
-                          loading="lazy"
-                          className="object-cover mix-blend-luminosity opacity-80"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative z-10 w-full h-full flex flex-col justify-between p-8">
-                  <div className="font-mono text-[10px] tracking-widest uppercase text-zinc-400">NODE: JALANDHAR & MEERUT</div>
-                  <div>
-                    <h3 className="text-3xl md:text-4xl text-white font-serif font-light mb-2">Sports Goods</h3>
-                    <p className="text-sm text-zinc-400 font-sans">
-                      Jalandhar & Meerut Manufacturing Cluster — Global Export Leader for FIFA, ITF, & ICC grade equipment.
-                    </p>
+                <div className="relative z-10 w-full h-full flex flex-col justify-end p-8 md:p-12">
+                  <h3 className="text-3xl lg:text-4xl text-white font-serif mb-3">Sports Goods</h3>
+                  <p className="text-sm lg:text-base text-zinc-300 max-w-2xl line-clamp-2 mb-4">
+                    Jalandhar & Meerut Manufacturing Cluster — Global Export Leader for FIFA, ITF, & ICC grade equipment.
+                  </p>
+                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-emerald-400 font-mono text-xs uppercase tracking-widest">
+                    <span>Explore Category</span>
+                    <span>→</span>
                   </div>
                 </div>
               </motion.div>
 
               {/* Card 3: Textiles */}
               <motion.div 
-                className="col-span-1 md:col-span-6 relative overflow-hidden rounded-2xl border border-white/5 group h-80 cursor-pointer transition-all duration-700 hover:border-white/20 hover:shadow-[0_0_60px_rgba(255,255,255,0.12)]"
+                className="col-span-1 relative overflow-hidden rounded-2xl border border-white/10 group aspect-[4/3] md:aspect-[21/9] lg:aspect-video cursor-pointer transition-all duration-700 hover:border-white/30"
                 onClick={() => onSelectIndustry("textiles-apparel")}
-                whileHover={{ y: -5 }}
               >
                 <div 
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
                   style={{ backgroundImage: `url('https://media.istockphoto.com/id/1204426375/vector/antique-photograph-of-the-british-empire-lancashire-cotton-mill.jpg?s=612x612&w=0&k=20&c=VYFw8NfUyHk00K7SPtrIQNzo2ZP38y7HNFL9VrSPw3Y=')` }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent" />
-                <div className="relative z-10 w-full h-full flex flex-col justify-between p-8">
-                  <div className="font-mono text-[10px] tracking-widest uppercase text-zinc-400">NODE: LUDHIANA KNITWEAR</div>
-                  <div>
-                    <h3 className="text-3xl md:text-4xl text-white font-serif font-light mb-2">Textiles & Apparel</h3>
-                    <p className="text-sm text-zinc-400 font-sans">
-                      Ludhiana Knitwear Cluster — Integrated Fiber-to-Fashion ecosystem supporting high-volume OEKO-TEX certified output.
-                    </p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
+                
+                <div className="relative z-10 w-full h-full flex flex-col justify-end p-8 md:p-12">
+                  <h3 className="text-3xl lg:text-4xl text-white font-serif mb-3">Textiles & Apparel</h3>
+                  <p className="text-sm lg:text-base text-zinc-300 max-w-2xl line-clamp-2 mb-4">
+                    Ludhiana Knitwear Cluster — Integrated Fiber-to-Fashion ecosystem supporting high-volume OEKO-TEX certified output.
+                  </p>
+                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-emerald-400 font-mono text-xs uppercase tracking-widest">
+                    <span>Explore Category</span>
+                    <span>→</span>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Card 4: Custom Sourcing */}
+              <motion.div 
+                className="col-span-1 relative overflow-hidden rounded-2xl border border-dashed border-white/20 group aspect-[4/3] md:aspect-[21/9] lg:aspect-video cursor-pointer transition-all duration-700 hover:border-white/50 bg-[#050505]/40"
+                onClick={() => {
+                  const el = document.getElementById("rfq-terminal");
+                  if (el) el.scrollIntoView({ behavior: "smooth" });
+                  else window.location.href = "/";
+                }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
+                
+                <div className="relative z-10 w-full h-full flex flex-col justify-end p-8 md:p-12 text-center md:text-left items-center md:items-start">
+                  <h3 className="text-3xl lg:text-4xl text-[#D4CAA3] font-serif mb-3">Custom Sourcing</h3>
+                  <p className="text-sm lg:text-base text-zinc-300 max-w-2xl line-clamp-2 mb-4">
+                    Any Product. Any Spec. We find it. Leverage our AI Agent Ekayan to instantly match your bespoke requirements with our verified factory network.
+                  </p>
+                  <div className="flex items-center gap-2 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-emerald-400 font-mono text-xs uppercase tracking-widest">
+                    <span>Open RFQ Terminal</span>
+                    <span>→</span>
                   </div>
                 </div>
               </motion.div>
@@ -348,7 +354,7 @@ export function RegistryGrid({
                     <div className="w-px h-full bg-white/[0.06]" />
                     <div className="flex flex-col gap-1">
                       <span style={{ fontFamily: "var(--font-space-mono)", fontSize: "8px", letterSpacing: "0.2em", color: "rgba(255,255,255,0.3)" }}>TOTAL ASSETS</span>
-                      <span style={{ fontFamily: "var(--font-space-mono)", fontSize: "16px", color: "rgba(255,255,255,0.8)" }}>{sectors.reduce((a, s) => a + s.assetCount, 0)}</span>
+                      <span style={{ fontFamily: "var(--font-space-mono)", fontSize: "16px", color: "rgba(255,255,255,0.8)" }}>{sectors.reduce((a, s) => a + s.assetCount, 0) + dbAssets.length}</span>
                     </div>
                     <div className="w-px h-full bg-white/[0.06]" />
                     <div className="flex flex-col gap-1">
@@ -361,20 +367,23 @@ export function RegistryGrid({
                     {filtered.length === 0 && (
                       <div className="text-center py-20 font-mono text-[10px] text-white/20 tracking-widest">NO SECTORS MATCH YOUR FILTER</div>
                     )}
-                    {filtered.map((sector, idx) => (
-                      <SectorCard
-                        key={sector.id}
-                        id={sector.id}
-                        label={sector.label}
-                        description={sector.description}
-                        assetCount={sector.assetCount}
-                        hsnChapters={SECTOR_HSN_MAP[sector.id] || sector.hsnChapters}
-                        index={idx}
-                        hasAssets={sector.assetCount > 0}
-                        onSelect={onSelectSector}
-                        icon={SECTOR_ICONS[sector.id]}
-                      />
-                    ))}
+                    {filtered.map((sector, idx) => {
+                      const dynamicAssetCount = allAssets.filter(a => a.industryId === industryParam && a.sectorId === sector.id).length;
+                      return (
+                        <SectorCard
+                          key={sector.id}
+                          id={sector.id}
+                          label={sector.label}
+                          description={sector.description}
+                          assetCount={dynamicAssetCount}
+                          hsnChapters={SECTOR_HSN_MAP[sector.id] || sector.hsnChapters}
+                          index={idx}
+                          hasAssets={dynamicAssetCount > 0}
+                          onSelect={onSelectSector}
+                          icon={SECTOR_ICONS[sector.id]}
+                        />
+                      );
+                    })}
                   </motion.div>
                 </>
               );
@@ -387,7 +396,7 @@ export function RegistryGrid({
             {(() => {
               const industry = INDUSTRIES.find((i) => i.id === industryParam);
               const sector = SECTORS.find((s) => s.id === sectorParam);
-              const assets = TRADE_ASSETS.filter((a) => a.industryId === industryParam && a.sectorId === sectorParam);
+              const assets = allAssets.filter((a) => a.industryId === industryParam && a.sectorId === sectorParam);
               if (!industry || !sector) return null;
 
               // Collect unique HSN codes in this sector's assets

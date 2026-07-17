@@ -78,15 +78,19 @@ export function HeroRightPanel({ asset }: HeroRightPanelProps) {
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">FOB Price</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.priceIndication?.currency || 'USD'} ${asset.commercial?.priceIndication?.range?.[0] || '14.50'}</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.priceIndication?.currency || 'USD'} ${asset.commercial?.priceIndication?.range?.[0] || '12.00'} - ${asset.commercial?.priceIndication?.range?.[1] || '18.00'}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">Lead Time</p>
           <p className="font-sans text-sm font-medium text-zinc-100">{asset.manufacturing?.leadTimeDays?.standard || 30} Days</p>
         </div>
-        <div>
-          <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">OEM / ODM</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">Supported</p>
+        <div className="col-span-2 md:col-span-1">
+          <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">Capabilities</p>
+          <div className="inline-flex items-center px-2 py-1 bg-white/[0.03] border border-white/10 rounded-sm mt-0.5">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-emerald-400">
+              [OEM/Customization Available]
+            </span>
+          </div>
         </div>
         <div className="col-span-2 md:col-span-1">
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">HSN Code</p>
