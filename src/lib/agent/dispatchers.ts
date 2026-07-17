@@ -16,16 +16,40 @@ export async function dispatchUnifiedLead(payload: LeadPayload) {
   promises.push(
     supabase
       .from('ekayan_leads')
-      .insert([{
-        email: payload.email,
-        product: payload.product,
-        sku: payload.sku,
-        chat_log: payload.chatLogText,
-        is_voice: payload.isVoice
-      }])
-      .then(({ error }) => {
-        if (error) console.error("[CRITICAL] Supabase Lead Capture Failed:", error);
-        else console.log("[SUCCESS] Lead stored securely in Supabase DB!");
+      .select('email')
+      .eq('email', payload.email)
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("[CRITICAL] Supabase Lead Check Failed:", error);
+          return null;
+        }
+        
+        // If lead already exists, just update the chat log, don't duplicate
+        if (data && data.length > 0) {
+          return supabase
+            .from('ekayan_leads')
+            .update({ 
+              chat_log: payload.chatLogText,
+              product: payload.product,
+              sku: payload.sku 
+            })
+            .eq('email', payload.email);
+        } else {
+          // Only insert if it doesn't exist
+          return supabase
+            .from('ekayan_leads')
+            .insert([{
+              email: payload.email,
+              product: payload.product,
+              sku: payload.sku,
+              chat_log: payload.chatLogText,
+              is_voice: payload.isVoice
+            }]);
+        }
+      })
+      .then((res: any) => {
+        if (res?.error) console.error("[CRITICAL] Supabase Lead Capture/Update Failed:", res.error);
+        else if (res) console.log("[SUCCESS] Lead stored/updated securely in Supabase DB!");
       }) as Promise<void>
   );
 
