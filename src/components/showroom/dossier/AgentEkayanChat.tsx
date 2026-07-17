@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, X, Send } from 'lucide-react';
 import { useChatStore } from '@/store/chat-store';
@@ -23,7 +24,12 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
   const { isOpen, welcomeMessage, setOpen, messages, setMessages, clearChat } = useChatStore();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const searchParams = useSearchParams();
   const actionParam = searchParams.get('action');
@@ -179,9 +185,9 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
     }
   };
 
-  if (!dossierData) return null;
+  if (!dossierData || !mounted) return null;
 
-  return (
+  return createPortal(
     <>
       {/* The Chat Drawer */}
       <AnimatePresence>
@@ -311,7 +317,47 @@ function AgentEkayanChatInner({ dossierData, autoOpen = true }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+
+      {/* Floating Action Button (Widget) */}
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed bottom-8 right-6 sm:bottom-12 sm:right-10 z-[999999] flex flex-col items-end gap-3 pointer-events-none"
+        >
+          {/* Welcome Message Bubble (Hides when chat is open) */}
+          <AnimatePresence>
+            {!isOpen && (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9, x: 20 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.9, x: 20 }}
+                className="bg-[#111111] border border-white/10 text-white text-xs font-sans p-4 w-[260px] sm:w-[280px] rounded-2xl rounded-br-sm shadow-2xl pointer-events-auto hover:border-[#D4CAA3]/30 transition-colors"
+              >
+                <span className="text-[#D4CAA3] font-serif block mb-1.5 text-sm">Agent Ekayan</span>
+                <p className="text-zinc-300 font-light leading-relaxed">
+                  Welcome to HindTrade AI. How can I assist you with your global sourcing needs today?
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+            
+          {/* Circle Trigger Widget */}
+          <button
+            onClick={() => setOpen(!isOpen)}
+            className="w-14 h-14 sm:w-16 sm:h-16 bg-[#0A0A0A] border border-[#D4CAA3]/30 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(212,202,163,0.15)] hover:shadow-[0_0_30px_rgba(212,202,163,0.3)] hover:scale-105 hover:border-[#D4CAA3]/60 transition-all duration-300 pointer-events-auto relative group"
+          >
+            {!isOpen && <div className="absolute inset-0 bg-[#D4CAA3] rounded-full animate-ping opacity-10" />}
+            <img
+              src="/images/LOGO.png"
+              alt="Agent Ekayan"
+              className={`w-7 h-7 sm:w-8 sm:h-8 invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5] object-contain transition-transform duration-500 ${isOpen ? 'rotate-180 scale-90' : 'group-hover:rotate-12'}`}
+            />
+          </button>
+        </motion.div>
+      </AnimatePresence>
+    </>,
+    document.body
   );
 }
 

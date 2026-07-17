@@ -4,11 +4,10 @@ import React from "react";
 import {
   LandingHeader,
   LandingHero,
-  ProblemSection,
+  ClusterSection,
   CoreInfrastructure,
   ValueProposition,
   FeatureSections,
-  FooterCTA,
   Footer,
   AnnouncementMarquee,
   FAQSection,
@@ -28,7 +27,7 @@ export default function LandingView({ onViewDashboard }: { onViewDashboard: () =
       <AnnouncementMarquee />
       <LandingHero />
       <RotatingFeaturedAsset />
-      <ProblemSection />
+      <ClusterSection />
       <CoreInfrastructure />
       <ValueProposition />
       <FeatureSections />
@@ -39,8 +38,6 @@ export default function LandingView({ onViewDashboard }: { onViewDashboard: () =
       {/* Frequently Asked Questions */}
       <FAQSection />
 
-      <FooterCTA />
-      
       {/* Institutional Footer */}
       <Footer />
     </div>

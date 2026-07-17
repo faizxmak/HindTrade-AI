@@ -214,19 +214,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         const emailMatch = chatLogText.match(emailRegex);
         const extractedEmail = emailMatch ? emailMatch[0] : "anonymous-typed@chat.com";
 
-        // Unconditionally save every chat to Supabase as requested by user
-        const { error: dbError } = await supabase.from('ekayan_leads').insert([{
-           email: extractedEmail,
-           product: dossier.name || "Typed Inquiry",
-           sku: dossier.exportSku || "N/A",
-           chat_log: chatLogText,
-           is_voice: false
-        }]);
-        if (dbError) {
-           console.error("[CRITICAL] Unconditional Supabase Lead Capture Failed:", dbError);
-        } else {
-           console.log("[SUCCESS] Chat saved to Supabase ekayan_leads.");
-        }
+        // Removed redundant unconditional Supabase insert that was causing duplicate rows.
+        // Lead capture is now strictly handled by the 'capture_lead' tool and frontend regex.
 
         // Detect if the LLM successfully executed the tool at the end of its turn
         if (fullChunk?.tool_calls && fullChunk.tool_calls.length > 0) {

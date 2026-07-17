@@ -23,143 +23,130 @@ export function FeatureSections() {
 
   const valueProps = [
     {
-      title: "THE MARKETPLACE BOTTLENECK",
-      body: "Bypass fragmented supplier lists and unverified traders. With one click, gain access to verified factory identities, statutory compliance, and transparent manufacturing capabilities.",
+      title: "SKIP THE VETTING PROCESS",
+      body: "Stop wasting weeks scrolling through unverified directories and risking your capital. Gain instant access to our curated network of 100+ export-ready factories, fully audited for global compliance and quality standards.",
     },
     {
-      title: "ELIMINATE MANUAL FRICTION",
-      body: "Stop chasing dead-cycle email chains and unverified WhatsApp PDFs. Access our secure, live Sovereign Ledger for every factory node.",
+      title: "WEEKS OF SOURCING IN HOURS",
+      body: "Eliminate endless WhatsApp chains and outdated PDF catalogs. Request a custom quote, compare exact landed prices, and approve production samples—all managed seamlessly through one unified dashboard.",
     },
     {
-      title: "PRECISION SOURCING AT SCALE",
-      body: "Buyers land directly on pre-classified, HSN-mapped inventory. Get exactly what you need—technical specs, lead times, and capacity—without manual data entry or communication delays.",
+      title: "PROTECT YOUR ROI & MARGINS",
+      body: "Never lose money to hidden logistics fees or customs misclassifications again. Our engine calculates exact door-to-door landed costs upfront, protecting your margins before you commit a single dollar.",
     },
     {
-      title: "24/7 TECHNICAL SALES ENGINE",
-      body: "While your team is offline, our integrated AI agent handles technical qualification, matches specs against production logs, and locks qualified meetings directly to your procurement calendar.",
+      title: "YOUR DEDICATED SOURCING ARM",
+      body: "Think of us as your dedicated local office in India. From raw material procurement to third-party quality audits (PSI) and global freight, our expert team and AI handle the heavy execution so you can focus entirely on scaling your sales.",
     },
   ];
 
   return (
     <>
-      {/* Feature 1: The Identity Layer (Migrated from Slide05) */}
-      <section className="py-16 md:py-32 max-w-[1400px] w-full mx-auto px-4 sm:px-8 md:px-16 border-b border-white/5 relative overflow-hidden min-h-[100svh] flex items-center">
-        {/* Faint radial gold/champagne glow behind image on the right */}
+      <section className="py-20 md:py-32 w-full border-b border-white/5 relative overflow-hidden bg-[#0A0A0A]">
+        {/* Faint radial glow behind the whole section */}
         <motion.div
           initial={{ opacity: 0 }}
-          whileInView={{ opacity: 0.15 }}
-          viewport={{ once: true, margin: "-100px" }}
+          whileInView={{ opacity: 0.1 }}
+          viewport={{ once: true }}
           transition={{ duration: 1.5 }}
-          className="absolute top-1/2 right-0 -translate-y-1/2 w-[min(600px,100vw)] h-[min(600px,80vh)] bg-[#D4CAA3] blur-[60px] md:blur-[150px] rounded-full pointer-events-none z-0"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vh] bg-[#D4CAA3] blur-[100px] md:blur-[200px] rounded-full pointer-events-none z-0"
         />
 
-        {/* Main Content Grid */}
-        <div className="flex flex-col lg:flex-row items-center justify-between h-full z-10 w-full gap-10 lg:gap-20">
+        <div className="flex flex-col items-center justify-center h-full max-w-[1200px] mx-auto px-4 sm:px-6 md:px-12 z-10 w-full relative">
           
-          {/* Left Column: Sales Copy & Value Props */}
+          {/* 1. Centered Header */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: -20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="w-full lg:w-[45%] flex flex-col relative z-10"
+            className="text-center mb-12 md:mb-16 max-w-3xl flex flex-col items-center"
           >
-            {/* Top Kicker */}
-            <span className="text-[10px] md:text-sm font-sans tracking-[0.2em] font-medium text-[#D4CAA3] uppercase mb-3 md:mb-4" style={{ textShadow: "0 0 15px rgba(212, 202, 163, 0.4)" }}>
+            <span className="text-[10px] md:text-sm font-sans tracking-[0.2em] font-medium text-[#D4CAA3] uppercase mb-4" style={{ textShadow: "0 0 15px rgba(212, 202, 163, 0.4)" }}>
               01 | THE IDENTITY LAYER
             </span>
-
-            {/* Main Heading */}
             <h2
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-white leading-[1.1] tracking-tight mb-8 md:mb-10 [text-wrap:balance]"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-cormorant)] font-light text-[#F9F6EE] leading-[1.15] tracking-tight [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(255, 255, 255, 0.15)" }}
             >
               Your Entire Procurement.<br />In One OS.
             </h2>
+          </motion.div>
 
-            {/* Value Props */}
-            <div className="flex flex-col space-y-4 md:space-y-6">
-              {valueProps.map((prop, index) => (
-                <motion.div
+          {/* 2. Centered UI Mockup */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
+            className="w-full max-w-[900px] mb-16 md:mb-24 relative perspective-[2000px]"
+          >
+            <motion.div
+              whileHover={{ rotateY: -1, rotateX: 1, scale: 1.01 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="relative rounded-2xl border border-white/10 bg-[#0A0A0A]/90 md:bg-white/[0.02] md:backdrop-blur-sm p-1.5 md:p-3 shadow-2xl shadow-black/80 transform-gpu overflow-hidden"
+              style={{ transformStyle: "preserve-3d", aspectRatio: "16/9" }}
+            >
+              <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4CAA3]/20 to-transparent rounded-2xl opacity-0 md:group-hover:opacity-100 transition duration-700 blur-sm pointer-events-none" />
+              
+              <div className="relative w-full h-full rounded-xl bg-[#0A0A0A]/80 overflow-hidden shadow-inner shadow-black/40 border-[0.5px] border-white/5">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={currentImageIndex % images.length}
+                    src={images[currentImageIndex % images.length]}
+                    alt={`HindTrade Showcase ${(currentImageIndex % images.length) + 1}`}
+                    initial={{ opacity: 0, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.8, ease: "easeInOut" }}
+                    className="absolute inset-0 w-full h-full object-contain"
+                    loading="lazy"
+                  />
+                </AnimatePresence>
+              </div>
+            </motion.div>
+
+            {/* Carousel Indicators */}
+            <div className="flex justify-center gap-2 mt-6">
+              {images.map((_, index) => (
+                <button
                   key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6, delay: 0.1 + index * 0.1, ease: "easeOut" }}
-                  className="flex items-start gap-3 md:gap-4"
+                  onClick={() => setCurrentImageIndex(index)}
+                  className="min-w-[40px] min-h-[30px] flex items-center justify-center focus:outline-none"
+                  aria-label={`Go to slide ${index + 1}`}
                 >
-                  {/* Custom dash/icon */}
-                  <div className="mt-2 w-3 h-[1px] bg-[#D4CAA3]/60 shrink-0 shadow-[0_0_8px_rgba(212,202,163,0.5)]" />
-
-                  <div>
-                    <h4 className="text-sm sm:text-base md:text-lg font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase tracking-wide mb-1">
-                      {prop.title}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-[#E5E5E5]/70 font-sans font-light leading-relaxed max-w-md">
-                      {prop.body}
-                    </p>
-                  </div>
-                </motion.div>
+                  <div className={`h-[2px] transition-all duration-300 ${
+                    index === currentImageIndex 
+                      ? "w-8 bg-[#D4CAA3] shadow-[0_0_8px_rgba(212,202,163,0.8)]" 
+                      : "w-4 bg-white/20 hover:bg-white/40"
+                  }`} />
+                </button>
               ))}
             </div>
           </motion.div>
 
-          {/* Right Column: Trade Card Image Carousel */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="w-full lg:w-[55%] flex flex-col items-center lg:items-end justify-center relative z-10"
-          >
-            <div className="relative group perspective-[2000px] w-full max-w-[600px] mx-auto lg:mr-0">
-              {/* Sleek glassmorphism wrapper with 3D tilt effect */}
+          {/* 3. Value Props (2x2 Grid) */}
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16">
+            {valueProps.map((prop, index) => (
               <motion.div
-                whileHover={{ rotateY: -3, rotateX: 2, scale: 1.02 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="relative rounded-xl border border-white/10 bg-[#0A0A0A]/90 md:bg-white/[0.02] md:backdrop-blur-sm p-1.5 md:p-2 shadow-2xl shadow-black/50 transform-gpu overflow-hidden w-full"
-                style={{ transformStyle: "preserve-3d", aspectRatio: "16/10" }}
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.6, delay: 0.1 + index * 0.1, ease: "easeOut" }}
+                className="flex flex-col items-center text-center group"
               >
-                {/* Outer Glow */}
-                <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4CAA3]/20 to-transparent rounded-xl opacity-0 md:group-hover:opacity-100 transition duration-700 blur-sm pointer-events-none" />
-
-                {/* Animated Image Carousel */}
-                <div className="relative w-full h-full rounded-lg bg-[#0A0A0A]/50 overflow-hidden shadow-inner shadow-black/40 border-[0.5px] border-white/5">
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={currentImageIndex % images.length}
-                      src={images[currentImageIndex % images.length]}
-                      alt={`HindTrade Showcase ${(currentImageIndex % images.length) + 1}`}
-                      initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.8, ease: "easeInOut" }}
-                      className="absolute inset-0 w-full h-full object-contain"
-                      loading="lazy"
-                    />
-                  </AnimatePresence>
-                </div>
+                <div className="w-8 h-[1px] bg-[#D4CAA3]/40 mb-5 group-hover:w-16 group-hover:bg-[#D4CAA3] transition-all duration-500 shadow-[0_0_8px_rgba(212,202,163,0.3)]" />
+                <h4 className="text-base sm:text-lg md:text-xl font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase tracking-wider mb-3">
+                  {prop.title}
+                </h4>
+                <p className="text-sm md:text-base text-zinc-400 font-sans font-light leading-relaxed max-w-sm [text-wrap:balance] group-hover:text-zinc-300 transition-colors duration-500">
+                  {prop.body}
+                </p>
               </motion.div>
-
-              {/* Carousel Indicators - Wrapped in touch targets */}
-              <div className="flex justify-center gap-1 sm:gap-2 mt-4 md:mt-6">
-                {images.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center focus:outline-none"
-                    aria-label={`Go to slide ${index + 1}`}
-                  >
-                    <div className={`h-[2px] transition-all duration-300 ${
-                      index === currentImageIndex 
-                        ? "w-6 sm:w-8 bg-[#D4CAA3] shadow-[0_0_8px_rgba(212,202,163,0.8)]" 
-                        : "w-3 sm:w-4 bg-white/20 hover:bg-white/40"
-                    }`} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+            ))}
+          </div>
+          
         </div>
       </section>
 
@@ -183,7 +170,7 @@ export function FeatureSections() {
               className="text-2xl sm:text-3xl md:text-5xl font-serif font-light text-[#F9F6EE] mb-3 md:mb-4 leading-[1.15] tracking-[0.02em] uppercase [text-wrap:balance]"
               style={{ textShadow: "0 0 30px rgba(212, 202, 163, 0.2)" }}
             >
-              THE ONBOARDING EXPERIENCE
+              BECOME A VERIFIED FACTORY PARTNER
             </motion.h2>
 
             <motion.p
@@ -193,7 +180,7 @@ export function FeatureSections() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="text-xs sm:text-sm md:text-base text-[#E5E5E5] font-sans font-extralight max-w-2xl mx-auto leading-relaxed [text-wrap:balance]"
             >
-              White-glove integration. We do the heavy lifting, you keep running your factory.
+              We don't sell you junk leads. We bring you confirmed global orders and handle the export paperwork so you can focus on what you do best: manufacturing.
             </motion.p>
           </div>
 
@@ -204,10 +191,10 @@ export function FeatureSections() {
 
             <div className="flex flex-col md:flex-row gap-6 md:gap-6 relative z-10 w-full">
               {[
-                { id: "01", title: "GLOBAL NODE DISCOVERY", desc: "Browse our network of physically verified, Tier-1 Indian manufacturing nodes. Filter by compliance, capacity, and production history." },
-                { id: "02", title: "TECHNICAL INTEGRATION", desc: "We map factory specs to your procurement standards. Every factory node is digitized to ensure zero spec-drift during production." },
-                { id: "03", title: "AI-ASSISTED PROCUREMENT", desc: "Agent Ekayan standardizes the inventory taxonomy. You get real-time visibility into production schedules and compliance status." },
-                { id: "04", title: "DIRECT-TO-FACTORY FULFILLMENT", desc: "Lock contracts, generate compliant export docs, and orchestrate logistics. Secure, transparent, and direct-to-factory." },
+                { id: "01", title: "APPLY & AUDIT", desc: "Submit your factory details. Our team conducts a strict physical and compliance audit to ensure you meet our global buyer standards." },
+                { id: "02", title: "TRADE PASSPORT", desc: "We map your production capacity, machinery, and compliance certificates into a verified 'Digital Trade Passport' managed by our AI." },
+                { id: "03", title: "CONFIRMED ORDERS", desc: "No chatting with window-shoppers. Agent Ekayan matches your capacity with exact buyer demands, bringing you firm, Escrow-backed purchase orders." },
+                { id: "04", title: "EXPORT FULFILLMENT", desc: "You manufacture the goods. We handle the HSN classification, customs documentation, shipping (CHA), and ensure secure milestone payments." },
               ].map((step, idx) => (
                 <div key={idx} className="flex flex-row md:flex-col items-start w-full relative group flex-1">
                   
@@ -261,15 +248,15 @@ export function FeatureSections() {
             </h3>
             
             <p className="font-[family-name:var(--font-cormorant)] text-base sm:text-lg md:text-xl italic text-slate-200 leading-relaxed max-w-4xl mx-auto mb-6 md:mb-10 [text-wrap:balance]">
-              "We do not chase blind internet traffic. We build an exclusive network of verified exporters and treat them as partners. Your factory's operational problems dictate our tech roadmap—your issues become our next features."
+              "We are your global sales and compliance arm. We do not charge you to list your products. We partner with the best factories, eliminate your international trade friction, and scale your export revenue directly."
             </p>
 
             <div className="flex flex-col items-center justify-center gap-2 md:gap-3 border-t border-white/20 pt-6 md:pt-8 max-w-2xl mx-auto">
               <span className="text-[9px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] text-white uppercase font-bold">
-                Complimentary for Members
+                COMPLIMENTARY FOR FACTORY PARTNERS
               </span>
               <span className="font-sans text-[10px] md:text-xs text-slate-300/80 tracking-wide md:tracking-wider leading-relaxed">
-                We schedule dedicated webinars and on-site meetups for your staff, training your workforce on how to leverage AI in global trade and scale efficiently.
+                End-to-end guidance on export documentation, RoDTEP/GST refund structuring, and global quality standard certifications.
               </span>
             </div>
           </motion.div>

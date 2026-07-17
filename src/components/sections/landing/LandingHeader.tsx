@@ -24,7 +24,7 @@ export function LandingHeader() {
             HINDTRADE AI
           </div>
         </div>
-        
+
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center space-x-10 text-sm font-medium text-slate-400">
           <Link href="/#problem" className="hover:text-white transition-colors min-h-[44px] flex items-center">Problem</Link>
@@ -38,7 +38,7 @@ export function LandingHeader() {
         <div className="hidden md:flex items-center w-[150px]"></div>
 
         {/* Mobile Hamburger Button */}
-        <button 
+        <button
           className="md:hidden text-white min-w-[48px] min-h-[48px] flex items-center justify-center focus:outline-none"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Toggle Navigation Menu"

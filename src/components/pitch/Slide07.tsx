@@ -13,24 +13,24 @@ const directors = [
   },
   {
     name: "Arpit Kaushal",
-    title: "Co-Founder & CMO",
+    title: "Co-Founder & CSO",
     subtext: "B.Tech Mechanical, NIT Jalandhar",
     description: "Driving market acquisition, onboarding, and strategic growth.",
     image: "/team/arpit.jpeg",
   },
   {
     name: "Faizan Makrani",
-    title: "Strategic Operations",
+    title: "CTO",
     subtext: "B.Tech CSE, NITJ | Currently @Jay Mills, Sri Lanka",
     description: "Bridging cross-border supply chain gaps and global trade execution.",
     image: "/team/faizan.jpeg",
   },
   {
-    name: "Achyut Gupta",
-    title: "Engineering Core",
-    subtext: "B.Tech CSE, NITJ | Currently @ Google",
-    description: "Scaling enterprise-grade architecture and robust data security.",
-    image: "/team/achyut.png",
+    name: "Sanchit Singh",
+    title: "CMO",
+    subtext: "B.Tech, NITJ | Currently Quality Assurance Eng @ Tynor",
+    description: "Driving marketing strategies, brand positioning, and global outreach.",
+    image: "/team/sanchit.jpeg",
   },
 ];
 

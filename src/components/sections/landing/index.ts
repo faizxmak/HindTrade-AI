@@ -2,6 +2,7 @@ export { LandingHeader } from './LandingHeader';
 export { LandingHero } from './LandingHero';
 export { ShowcaseCard } from './ShowcaseCard';
 export { ProblemSection } from './ProblemSection';
+export { ClusterSection } from './ClusterSection';
 export { CoreInfrastructure } from './CoreInfrastructure';
 export { ValueProposition } from './ValueProposition';
 export { FeatureSections } from './FeatureSections';

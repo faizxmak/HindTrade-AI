@@ -2,62 +2,53 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { Headset, Network, ShieldCheck, Ship } from "lucide-react";
 
-const solutions = [
+const steps = [
   {
     id: "01",
-    title: "VERIFIED FACTORY IDENTITY",
-    subtitle: "Your Verified Digital Identity",
-    body: "Access factories with 100% verified compliance (IEC/GST). Eliminate middleman risk; see production capacity, quality history, and statutory certifications in one immutable dashboard.",
+    icon: Headset,
+    title: "Submit & Clarify Demand",
+    body: (
+      <>
+        Upload your tech pack or specs. Agent Ekayan parses the data, and our <strong className="text-[#D4CAA3] font-medium tracking-wide">Technical Sourcing Team</strong> gets on a quick call to personally assist you, clarifying exact materials, MOQ, and target pricing.
+      </>
+    ),
   },
   {
     id: "02",
-    title: "AI-POWERED PROCUREMENT",
-    subtitle: "Neuro-Symbolic HSN Engine",
-    body: "Precision HSN classification ensures 0% customs friction. Our engine auto-maps your technical specs to factory capabilities, ensuring perfect matches every time.",
+    icon: Network,
+    title: "Get 3 Curated Factory Nodes",
+    body: "Based on your clarified requirements, we present 3 verified Indian factories (Premium, Balanced, Fastest). You pick the node, we lock the exact landed price upfront.",
   },
   {
     id: "03",
-    title: "END-TO-END VISIBILITY",
-    subtitle: "Pre-HSN Classified + Visual",
-    body: "From raw material to finished good, view the complete audit trail. Access digitized inventories that are pre-qualified for your specific export markets.",
+    icon: ShieldCheck,
+    title: "Escrow & Physical Audit",
+    body: "Your funds are locked in a secure Milestone Escrow. We execute a strict 3rd-party Pre-Shipment Inspection (PSI) with photos & videos. The factory gets paid only when quality is proven.",
   },
   {
     id: "04",
-    title: "SECURE TRADE EXECUTION",
-    subtitle: "Coming Q4 2026",
-    body: "From order to port. We orchestrate escrow-backed payments and compliant logistics, ensuring your goods move from factory floor to global destination without dead-cycle friction.",
-  },
-  {
-    id: "05",
-    title: "24/7 TECHNICAL SALES AGENT",
-    subtitle: "Your Always-On Sales Head",
-    body: '"Our AI agent takes inbound queries 24/7, understands exact technical specs, and locks qualified meetings directly into your calendar."',
-  },
-  {
-    id: "06",
-    title: "CAPACITY-BASED ROUTING",
-    subtitle: "High-Value Network Bypassing",
-    body: '"If a custom order matches your factory\'s exact capabilities, our team personally notifies you and routes the high-value deal directly to your unit."',
+    icon: Ship,
+    title: "Flexible Global Logistics",
+    body: "Zero HSN misclassifications. Choose Door-to-Door (DDP) for our fully managed global freight, or FOB to use your own forwarder. We handle origin customs and factory dispatch either way.",
   },
 ];
 
 export function CoreInfrastructure() {
-
   return (
-    <section id="solution" className="min-h-[100svh] w-full flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] py-16 md:py-32">
+    <section id="process" className="min-h-[90svh] w-full flex flex-col justify-center items-center relative overflow-hidden bg-[#0A0A0A] py-16 md:py-32 border-t border-white/5">
       
       {/* Watermark */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,80vw)] h-[min(500px,80vh)] md:w-[800px] md:h-[800px] opacity-[0.04] z-0 pointer-events-none flex items-center justify-center">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,80vw)] h-[min(500px,80vh)] md:w-[800px] md:h-[800px] opacity-[0.02] z-0 pointer-events-none flex items-center justify-center">
         <img
           src="/images/LOGO.png"
-          alt="Konark Chakra"
+          alt="HindTrade Mark"
           className="w-full h-full object-contain invert brightness-[1.5] contrast-[1.2] sepia-[0.8] hue-rotate-[-10deg] saturate-[1.5]"
         />
       </div>
 
-      {/* Center Content */}
-      <div className="flex flex-col items-center justify-center h-full max-w-6xl mx-auto px-4 sm:px-6 z-10 w-full">
+      <div className="flex flex-col items-center justify-center h-full max-w-[1400px] mx-auto px-4 sm:px-6 z-10 w-full">
 
         {/* Header */}
         <motion.div
@@ -65,22 +56,26 @@ export function CoreInfrastructure() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="text-center mb-10 md:mb-16"
+          className="text-center mb-12 md:mb-20 max-w-3xl mx-auto"
         >
-          <span className="text-[10px] md:text-xs tracking-[0.15em] font-[family-name:var(--font-cormorant)] font-light text-[#D4CAA3] uppercase mb-3 md:mb-4 block">
-            The Solution Ecosystem
+          <span className="text-[10px] md:text-xs tracking-[0.25em] font-sans font-bold text-[#D4CAA3] uppercase mb-4 block">
+            HOW IT WORKS
           </span>
           <h2
-            className="text-3xl sm:text-4xl md:text-6xl font-serif font-light text-[#F9F6EE] leading-[1.15] tracking-tight uppercase [text-wrap:balance]"
-            style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.2)" }}
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-light text-[#F9F6EE] leading-[1.15] tracking-tight [text-wrap:balance] mb-6"
+            style={{ textShadow: "0 0 30px rgba(249, 246, 238, 0.1)" }}
           >
-            CORE INFRASTRUCTURE
+            Factory floor to your global gate, in four steps.
           </h2>
+          <p className="text-zinc-400 font-sans font-light text-sm md:text-base leading-relaxed [text-wrap:balance]">
+            The world&apos;s first AI-orchestrated trading house. Our AI handles the heavy data lifting, while our dedicated sourcing experts personally guide your execution end-to-end.
+          </p>
         </motion.div>
 
-        {/* Bento Box Grid */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 md:gap-12 mb-8 md:mb-16">
-          {solutions.map((item, index) => {
+        {/* 4-Column Grid */}
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-5">
+          {steps.map((item, index) => {
+            const Icon = item.icon;
             return (
               <motion.div
                 key={item.id}
@@ -92,31 +87,26 @@ export function CoreInfrastructure() {
                   delay: 0.1 * index,
                   ease: "easeOut",
                 }}
-                className="relative border border-white/[0.08] bg-[#0A0A0A]/90 md:bg-white/[0.04] md:backdrop-blur-sm p-6 md:p-12 overflow-hidden group transition-all duration-700 md:min-h-[250px] flex flex-col justify-start"
+                className="group relative border border-white/[0.08] bg-[#111111] p-6 md:p-8 overflow-hidden transition-all duration-500 flex flex-col justify-start rounded-2xl hover:-translate-y-1 hover:border-[#D4CAA3]/40 hover:shadow-[0_8px_30px_rgb(212,202,163,0.08)]"
               >
+                {/* Top gradient accent on hover */}
+                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4CAA3]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
+
                 {/* Massive faded background number */}
-                <span className="text-7xl md:text-9xl font-black text-white/[0.03] absolute -bottom-4 md:-bottom-6 -right-2 md:-right-4 pointer-events-none md:group-hover:text-white/[0.05] transition-colors duration-700">
+                <span className="text-8xl md:text-9xl font-black text-white/[0.02] absolute -bottom-6 -right-4 pointer-events-none group-hover:text-white/[0.04] transition-colors duration-700 font-serif">
                   {item.id}
                 </span>
 
-                {/* Hover Reveal Overlay (Desktop Only) */}
-                <div className="hidden md:flex absolute inset-0 p-8 items-center justify-center bg-[#0a0a0a]/95 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-500 z-20">
-                  <p className="text-xl md:text-2xl font-[family-name:var(--font-cormorant)] italic text-center leading-relaxed text-[#D4CAA3]/90 px-4">
-                    {item.body}
-                  </p>
-                </div>
-
-                <div className="relative z-10 flex flex-col space-y-2 md:space-y-4 w-full h-full justify-center">
-                  <div>
-                    <h3 className="text-lg md:text-2xl font-[family-name:var(--font-cormorant)] text-[#D4CAA3] uppercase tracking-[0.1em] mb-1 md:mb-2">
-                      {item.title}
-                    </h3>
-                    <h4 className="text-sm md:text-lg font-sans font-medium text-white/90">
-                      {item.subtitle}
-                    </h4>
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="w-12 h-12 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:border-[#D4CAA3]/30 group-hover:bg-[#D4CAA3]/5 transition-all duration-500">
+                    <Icon className="w-5 h-5 text-[#D4CAA3]" strokeWidth={1.5} />
                   </div>
-                  {/* Inline text on mobile, hidden on desktop where hover works */}
-                  <p className="md:hidden text-xs sm:text-sm font-[family-name:var(--font-cormorant)] italic text-[#D4CAA3]/70 leading-relaxed pt-2">
+                  
+                  <h3 className="text-lg md:text-xl font-serif text-[#F9F6EE] mb-3 leading-snug">
+                    {item.title}
+                  </h3>
+                  
+                  <p className="text-xs sm:text-sm font-sans font-light text-zinc-400 leading-relaxed group-hover:text-zinc-300 transition-colors duration-500">
                     {item.body}
                   </p>
                 </div>
