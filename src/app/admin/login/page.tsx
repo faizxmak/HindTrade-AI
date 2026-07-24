@@ -30,9 +30,8 @@ export default function AdminLoginPage() {
         throw new Error(data.error || 'Access Denied');
       }
 
-      // Successfully authenticated
-      router.push('/admin/rfq/create');
-      router.refresh();
+      // Successfully authenticated - force hard navigation for instant edge middleware pickup
+      window.location.href = '/admin/rfq/create';
     } catch (err: any) {
       setError(err.message);
       setIsLoading(false);
