@@ -60,7 +60,8 @@ export default function BidForm({ rfqId }: BidFormProps) {
       setSuccess(true);
     } catch (err: any) {
       if (err instanceof z.ZodError) {
-        setError(err.errors[0].message);
+        const zodErr = err as any;
+        setError(zodErr.errors?.[0]?.message || zodErr.issues?.[0]?.message || "Validation failed");
       } else {
         setError(err.message || "An unexpected error occurred.");
       }
