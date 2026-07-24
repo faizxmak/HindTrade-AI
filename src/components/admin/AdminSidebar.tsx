@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { ShieldCheck, Users, Activity, FileText } from 'lucide-react';
+import { ShieldCheck, Users, Activity, FileText, ShoppingBag } from 'lucide-react';
 
-export type AdminView = 'queue' | 'directory' | 'logs';
+export type AdminView = 'queue' | 'directory' | 'logs' | 'rfq';
 
 interface AdminSidebarProps {
   activeView: AdminView;
@@ -14,6 +14,7 @@ export function AdminSidebar({ activeView, onViewChange }: AdminSidebarProps) {
   const navItems = [
     { id: 'queue' as const, label: 'Verification Queue', icon: FileText },
     { id: 'directory' as const, label: 'Live Directory', icon: Users },
+    { id: 'rfq' as const, label: 'RFQ Management', icon: ShoppingBag },
     { id: 'logs' as const, label: 'System Audit Logs', icon: Activity },
   ];
 

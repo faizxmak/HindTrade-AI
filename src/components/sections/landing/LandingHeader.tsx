@@ -34,8 +34,12 @@ export function LandingHeader() {
           <Link href="/#journey" className="hover:text-white transition-colors min-h-[44px] flex items-center">Our Journey</Link>
         </nav>
 
-        {/* Empty Spacer to Balance Flex justify-between and Keep Nav Centered */}
-        <div className="hidden md:flex items-center w-[150px]"></div>
+        {/* Admin Portal Link */}
+        <div className="hidden md:flex items-center justify-end w-[150px]">
+          <Link href="/admin/rfq/create" className="text-[10px] font-mono text-[#D4CAA3] border border-[#D4CAA3]/30 px-4 py-2 hover:bg-[#D4CAA3]/10 transition-colors uppercase tracking-[0.2em]">
+            Admin
+          </Link>
+        </div>
 
         {/* Mobile Hamburger Button */}
         <button
@@ -63,6 +67,7 @@ export function LandingHeader() {
               <Link href="/showroom" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Industry</Link>
               <Link href="/chat" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Talk with Agent</Link>
               <Link href="/#journey" onClick={() => setIsMenuOpen(false)} className="font-serif text-4xl text-white hover:text-[#D4CAA3] transition-colors min-h-[48px] flex items-center justify-center">Our Journey</Link>
+              <Link href="/admin/rfq/create" onClick={() => setIsMenuOpen(false)} className="font-mono text-sm tracking-[0.2em] text-[#D4CAA3] uppercase border border-[#D4CAA3]/30 px-6 py-3 mt-4 hover:bg-[#D4CAA3]/10 transition-colors flex items-center justify-center">Admin Portal</Link>
             </nav>
           </motion.div>
         )}

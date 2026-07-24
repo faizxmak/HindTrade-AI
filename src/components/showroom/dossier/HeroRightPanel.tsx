@@ -2,14 +2,30 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Bot } from "lucide-react";
+import { ArrowRight, Check, Bot, Info } from "lucide-react";
 import { ActionButton } from "@/components/showroom/ActionButton";
+import type { TradeAsset } from "@/types/trade-asset";
 
 interface HeroRightPanelProps {
-  asset: any;
+  asset: TradeAsset;
 }
 
 export function HeroRightPanel({ asset }: HeroRightPanelProps) {
+  const tradeTerms = (asset as any).trade_terms || {};
+  const commercial = tradeTerms.commercial || (asset as any).commercial || {};
+  const priceRange = commercial.priceIndication?.range || [0, 0];
+  const minPrice = priceRange[0] !== undefined ? Number(priceRange[0]).toFixed(2) : "0.00";
+  const maxPrice = priceRange[1] !== undefined ? Number(priceRange[1]).toFixed(2) : "0.00";
+  const currency = commercial.priceIndication?.currency || 'USD';
+  const moq = commercial.moq || 'N/A';
+  const moqUnit = commercial.moqUnit || 'Units';
+  
+  const mfg = (asset as any).material_specs?.manufacturing || (asset as any).manufacturing || {};
+  const leadTime = mfg.leadTimeDays?.standard || 'N/A';
+  
+  const intel = tradeTerms.trade_intelligence || (asset as any).tradeIntelligence || {};
+  const hsnCode = intel.hsnCode || 'N/A';
+
   // Stagger config for Framer Motion
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -74,15 +90,15 @@ export function HeroRightPanel({ asset }: HeroRightPanelProps) {
       <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-3 gap-6">
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">MOQ</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.moq || 100} {asset.commercial?.moqUnit || 'Units'}</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{moq} {moqUnit}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">FOB Price</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">{asset.commercial?.priceIndication?.currency || 'USD'} ${asset.commercial?.priceIndication?.range?.[0] || '12.00'} - ${asset.commercial?.priceIndication?.range?.[1] || '18.00'}</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{currency} ${minPrice} - ${maxPrice}</p>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">Lead Time</p>
-          <p className="font-sans text-sm font-medium text-zinc-100">{asset.manufacturing?.leadTimeDays?.standard || 30} Days</p>
+          <p className="font-sans text-sm font-medium text-zinc-100">{leadTime} Days</p>
         </div>
         <div className="col-span-2 md:col-span-1">
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">Capabilities</p>
@@ -94,7 +110,7 @@ export function HeroRightPanel({ asset }: HeroRightPanelProps) {
         </div>
         <div className="col-span-2 md:col-span-1">
           <p className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-1.5">HSN Code</p>
-          <p className="font-mono text-sm font-medium text-zinc-100">{asset.tradeIntelligence?.hsnCode || "95066210"}</p>
+          <p className="font-mono text-sm font-medium text-zinc-100">{hsnCode}</p>
         </div>
       </motion.div>
 

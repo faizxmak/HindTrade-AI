@@ -27,17 +27,20 @@ export async function fetchShowroomProducts(): Promise<TradeAsset[]> {
     exportStatus: item.exportStatus || 'active',
     lastVerified: item.lastVerified || new Date().toISOString(),
     
-    engineering: item.engineering || {},
-    tradeIntelligence: item.tradeIntelligence || {},
-    manufacturing: item.manufacturing || {},
-    compliance: item.compliance || {},
-    commercial: item.commercial || {},
-    logistics: item.logistics || {},
-    tradePassport: item.tradePassport || {},
-    manufacturerCapability: item.manufacturerCapability || {},
-    aiLayer: item.aiLayer || {},
+    engineering: item.material_specs?.engineering || item.engineering || {},
+    tradeIntelligence: item.trade_terms?.trade_intelligence || item.tradeIntelligence || {},
+    manufacturing: item.material_specs?.manufacturing || item.manufacturing || {},
+    compliance: item.material_specs?.compliance || item.compliance || {},
+    commercial: item.trade_terms?.commercial || item.commercial || {},
+    logistics: item.trade_terms?.logistics || item.logistics || {},
+    tradePassport: item.trade_terms?.trade_passport || item.tradePassport || {},
+    manufacturerCapability: item.material_specs?.manufacturerCapability || item.manufacturerCapability || {},
+    aiLayer: item.trade_terms?.aiLayer || item.aiLayer || {},
     
-    basePrice: item.commercial?.basePriceFOB || item.basePrice || 0,
+    material_specs: item.material_specs || {},
+    trade_terms: item.trade_terms || {},
+    
+    basePrice: item.trade_terms?.commercial?.basePriceFOB || item.commercial?.basePriceFOB || item.basePrice || 0,
     variantMultiplier: item.variantMultiplier || 1.0,
     availableVariants: item.availableVariants || [],
     
@@ -46,10 +49,10 @@ export async function fetchShowroomProducts(): Promise<TradeAsset[]> {
     heroImage: item.heroImage || item.images?.[0] || '',
     
     // Legacy support to prevent breaking UI
-    hsnCode: item.compliance?.hsnCode || item.tradeIntelligence?.hsnCode || '',
-    moqMin: item.commercial?.moqMin || item.commercial?.moq || 100,
-    sla: item.manufacturing?.leadTimeDays?.standard ? `${item.manufacturing.leadTimeDays.standard} Days` : '',
-    chapter: item.tradeIntelligence?.chapter || '',
+    hsnCode: item.material_specs?.compliance?.hsnCode || item.trade_terms?.trade_intelligence?.hsnCode || item.tradeIntelligence?.hsnCode || '',
+    moqMin: item.trade_terms?.commercial?.moqMin || item.trade_terms?.commercial?.moq || item.commercial?.moq || 100,
+    sla: item.material_specs?.manufacturing?.leadTimeDays?.standard ? `${item.material_specs.manufacturing.leadTimeDays.standard} Days` : '',
+    chapter: item.trade_terms?.trade_intelligence?.chapter || item.tradeIntelligence?.chapter || '',
   })) as TradeAsset[];
 }
 

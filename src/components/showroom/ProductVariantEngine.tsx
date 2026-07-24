@@ -183,57 +183,14 @@ export function ProductVariantEngine({
                 activeVariant.blurDataURL ? "blur" : "empty"
               }
               blurDataURL={activeVariant.blurDataURL}
-              className={clsx(
-                "object-cover transition-opacity duration-300 ease-out",
-                isHovered && !isZoomLocked ? "opacity-0" : "opacity-100"
-              )}
+              className="object-cover transition-opacity duration-300 ease-out opacity-100"
               sizes="(max-width: 768px) 100vw, (max-width: 1400px) 55vw, 700px"
             />
-
-            {/* ── GPU ZOOM OVERLAY ────────────────────────────────────── */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                opacity: isHovered && !isZoomLocked ? 1 : 0,
-                transformOrigin: "var(--x) var(--y)",
-                transform:
-                  isHovered && !isZoomLocked
-                    ? "scale(2.8) translateZ(0)"
-                    : "scale(1) translateZ(0)",
-                transition: "transform 80ms linear, opacity 150ms ease",
-                willChange: "transform, opacity",
-              }}
-            >
-              <Image
-                src={activeVariant.url}
-                alt={`${activeVariant.name} zoom`}
-                fill
-                priority
-                quality={100}
-                unoptimized={true}
-                className="object-cover"
-                sizes="(max-width: 768px) 250vw, 180vw"
-              />
-            </div>
           </motion.div>
         </AnimatePresence>
 
         {/* ── CORNER BADGES ───────────────────────────────────────────── */}
-        {/* Top-left: label */}
-        <div
-          className={clsx(
-            "absolute top-5 left-5 z-20 flex items-center gap-2 pointer-events-none",
-            "bg-black/50 backdrop-blur-sm border border-white/10 rounded-full px-3 py-1.5",
-            "transition-all duration-500",
-            isHovered ? "opacity-0 -translate-y-2" : "opacity-100 translate-y-0"
-          )}
-        >
-          <Scan className="w-3 h-3 text-zinc-400" />
-          <span className="font-mono text-[9px] tracking-[0.18em] text-zinc-400 uppercase">
-            8K · Hover to Inspect
-          </span>
-        </div>
-
+        
         {/* Top-right: active variant name badge */}
         <motion.div
           key={activeVariant.id + "-badge"}
@@ -277,26 +234,7 @@ export function ProductVariantEngine({
           )}
         </div>
 
-        {/* ── CUSTOMIZATION INDICATOR (Only shows for Belco Pro Classic) ── */}
-        <div
-          className={clsx(
-            "absolute top-[55%] left-1/2 z-20 pointer-events-none flex items-center transition-all duration-700 ease-out",
-            isHovered ? "opacity-0 scale-95" : "opacity-100 scale-100",
-            (activeVariant.id === "belco-pro-blue") ? "translate-x-0" : "translate-x-[-20px] opacity-0"
-          )}
-        >
-          {/* Connecting Line */}
-          <div className="w-[120px] md:w-[160px] h-[1px] bg-gradient-to-r from-white/0 via-white/50 to-white/100 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
-          {/* Label Box */}
-          <div className="flex flex-col ml-3">
-            <span className="font-mono text-[9px] tracking-[0.25em] text-white font-bold uppercase shadow-black drop-shadow-md">
-              Customize
-            </span>
-            <span className="font-sans text-[11px] text-white/80 tracking-wide mt-0.5 shadow-black drop-shadow-md">
-              Your brand legacy here
-            </span>
-          </div>
-        </div>
+        {/* Removed Customization Indicator */}
 
         {/* ── VIGNETTE OVERLAY ────────────────────────────────────────── */}
         <div

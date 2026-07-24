@@ -48,6 +48,18 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // --- Admin Portal Security Check ---
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
+    const adminSession = request.cookies.get('hindtrade_admin_session');
+    
+    // If no admin cookie is found, redirect to the Admin Login wall
+    if (!adminSession || adminSession.value !== 'authenticated_root_access') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      return NextResponse.redirect(url);
+    }
+  }
+
   return supabaseResponse
 }
 
